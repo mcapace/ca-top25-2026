@@ -1,109 +1,75 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Top 25 Cigars of 2026</title>
-<meta name="robots" content="noindex">
-<meta name="theme-color" content="#faf9f6">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Inter:wght@400;500;600&display=swap">
-<link rel="preload" as="image" href="assets/hi/k1.webp" fetchpriority="high">
-<link rel="stylesheet" href="editorial.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#151410">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Top 25 Cigar Lounge · 2025 · Cigar Aficionado</title>
+  <meta name="description" content="Step inside Cigar Aficionado’s lounge and explore five humidor cabinets holding the Top 25 Cigars of 2025.">
+  <link rel="icon" href="data:,">
+  <link rel="preload" as="image" href="passage/lounge.webp" fetchpriority="high">
+  <link rel="preload" as="font" type="font/woff2" href="passage/zalando-sans.woff2" crossorigin>
+  <link rel="stylesheet" href="passage/lounge.css">
+  <link rel="stylesheet" href="passage/winner.css">
+  <link rel="stylesheet" href="passage/tasting.css">
+  <link rel="stylesheet" href="passage/glass.css">
+  <script defer src="data.js"></script>
+  <script defer src="tasting.js"></script>
+  <script type="module" src="passage/lounge.js"></script>
 </head>
 <body>
+  <a class="skip" href="#gallery">Skip to the photo gallery</a>
+  <div id="walk">
+    <main class="stage" id="stage" aria-label="Top 25 Cigar Lounge">
+      <div class="room-still" id="still" aria-hidden="true"><div id="wallStill"></div></div>
+      <canvas id="panorama" aria-hidden="true"></canvas>
+      <div class="shade" aria-hidden="true"></div>
+      <div class="entry-glass" id="entryGlass" aria-hidden="true" hidden><i></i><i></i></div>
+      <header class="mast">
+        <a href="#lounge" class="brand" aria-label="Cigar Aficionado, return to the lounge"><img src="assets/ca-logo.png" width="560" height="112" alt="Cigar Aficionado"></a>
+        <nav class="view-nav" id="viewSwitch" aria-label="Choose a view">
+          <a href="#lounge" id="roomNav" aria-current="page"><i class="orbit-icon" aria-hidden="true"></i>Lounge</a>
+          <a href="#gallery"><i class="grid-icon" aria-hidden="true"></i>Gallery</a>
+        </nav>
+        <a class="week-link" href="#week"><span>Release week</span> <span aria-hidden="true">↗</span></a>
+      </header>
 
-<header class="mast">
-  <a class="mast-logo" href="https://www.cigaraficionado.com/" aria-label="Cigar Aficionado home"><img src="assets/ca-logo.png" alt="Cigar Aficionado" width="560" height="112"></a>
-  <nav class="mast-nav" aria-label="Top 25">
-    <a href="#list">The List</a>
-    <a href="#feature">Cigar of the Year</a>
-    <a href="https://www.cigaraficionado.com/video/category/WsONAPx1/top-25">Films</a>
-    <a href="https://www.cigaraficionado.com/top25/2025">Archive</a>
-  </nav>
-  <a class="mast-saved" href="#list" id="savedLink">Saved <span id="savedN">0</span></a>
-</header>
-
-<main>
-  <!-- The hero cigar is one element. It starts in the hero and, as the page scrolls,
-       travels to its place in the Cigar of the Year section and stays there. -->
-  <!-- The hero cigar is one element. It rests in the hero with nothing said about it; as the page
-       scrolls it settles into the section below, where its name, score and make are given. -->
-  <div class="flight" id="flight">
-    <section class="hero" aria-labelledby="title">
-      <h1 id="title">The Top 25<br>Cigars <em>of</em> 2026</h1>
-      <div class="hero-side">
-        <p class="intro">Every year our editors go back to the highest-scoring cigars, buy them again and smoke them blind. These are the twenty-five that held up.</p>
-        <div class="act">
-          <a class="button" href="#list">View the list</a>
-          <p class="release">All twenty-five are published. <button class="inline" type="button" data-reveal>Replay the reveal</button></p>
+      <a id="humidorPin" class="room-handle" hidden href="#humidor" aria-label="Enter the glass humidor" title="Enter the humidor"><span aria-hidden="true">+</span></a>
+      <div id="intro" class="intro">
+        <div class="welcome">
+          <h1><span class="top-name">Top 25</span> <span class="lounge-name">Cigar Lounge</span></h1>
+          <p class="welcome-copy" id="welcomeCopy">Explore the Top 25 Cigars of 2025, one humidor cabinet at a time.</p>
+          <a class="action glass-action" id="enter" href="#humidor"><span class="cta-label">Enter the humidor</span><span class="cta-icon" aria-hidden="true"><i class="ui-arrow"></i></span></a>
         </div>
       </div>
-      <div class="hero-product"><div class="slot slot-a" id="slotA"></div></div>
-    </section>
 
-    <section class="feature" id="feature" aria-labelledby="featureName">
-      <div class="slot slot-b" id="slotB"></div>
-      <dl class="make" id="featureMake"></dl>
-      <div class="feature-body">
-        <div class="feature-head">
-          <h2 id="featureName">Padrón 60th Anniversary Perfecto</h2>
-          <p class="standfirst">Cigar of the Year. 97 points.</p>
+      <section class="wall-map" id="wallMap" aria-labelledby="wallTitle" aria-hidden="true" inert>
+        <div class="wall-intro"><h2 id="wallTitle">The humidor</h2>
+          <p>Choose a glass door, or scroll to the first cabinet.</p></div>
+        <div class="door-pins" id="doorPins"></div>
+      </section>
+      <div id="cabinets"></div>
+      <nav class="console" aria-label="Cabinet navigation">
+        <div class="travel-hint"><i class="scroll-icon" aria-hidden="true">↓</i><span id="travelHint">Scroll to enter</span></div>
+        <div class="stops" id="stops" aria-label="Choose a cabinet"></div>
+        <span class="visually-hidden" id="stopAnnouncement" role="status"></span>
+        <div class="stepper">
+          <button id="previous" class="round glass-action" type="button" aria-label="Previous cabinet">←</button>
+          <span id="position" aria-hidden="true">00 / 05</span>
+          <button id="next" class="round glass-action" type="button" aria-label="Next cabinet">→</button>
         </div>
-        <div class="feature-text">
-          <p class="tasting" id="featureTasting"></p>
-          <p class="feature-links"><a class="text-link" href="#no-1" data-open="1">Read the review</a><button class="inline" type="button" data-reveal>Replay the reveal</button></p>
-        </div>
-      </div>
-    </section>
-
-    <div class="product" id="product" aria-hidden="true">
-      <img src="assets/hi/k1.webp" alt="" width="1600" height="400">
-    </div>
+      </nav>
+    </main>
   </div>
 
-  <section class="list" id="list" aria-labelledby="listTitle">
-    <div class="list-head">
-      <h2 id="listTitle">The list</h2>
-      <p class="standfirst">All twenty-five, in order. Each cigar is drawn to the same scale.</p>
+  <dialog id="panel" aria-labelledby="panelTitle">
+    <div class="dialog-head">
+      <a href="#lounge" class="edition-brand" aria-label="Return to the Top 25 Cigar Lounge"><img src="assets/ca-logo.png" width="560" height="112" alt="Cigar Aficionado"><span>Top 25<span class="edition-tail"> Cigar Lounge</span></span></a>
+      <button class="close glass-action" id="closePanel" type="button">Back <span aria-hidden="true">×</span></button>
     </div>
-    <div class="tools">
-      <label class="find"><span class="sr">Search the list</span><input id="find" type="search" placeholder="Search the list" autocomplete="off"></label>
-      <details class="filter" id="filter">
-        <summary>Filter and sort</summary>
-        <div class="filter-body">
-          <fieldset id="countries"><legend>Country</legend></fieldset>
-          <label class="sortby">Order <select id="sort"><option value="rank">Rank</option><option value="score">Score</option><option value="price">Price, low to high</option><option value="length">Length</option></select></label>
-        </div>
-      </details>
-      <label class="saved-only"><input type="checkbox" id="savedOnly"> Saved only</label>
-    </div>
-    <div class="entries" id="entries"></div>
-    <p class="none" id="none" hidden>Nothing on the list matches that.</p>
-  </section>
-
-  <footer class="foot">
-    <nav class="archive" aria-label="Earlier years"><span>Earlier years</span><span id="archive"></span></nav>
-    <p>This is a prototype. The published Top 25 of 2025 stands in for 2026: names, scores, reviews and photographs are last year's. Photographs are enlarged from 800-pixel originals. <a href="dark.html">The earlier dark version</a> is kept for comparison.</p>
-  </footer>
-</main>
-
-<dialog class="detail" id="detail" aria-labelledby="dTitle"><div class="detail-in" id="detailIn"></div></dialog>
-
-<!-- The Cigar of the Year reveal. Same paper, type and light as the page; it can be replayed at any time. -->
-<dialog class="reveal" id="reveal" aria-labelledby="rvName">
-  <p class="rv-line" id="rvLine" aria-hidden="true">The Cigar of the Year</p>
-  <div class="rv-stage" id="rvStage" aria-hidden="true"><img src="assets/hi/k1.webp" alt="" width="1600" height="400"></div>
-  <div class="rv-text">
-    <h2 id="rvName"></h2>
-    <p class="standfirst">Cigar of the Year. <span id="rvScore"></span> points.</p>
-    <div class="rv-acts"><button class="button" type="button" data-rv="review">Read the review</button><button class="inline" type="button" data-rv="replay">Replay</button></div>
-  </div>
-  <div class="rv-top"><button type="button" data-rv="skip" id="rvSkip">Skip</button><button type="button" data-rv="close">Close</button></div>
-</dialog>
-
-<script src="data.js"></script>
-<script src="editorial.js"></script>
+    <div id="panelBody"></div>
+  </dialog>
+  <noscript><section class="no-script"><h2>The Top 25 Cigars of 2025</h2><p>Explore the photographs, ratings and tasting notes in the <a href="https://www.cigaraficionado.com/top25/2025">published 2025 collection</a>.</p></section></noscript>
 </body>
 </html>

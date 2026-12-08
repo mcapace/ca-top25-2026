@@ -2,6 +2,9 @@
 window.CA_TOP25 = [
  {
   "rank": 1,
+  "flavors": ["Café au lait", "Malted milk", "Chocolate"],
+  "bandPosition": [0.45, 0.3],
+  "blindExcerpt": "the creamy coffee like a café au lait, then the chocolate",
   "taste": "Here comes malted milk. Next, the creamy coffee like a café au lait, then the chocolate.",
   "spin": {"dir": "assets/spin1", "frames": 63, "min": -65, "max": 90, "zero": 26},
   "slug": "padron-60th-anniversary-perfecto-2025",
@@ -87,6 +90,9 @@ window.CA_TOP25 = [
  },
  {
   "rank": 2,
+  "flavors": ["Oak", "Caramel", "Almond"],
+  "bandPosition": [0.52, 0.23],
+  "blindExcerpt": "a bold core of oak and caramel surrounded by creamy, precise almond notes",
   "slug": "cohiba-ambar-2025",
   "name": "Cohiba Ambar",
   "score": 97,
@@ -167,6 +173,9 @@ window.CA_TOP25 = [
  },
  {
   "rank": 3,
+  "flavors": ["S’mores", "Oak"],
+  "bandPosition": [0.64, 0.1],
+  "blindExcerpt": "you might think of s’mores around a campfire",
   "slug": "tatuaje-black-petite-lancero-2025",
   "name": "Tatuaje Black Petite Lancero",
   "score": 96,
@@ -251,6 +260,9 @@ window.CA_TOP25 = [
  },
  {
   "rank": 4,
+  "flavors": ["Honey", "Nougat", "Buttery cashew", "Chocolate"],
+  "bandPosition": [0.36, 0.41],
+  "blindExcerpt": "notes of honey, nougat, chocolate and a big, buttery cashew finish",
   "slug": "cuesta-rey-centro-fino-sungrown-pyramid-no-9-2025",
   "name": "Cuesta-Rey Centro Fino Sungrown Pyramid No. 9",
   "score": 95,
@@ -331,6 +343,9 @@ window.CA_TOP25 = [
  },
  {
   "rank": 5,
+  "flavors": ["Toasted vanilla", "Nougat", "Brown sugar", "Toffee"],
+  "bandPosition": [0.36, 0.34],
+  "blindExcerpt": "sweet aspects of toasted vanilla, nougat, brown sugar and toffee",
   "slug": "trinidad-espiritu-series-no-3-belicoso-2025",
   "name": "Trinidad Espíritu Series No. 3 Belicoso",
   "score": 95,
@@ -412,6 +427,9 @@ window.CA_TOP25 = [
  },
  {
   "rank": 6,
+  "flavors": ["Ground coffee", "Leather", "Hickory", "Black pepper"],
+  "bandPosition": [0.015, 0.76],
+  "blindExcerpt": "ground coffee, leather and hickory notes",
   "slug": "rocky-patel-emerald-robusto-2025",
   "name": "Rocky Patel Emerald Robusto",
   "score": 95,
@@ -496,6 +514,9 @@ window.CA_TOP25 = [
  },
  {
   "rank": 7,
+  "flavors": ["Chocolate-covered almonds", "Vanilla", "Earth", "Coffee"],
+  "bandPosition": [0.38, 0.38],
+  "blindExcerpt": "chocolate-covered almonds, vanilla, earth and coffee",
   "slug": "nasser-the-goat-by-a-j-fernandez-toro-2025",
   "name": "Nasser The Goat By A.J. Fernandez Toro",
   "score": 95,
@@ -577,6 +598,9 @@ window.CA_TOP25 = [
  },
  {
   "rank": 8,
+  "flavors": ["Caramel", "Peaches", "Autumn apples", "Tea"],
+  "bandPosition": [0.51, 0.27],
+  "blindExcerpt": "caramel, peaches, autumn apples",
   "slug": "diplomaticos-genios-exclusivo-phoenicia-2025",
   "name": "Diplomaticos Genios Exclusivo Phoenicia",
   "score": 95,
@@ -659,6 +683,9 @@ window.CA_TOP25 = [
  },
  {
   "rank": 9,
+  "flavors": ["Licorice", "Wood", "Baking spices", "Honey"],
+  "bandPosition": [0.42, 0.39],
+  "blindExcerpt": "sweet notes of licorice, wood and baking spices",
   "slug": "fuente-fuente-opusx-angel-s-share-reserva-d-chateau-2025",
   "name": "Fuente Fuente OpusX Angel's Share Reserva d'Chateau",
   "score": 95,
@@ -739,6 +766,9 @@ window.CA_TOP25 = [
  },
  {
   "rank": 10,
+  "flavors": ["Toffee", "Cocoa powder", "Marshmallow"],
+  "bandPosition": [0.48, 0.32],
+  "blindExcerpt": "rich toffee, cocoa powder and toasty marshmallow",
   "slug": "ferio-tego-timeless-supreme-650-2025",
   "name": "Ferio Tego Timeless Supreme 650",
   "score": 95,
@@ -820,6 +850,9 @@ window.CA_TOP25 = [
  },
  {
   "rank": 11,
+  "flavors": ["Cinnamon", "Clove", "Malt", "Stewed white raisin"],
+  "bandPosition": [0.57, 0.16],
+  "blindExcerpt": "baking spices such as cinnamon and clove",
   "slug": "liga-privada-t52-corona-viva-2025",
   "name": "Liga Privada T52 Corona Viva",
   "score": 95,
@@ -900,6 +933,9 @@ window.CA_TOP25 = [
  },
  {
   "rank": 12,
+  "flavors": ["Leather", "Black pepper", "Coffee bean", "Cocoa"],
+  "bandPosition": [0.48, 0.26],
+  "blindExcerpt": "bold notes of leather and black pepper",
   "slug": "macanudo-emissary-france-churchill-2025",
   "name": "Macanudo Emissary France Churchill",
   "score": 95,
@@ -980,6 +1016,9 @@ window.CA_TOP25 = [
  },
  {
   "rank": 13,
+  "flavors": ["Leather", "Coffee", "Coconut", "Clove"],
+  "bandPosition": [0.33, 0.4],
+  "blindExcerpt": "rich, opulent smoke layered in leather, coffee and coconut",
   "slug": "la-flor-dominicana-30-years-chisel-2025",
   "name": "La Flor Dominicana 30 Years Chisel",
   "score": 95,
@@ -1060,6 +1099,9 @@ window.CA_TOP25 = [
  },
  {
   "rank": 14,
+  "flavors": ["Cinnamon", "Nutmeg", "Orange peel"],
+  "bandPosition": [0.39, 0.34],
+  "blindExcerpt": "a peppery core with notes of cinnamon, nutmeg and orange peel",
   "slug": "aging-room-quattro-nicaragua-concerto-impromptu-2025",
   "name": "Aging Room Quattro Nicaragua Concerto Impromptu",
   "score": 95,
@@ -1140,6 +1182,9 @@ window.CA_TOP25 = [
  },
  {
   "rank": 15,
+  "flavors": ["Maple candy", "Coffee bean", "Dark chocolate"],
+  "bandPosition": [0.41, 0.32],
+  "blindExcerpt": "a richly layered array of maple candy, coffee bean and dark chocolate tones",
   "slug": "davidoff-millennium-blend-series-piramides-2025",
   "name": "Davidoff Millennium Blend Series Piramides",
   "score": 95,
@@ -1220,6 +1265,9 @@ window.CA_TOP25 = [
  },
  {
   "rank": 16,
+  "flavors": ["Nutty", "Woody", "Sweetness"],
+  "bandPosition": [0.53, 0.26],
+  "blindExcerpt": "a nutty core that’s supplemented by some woody undercurrents",
   "slug": "gellis-family-cigars-saunter-2025",
   "name": "Gellis Family Cigars Saunter",
   "score": 95,
@@ -1300,6 +1348,9 @@ window.CA_TOP25 = [
  },
  {
   "rank": 17,
+  "flavors": ["Gingerbread", "Caramel", "Christmas cake"],
+  "bandPosition": [0.58, 0.22],
+  "blindExcerpt": "notes of gingerbread, caramel and Christmas cake",
   "slug": "viaje-fifteen-plus-two-and-a-half-anniversary-silver-2025",
   "name": "Viaje Fifteen Plus Two And A Half Anniversary Silver",
   "score": 95,
@@ -1380,6 +1431,9 @@ window.CA_TOP25 = [
  },
  {
   "rank": 18,
+  "flavors": ["Dark chocolate", "Raisin", "Caramel"],
+  "bandPosition": [0.4, 0.42],
+  "blindExcerpt": "a core of dark chocolate, raisin and caramel",
   "slug": "oliva-serie-v-melanio-maduro-robusto-2025",
   "name": "Oliva Serie V Melanio Maduro Robusto",
   "score": 94,
@@ -1460,6 +1514,9 @@ window.CA_TOP25 = [
  },
  {
   "rank": 19,
+  "flavors": ["Chocolate", "Honey-roasted peanut", "Toffee"],
+  "bandPosition": [0.62, 0.16],
+  "blindExcerpt": "chocolate, honey-roasted peanut and toffee",
   "slug": "sancho-panza-belicoso-2025",
   "name": "Sancho Panza Belicoso",
   "score": 94,
@@ -1540,6 +1597,9 @@ window.CA_TOP25 = [
  },
  {
   "rank": 20,
+  "flavors": ["Marzipan", "White pepper", "Leather", "Grains"],
+  "bandPosition": [0.64, 0.14],
+  "blindExcerpt": "marzipan, white pepper, leather and hearty grains",
   "slug": "oneoff-black-toro-2025",
   "name": "OneOff Black Toro",
   "score": 94,
@@ -1620,6 +1680,9 @@ window.CA_TOP25 = [
  },
  {
   "rank": 21,
+  "flavors": ["Red pepper", "Cinnamon", "Ginger"],
+  "bandPosition": [0.08, 0.71],
+  "blindExcerpt": "a spicy core of red pepper, cinnamon and ginger",
   "slug": "c-l-e-maduro-50x5-2025",
   "name": "C.L.E. Maduro 50x5",
   "score": 94,
@@ -1700,6 +1763,9 @@ window.CA_TOP25 = [
  },
  {
   "rank": 22,
+  "flavors": ["Earth", "Spice", "Coffee bean", "Black cherry"],
+  "bandPosition": [0.54, 0.22],
+  "blindExcerpt": "rich layers of earth, spice and coffee bean",
   "slug": "olmec-maduro-grande-2025",
   "name": "Olmec Maduro Grande",
   "score": 94,
@@ -1780,6 +1846,9 @@ window.CA_TOP25 = [
  },
  {
   "rank": 23,
+  "flavors": ["Roasted peanut", "Toasted chestnut", "Licorice"],
+  "bandPosition": [0.48, 0.27],
+  "blindExcerpt": "opulent notes of roasted peanut and toasted chestnut",
   "slug": "la-aroma-de-cuba-robusto-2025",
   "name": "La Aroma de Cuba Robusto",
   "score": 93,
@@ -1860,6 +1929,9 @@ window.CA_TOP25 = [
  },
  {
   "rank": 24,
+  "flavors": ["Oak", "Nuts", "Leather", "Caramel"],
+  "bandPosition": [0.09, 0.71],
+  "blindExcerpt": "an assortment of oak, nuts and leather",
   "slug": "la-aurora-family-creed-series-fuerte-sol-robusto-2025",
   "name": "La Aurora Family Creed Series Fuerte Sol Robusto",
   "score": 93,
@@ -1940,6 +2012,9 @@ window.CA_TOP25 = [
  },
  {
   "rank": 25,
+  "flavors": ["Almond paste", "Baking spices", "Freshly baked cookie"],
+  "bandPosition": [0.41, 0.41],
+  "blindExcerpt": "a long finish reminiscent of a freshly baked cookie",
   "slug": "aladino-85-aniversario-reserva-toro-2025",
   "name": "Aladino 85 Aniversario Reserva Toro",
   "score": 93,

@@ -1,18 +1,65 @@
-"""Bundles the prototype into one self-contained HTML file (images inlined) for emailing or opening offline."""
-import base64, pathlib, re
+"""Bundle the lounge, its local typeface and its public 2025 photography for offline viewing."""
 
-here = pathlib.Path(__file__).parent
-html = (here / "index.html").read_text(encoding="utf8")
-css = (here / "styles.css").read_text(encoding="utf8")
-js = (here / "data.js").read_text(encoding="utf8") + "\n" + (here / "app.js").read_text(encoding="utf8")
-MIME = {".mp4": "video/mp4", ".jpg": "image/jpeg"}
-uris = {p.name: f"data:{MIME.get(p.suffix, 'image/' + p.suffix[1:])};base64," + base64.b64encode(p.read_bytes()).decode() for p in (here / "assets").iterdir()}
+import base64
+import json
+import mimetypes
+import re
+from functools import cache
+from pathlib import Path
 
-html = html.replace('<link rel="stylesheet" href="styles.css">', f"<style>{css}</style>")
-html = html.replace('<script src="data.js"></script>\n<script src="app.js"></script>', "<script>window.CA_ASSETS=" + repr(uris).replace("'", '"') + ";</script>\n<script>" + js.replace("</script", "<\\/script") + "</script>")
-# Static <img> tags point at their data URI; images created by script look theirs up in CA_ASSETS.
-html = re.sub(r'src="assets/([\w.-]+)"', lambda m: f'src="{uris[m.group(1)]}"', html, count=0)
-html = re.sub(r'src=\\?"assets/(c|b)\$\{([^}]+)\}\.webp\\?"', r'src="${window.CA_ASSETS[`\1${\2}.webp`]}"', html)
-html = html.replace('src="assets/c1.webp"', f'src="{uris["c1.webp"]}"')
-(here / "top25-standalone.html").write_text(html, encoding="utf8")
-print("wrote", (here / "top25-standalone.html").stat().st_size // 1024, "KB")
+ROOT = Path(__file__).resolve().parent
+
+
+def data_url(content, mime):
+    return f"data:{mime};base64," + base64.b64encode(content).decode("ascii")
+
+
+@cache
+def asset(path):
+    mime = mimetypes.guess_type(path)[0] or "application/octet-stream"
+    return data_url(path.read_bytes(), mime)
+
+
+@cache
+def module(path):
+    source = path.read_text(encoding="utf-8")
+
+    def import_url(match):
+        dependency = (path.parent / match[1]).resolve()
+        return json.dumps(module(dependency))
+
+    source = re.sub(r'"(\.{1,2}/[^"]+\.js)"', import_url, source)
+    return data_url(source.encode("utf-8"), "text/javascript")
+
+
+def stylesheet(path):
+    css = path.read_text(encoding="utf-8")
+    return re.sub(r"url\(([^)]+)\)", lambda m: f'url("{asset(path.parent / m[1])}")', css)
+
+
+def build():
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    # Inline assets need no preload or additional requests.
+    html = re.sub(r'  <link rel="preload"[^>]*>\n', "", html)
+    html = re.sub(r'<link rel="stylesheet" href="([^"]+)">',
+                  lambda m: "<style>" + stylesheet(ROOT / m[1]) + "</style>", html)
+    html = re.sub(r'src="((?:assets|passage)/[^"]+\.(?:png|webp))"',
+                  lambda m: 'src="' + asset(ROOT / m[1]) + '"', html)
+    html = re.sub(r'<script defer src="([^"]+)"></script>',
+                  lambda m: "<script>" + (ROOT / m[1]).read_text(encoding="utf-8") + "</script>", html)
+
+    dynamic = ["passage/lounge.webp", "passage/wall.webp"]
+    for rank in range(1, 26):
+        directory = "assets/hi/" if rank <= 2 else "assets/"
+        dynamic.extend(f"{directory}{kind}{rank}.webp" for kind in ("k", "b"))
+    images = {name: asset(ROOT / name) for name in dynamic}
+    modules = re.compile(r'<script type="module" src="([^"]+)"></script>')
+    html = modules.sub(lambda m: "<script>window.CA_ASSETS=" + json.dumps(images) +
+                       ';</script><script type="module" src="' + module(ROOT / m[1]) + '"></script>', html)
+    destination = ROOT / "top25-standalone.html"
+    destination.write_text(html, encoding="utf-8")
+    print(f"Wrote {destination.name} ({destination.stat().st_size / 1_048_576:.1f} MiB)")
+
+
+if __name__ == "__main__":
+    build()

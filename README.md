@@ -1,30 +1,36 @@
-# Cigar Aficionado Top 25 of 2026 — concept prototype
+# Cigar Aficionado — Top 25 Cigar Lounge
 
-A standalone release landing page for the Top 25, built on what the Top 20
-taught us: a staged reveal week, sealed and revealed states, one schedule that
-drives everything. Plain HTML, CSS and JavaScript; no build step.
+The Top 25 project opens in a photographic private lounge. Scroll to the glass humidor wall, drag to look around, and choose a door or keep scrolling through the five cabinets. Each cigar opens its published review, rating, specifications, full profile and original band photograph. The gallery and shelves display each published score beside its cigar. Select a flavor in the tasting view to read the editors’ exact words or jump to the original passage. Thursday’s Cigar of the Year opens in a full-screen twin-door presentation humidor. Once Friday’s final release is available, the gallery and cabinet tour follow rank order from 1 through 25. Turn in 3D loads a model built from the selected cigar’s measured silhouette and 2025 photograph. Drag or use the rotation slider to inspect its photographed side.
 
-```bash
-python3 -m http.server 8080   # then open http://localhost:8080
+Run the site from this directory with no build step.
+
+```sh
+python3 -m http.server 8080
 ```
 
-`python3 build-standalone.py` writes `top25-standalone.html`: the same page in one
-file with the images inlined, for emailing or opening offline.
+Open `http://localhost:8080/`. To create an offline copy, run `python3 build-standalone.py` and open `top25-standalone.html`.
 
-## Pages
+## Editions and release week
 
-- **`/`** (`index.html`, `editorial.css`, `editorial.js`): the editorial version. All 25 cigars, a detail view for each, and a Cigar of the Year reveal that can be replayed.
-- **`/dark.html`** (`app.js`, `styles.css`): the earlier dark version, kept for comparison. It still has the reveal-week simulator (`?stage=0`–`5`), charts and grid view.
+The default edition uses the complete published 2025 Top 25. The lounge interiors, cedar drawers and presentation humidor are generated scenery. The cigar profiles, band images, reviews, scores and masthead are the supplied Cigar Aficionado archive assets.
 
-`docs/UPGRADE-NOTES.md` covers the design decisions, the checks that were run and the missing assets.
+The full-screen winner reveal is at `/#reveal/1`. The release calendar at `/#week` rehearses December 21–25, 2026 using the same public material.
 
-## What is placeholder
+| Cabinet | Ranks | Preview |
+| --- | --- | --- |
+| Monday, December 21 | 10, 9, 8 | `/?day=mon#room/mon` |
+| Tuesday, December 22 | 7, 6, 5 | `/?day=tue#room/tue` |
+| Wednesday, December 23 | 4, 3, 2 | `/?day=wed#room/wed` |
+| Thursday, December 24 | 1 | `/?day=thu#room/thu` |
+| Friday, December 25 | 11–25, three per tray | `/?day=fri#room/fri` |
 
-- **Content** is the published Top 25 of 2025 (names, scores, specs, reviews,
-  photos, video links), standing in for 2026.
-- **Dates** (December 14–18, 10:00 AM ET) are a proposed schedule.
-- **Reveal alerts**, the **sponsor slot** and the **ad position** are mock-ups.
-- **The winner's turn** is AI-rendered from one photo, not a photographed 360°.
-- **The embargo is not real here.** Every cigar ships to the browser so the
-  week can be simulated. A production build needs the Top 20's server-side
-  release gate (in `mcapace/wa-top20`: `src/lib/release-policy.ts`, `toPublic()`, gated image routes).
+Use `/?day=before` for the closed cabinets. Each day in the rehearsal includes all earlier reveals. Production release times and server-side embargo controls are still to be configured before adding unpublished 2026 material.
+
+## Navigation and rendering
+
+- `/#humidor` opens the cabinet wall. `/#gallery` opens the searchable collection. `/#review/1` opens the winner’s tasting. The earlier `/edition/` links carry their day and rank through to the lounge.
+- Scrolling, direct cabinet links, left and right arrow keys, and previous and next controls all navigate the room. Native vertical touch scrolling works alongside horizontal dragging.
+- WebGL projects the lounge and cabinet photographs onto depth meshes. Camera translation separates the front table, leather chairs and back wall. A CSS photographic view is ready on first paint and handles unavailable or lost WebGL. Reduced motion uses stationary cuts, a static door selector and the same photographs.
+- The interface uses one locally served upright variable font, Zalando Sans. Its width changes with the approach to a cabinet. The font license is in `passage/OFL.txt`.
+
+Previous studies are preserved at `/editorial.html`, `/edition/newspaper.html` and `/dark.html`. Their earlier design notes are in `docs/UPGRADE-NOTES.md`.

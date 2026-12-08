@@ -43,7 +43,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; text-wrap: balance; }
 .mast-nav a, .mast-saved { font-size: 14.5px; text-decoration: none; padding-block: 12px; }
 .mast-nav a:hover, .mast-saved:hover { color: var(--rust); }
 .mast-saved span { font-variant-numeric: tabular-nums; color: var(--mute); }
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .mast { height: auto; flex-wrap: wrap; gap: 0 20px; padding-top: 12px; }
   .mast-logo img { height: 26px; }
   .mast-saved { margin-left: auto; }

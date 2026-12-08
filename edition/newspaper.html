@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#25261f">
+  <meta name="robots" content="noindex,nofollow">
+  <title>The Top 25 · The Tasting Edition · Cigar Aficionado</title>
+  <link rel="icon" href="../assets/ca-logo.png">
+  <link rel="preload" href="media/newsreader-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="edition.css">
+</head>
+<body data-view="cover">
+<a class="skip" href="#main">Skip to the edition</a>
+<header class="deskbar">
+  <button class="publication" data-cover><i aria-hidden="true"></i> Front page</button>
+  <nav aria-label="Edition navigation">
+    <button data-paper>Daily edition</button>
+    <button data-room>Tasting room</button>
+    <button data-index>Rank index <span aria-hidden="true" class="nav-arrow"></span></button>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+  <div id="cover" class="cover-shell">
+    <article class="broadsheet" id="coverSheet" aria-labelledby="coverTitle">
+      <div class="cover-mast"><img src="../assets/ca-logo.png" alt="Cigar Aficionado"></div>
+      <div class="edition-line"><span id="coverDate">December 21–25, 2026</span><span>The annual tasting edition</span></div>
+      <div class="cover-grid">
+        <div class="cover-heading">
+          <h1 id="coverTitle"><span>The Top</span><b>25</b><em>Cigars of 2026</em></h1>
+          <p class="cover-dek" id="coverDek">Our editors revisit the year’s highest-scoring cigars in a final blind tasting.</p>
+          <button class="ink-button" id="unfold">Unfold the newspaper <span aria-hidden="true" class="turn-arrow"></span></button>
+        </div>
+        <figure class="front-photo">
+          <div class="press-stage" id="pressStage" role="group" aria-label="Printed cigar photographs. Use the controls below to advance the press.">
+            <div class="press-window">
+            <div class="press-poster" id="pressPoster" aria-hidden="true"></div>
+            <canvas class="press-webgl" id="pressCanvas" aria-hidden="true"></canvas>
+            </div>
+            <button type="button" id="coverSpecimen" class="cover-specimen" aria-label="Inspect this cigar photograph" hidden>
+              <img id="coverCigar" draggable="false" alt=""><span class="front-sleeve" id="coverSleeve"></span>
+            </button>
+          </div>
+          <figcaption class="press-caption">
+            <div aria-live="polite"><small id="pressFolio"></small><strong id="pressName"></strong></div>
+            <div class="press-nav" id="pressNav"><button id="prevProof" aria-label="Previous cigar on the press">←</button><button id="nextProof" aria-label="Next cigar on the press">→</button></div>
+          </figcaption>
+        </figure>
+      </div>
+      <button id="corner" class="corner" aria-label="Pull the folded corner to open the newspaper" title="Pull the corner"></button>
+      <nav class="release-rail" id="coverDays" aria-label="Release week"></nav>
+    </article>
+  </div>
+
+  <section id="paper" class="paper-shell" aria-label="Daily newspaper" hidden>
+    <article class="open-sheet">
+      <header class="paper-head">
+        <div class="paper-name"><img src="../assets/ca-logo.png" alt="Cigar Aficionado"><span>The Top 25 <em>of 2026</em></span></div>
+        <nav class="days" id="paperDays" aria-label="Daily editions"></nav>
+      </header>
+      <div id="pages" class="pages">
+        <section class="plate-page">
+          <div class="running-head"><span id="plateDate"></span><span id="plateRanks"></span></div>
+          <div id="room" class="tasting-desk">
+            <div id="viewport" class="viewport" role="region" aria-label="Tasting room contents. Drag the wall or use the arrow keys to turn between daily editions." tabindex="0">
+              <div class="room-still" id="roomStill"></div>
+              <canvas id="roomCanvas" aria-hidden="true"></canvas>
+              <div class="room-world" id="roomWorld"></div>
+              <button class="desk-size" id="deskSize" aria-expanded="false">Widen view</button>
+              <div class="plate-home" id="plateHome">
+          <div id="plate" class="plate">
+            <span class="ordinal" id="ordinal" aria-hidden="true"></span>
+            <div class="cigar-mount" id="mount">
+              <img id="specimen" alt="" draggable="false">
+              <div class="sleeve" aria-hidden="true"><small>CA</small><i></i><strong id="bandRank"></strong><i></i></div>
+            </div>
+            <div id="bandDetail" class="band-detail" hidden><img id="bandPhoto" alt=""></div>
+            <button id="inspectTap" class="photo-tap" aria-label="Enlarge the cigar photograph" hidden></button>
+            <button id="pull" class="pull" aria-label="Slide the paper sleeve to reveal the cigar"></button>
+          </div>
+              </div>
+            </div>
+            <div class="room-dock">
+              <button id="prevWall" class="arrow" aria-label="Previous edition">←</button>
+              <span id="plateCue" aria-live="polite"></span>
+              <button id="nextWall" class="arrow" aria-label="Next edition">→</button>
+            </div>
+          </div>
+          <div class="photo-views" id="photoViews" role="group" aria-label="Photograph view" hidden>
+            <button data-photo="profile" aria-pressed="true">Full cigar</button><button data-photo="band" aria-pressed="false">Band close-up</button><button id="enlargePhoto">Enlarge photograph</button>
+          </div>
+          <div class="rank-nav" id="rankNav" aria-label="Cigars in this edition"></div>
+        </section>
+        <section class="story-page" aria-live="polite">
+          <div class="running-head"><span>The tasting desk</span><span id="storyDay"></span></div>
+          <div id="story"></div>
+        </section>
+      </div>
+      <section id="inside" class="inside" aria-label="Inside the newspaper"></section>
+    </article>
+  </section>
+
+</main>
+
+<footer class="workbench">
+  <span>Prototype <i>·</i> <span>2025 archive content</span></span>
+  <label for="previewDay">Preview day <select id="previewDay">
+    <option value="before">Before launch</option><option value="mon" selected>Mon, Dec 21</option>
+    <option value="tue">Tue, Dec 22</option><option value="wed">Wed, Dec 23</option>
+    <option value="thu">Thu, Dec 24</option><option value="fri">Fri, Dec 25</option>
+  </select></label>
+</footer>
+
+<dialog id="indexDialog" aria-labelledby="indexTitle">
+  <div class="dialog-head"><h2 id="indexTitle">The rank index</h2><button class="text-button" data-close>Close ×</button></div>
+  <div class="index-layout" role="group" aria-label="Index view"><button data-layout="list" aria-pressed="true">List</button><button data-layout="gallery" aria-pressed="false">Photo gallery</button></div>
+  <div class="index-tools">
+    <label>Find a cigar <input id="search" type="search" placeholder="Name, rank or country"></label>
+    <label><input id="clippingsOnly" type="checkbox"> My clippings</label>
+  </div>
+  <ol id="rankList" class="rank-list"></ol><p id="noMatches" hidden>No matching cigars.</p>
+</dialog>
+<dialog id="photoDialog" class="photo-dialog" aria-labelledby="photoTitle">
+  <header class="dialog-head"><h2 id="photoTitle">Cigar photograph</h2><button class="text-button" id="closePhoto">Close ×</button></header>
+  <figure><img id="inspectionPhoto" alt=""><figcaption id="inspectionCaption"></figcaption></figure>
+  <div class="photo-views" aria-label="Enlarged photograph"><button data-inspect="profile" aria-pressed="true">Full cigar</button><button data-inspect="band" aria-pressed="false">Band close-up</button></div>
+</dialog>
+<noscript><section class="noscript"><h2>Release week</h2><p>December 21 · Nos. 10, 9, 8. December 22 · Nos. 7, 6, 5. December 23 · Nos. 4, 3, 2. December 24 · No. 1. December 25 · Nos. 11–25.</p><a href="https://www.cigaraficionado.com/top25/2025">Read the published 2025 archive</a></section></noscript>
+<script src="../data.js"></script>
+<script src="../tasting.js"></script>
+<script type="module" src="edition.js"></script>
+</body>
+</html>

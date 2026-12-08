@@ -19,14 +19,7 @@
   const bandShot = (r) => (HI.has(r) ? `assets/hi/b${r}.webp` : `assets/b${r}.webp`);
   const saved = new Set((() => { try { return JSON.parse(localStorage.getItem("ca25.humidor") || "[]"); } catch { return []; } })());
   const persist = () => { try { localStorage.setItem("ca25.humidor", JSON.stringify([...saved])); } catch { /* private window */ } $("savedN").textContent = saved.size; };
-  const FLAVOUR = /\b(notes?|flavou?rs?|finish|taste[sd]?|sweet\w*|earth\w*|cedar|coffee|cocoa|nut\w*|leather\w*|spic\w*|caramel|cream\w*|pepper\w*|wood\w*|oak|fruit\w*|chocolate|almond|hickory|toast\w*|rais\w*|vanilla|honey|cinnamon|citrus|smok\w*|tea|tann\w*|mineral\w*|licorice|espresso|walnut|hazelnut|molasses|graham|floral|orange|cherry|palate)\b/gi;
-  function tasting(c) {
-    if (c.taste) return c.taste;            // an editor's own choice of sentence wins
-    const text = c.note.join(" ").replace(/\b(No|St|Dr|Mr|Jr)\.(\s)/g, "$1\u0001$2"), parts = text.match(/[^.!?]+[.!?]+(?=["”’)]*\s|["”’)]*$)/g) || [text];
-    let best = null, top = 0;
-    for (const raw of parts) { const t = raw.trim().replace(/^["”’)]+\s*/, ""), n = (t.match(FLAVOUR) || []).length, sc = n / Math.sqrt(Math.max(12, t.split(/\s+/).length)); if (n >= 2 && t.length > 90 && t.length < 330 && sc > top) { top = sc; best = t; } }
-    return (best || parts[parts.length - 1].trim()).replace(/\u0001/g, ".");
-  }
+  const tasting = window.caTastingLine;
   const BOOKMARK = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4v-17Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
 
   /* ---------- the light ----------

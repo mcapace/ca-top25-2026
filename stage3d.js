@@ -9,7 +9,7 @@ import * as T from "./vendor/three.module.min.js";
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-export function createStage({ cigars, reduced }) {
+export function createStage({ cigars, reduced, textureForRank = (rank) => `assets/c${rank}.webp`, onTextureReady }) {
   const weak = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
   const renderer = new T.WebGLRenderer({ alpha: true, antialias: !weak });
   renderer.setPixelRatio(Math.min(weak ? 1.5 : 2, devicePixelRatio || 1));
@@ -36,7 +36,7 @@ export function createStage({ cigars, reduced }) {
     const mat = new T.MeshStandardMaterial({ color: 0x6a4a34, roughness: 0.8 });
     const m = { group: new T.Group(), len };
     m.group.add(new T.Mesh(geo, mat));
-    loader.load(`assets/c${rank}.webp`, (tex) => { tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8; mat.map = tex; mat.color.set(0xffffff); mat.needsUpdate = true; kick(); });
+    loader.load(textureForRank(rank), (tex) => { tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8; mat.map = tex; mat.color.set(0xffffff); mat.needsUpdate = true; onTextureReady?.(rank); kick(); });
     cache.set(rank, m); return m;
   }
 

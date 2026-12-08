@@ -131,10 +131,21 @@ function buildWinner(article, day, available, preview) {
 export function winnerReveal() {
   const c = records.get(1),
     name = esc(c.name);
-  const pick = `<a class="winner-pick" href="#review/1" data-read-winner aria-label="Read the tasting for ${name}"><img src="${profile(1)}" alt="${name}" width="1600" height="400"></a>`;
-  return `<article class="winner-theater"><div class="theater-stage">${winnerObject(pick, '<span class="latch-target" aria-hidden="true"><span class="winner-latch">1</span></span>')}</div>
-    <div class="theater-caption"><div class="theater-identity">${scorePlate(c.score)}<div><h2 id="panelTitle">${name}</h2><p>2025 Cigar of the Year</p></div></div>
-      <a class="winner-review glass-action" href="#review/1" data-read-winner>Read the tasting <span class="cta-icon" aria-hidden="true"><i class="ui-arrow"></i></span></a></div></article>${tasting(1, true)}`;
+  const pick = `<a class="winner-pick" href="#review/1" data-read-winner aria-label="Read the review of ${name}"><img src="${profile(1)}" alt="${name}" width="1600" height="400"></a>`;
+  const opening = `<div class="feature-viewport"><div class="feature-scene">
+      <div class="feature-lounge" aria-hidden="true"></div><div class="feature-velvet" aria-hidden="true"></div>
+      <div class="feature-rig"><div class="feature-shell">${winnerObject(pick, '<span class="latch-target" aria-hidden="true"><span class="winner-latch">1</span></span>')}</div>
+        <div class="flight-rest" aria-hidden="true"><div class="feature-flight"><img src="${profile(1)}" width="1600" height="400" alt=""><div class="flight-model"></div></div></div>
+      </div>
+      <div class="feature-dock" aria-hidden="true"></div>
+    </div></div>
+    <header class="feature-intro"><div class="feature-intro-copy">
+      <h2 id="panelTitle">${name}</h2>
+      <div class="winner-credit"><span class="winner-score" role="img" aria-label="Score ${c.score}">${c.score}</span>
+        <div><p>2025 Cigar of the Year</p><p>${esc(c.country)} · ${esc(c.strength)}</p></div></div>
+      <a class="story-cue" href="#review/1" data-read-winner><span aria-hidden="true">↓</span> Scroll to the review</a>
+    </div></header>`;
+  return tasting(1, opening);
 }
 export function fillTray(article, index, tray) {
   const day = days[index],
@@ -220,13 +231,13 @@ export function releaseWeek(preview) {
       )
       .join("")}</ol></section>`;
 }
-export function tasting(rank, afterReveal = false) {
+export function tasting(rank, opening = "") {
   return renderTasting(
     records.get(rank),
     days[dayOf(rank)],
     profile(rank),
     band(rank),
     bandMask(rank),
-    afterReveal
+    opening
   );
 }

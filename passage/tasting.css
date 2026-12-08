@@ -372,13 +372,6 @@
   max-width: 760px;
   margin-inline: auto;
 }
-.winner-theater:before {
-  transform: translateY(var(--back-drift, 0px));
-}
-.theater-stage .winner-object {
-  translate: 0 var(--object-drift, 0px);
-}
-
 @media (max-width: 980px) {
   .specs-panel {
     grid-template-columns: 1fr;

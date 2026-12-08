@@ -1,4 +1,5 @@
 import { esc } from "./html.js";
+import { enableWinnerDepth } from "./winner-depth.js";
 
 const sentenceReader =
   typeof Intl.Segmenter === "function" ? new Intl.Segmenter("en", { granularity: "sentence" }) : null;
@@ -49,7 +50,7 @@ function photos(c, profileURL, bandURL, mask) {
     </div></div></div>`;
 }
 
-export function renderTasting(c, day, profileURL, bandURL, mask, afterReveal = false) {
+export function renderTasting(c, day, profileURL, bandURL, mask, opening = "") {
   const paragraphs = c.note
     .flatMap((p) => p.split(/\n\s*\n/))
     .map((p) => p.trim())
@@ -58,7 +59,9 @@ export function renderTasting(c, day, profileURL, bandURL, mask, afterReveal = f
   const price = c.price == null ? null : (c.cur || "$") + Number(c.price).toFixed(2);
   const rankLabel = c.rank === 1 ? "No. 1 · 2025 Cigar of the Year" : "No. " + c.rank + " of 2025";
   const inspector = photos(c, profileURL, bandURL, mask);
-  const hero = `<header class="review-hero"><div class="hero-imprint" aria-hidden="true"><img src="${bandURL}" alt="" width="520" height="520" style="clip-path:${mask}"></div><div class="review-top"><div class="review-copy">
+  const hero =
+    opening ||
+    `<header class="review-hero"><div class="hero-imprint" aria-hidden="true"><img src="${bandURL}" alt="" width="520" height="520" style="clip-path:${mask}"></div><div class="review-top"><div class="review-copy">
     <h2 id="panelTitle">${esc(c.name)}</h2><p class="review-rank">${rankLabel}</p>
     <div class="rating-summary">
       <div class="rating-dial" role="img" aria-label="Score ${c.score}" style="--score-arc:${Number(c.score) * 2.7}deg">
@@ -66,18 +69,18 @@ export function renderTasting(c, day, profileURL, bandURL, mask, afterReveal = f
       <dl class="rating-facts"><div><dt>Origin</dt><dd>${esc(c.country)}</dd></div>
       ${c.strength ? `<div><dt>Strength</dt><dd>${esc(c.strength)}</dd></div>` : ""}</dl>
     </div></div>${inspector}</div></header>`;
-  return `<article class="review" aria-label="${esc(c.name)} review">
-    ${afterReveal ? "" : hero}
-    <div class="reader"><div class="reader-inner">
-      <div class="reading-spread">
+  const spread = `<div class="reading-spread">
         <aside class="tasting-margin" aria-labelledby="notesTitle">
-          <div class="band-imprint" aria-hidden="true"><img src="${bandURL}" loading="lazy" alt="" width="520" height="520" style="clip-path:${mask}"></div>
+          ${opening ? "" : `<div class="band-imprint" aria-hidden="true"><img src="${bandURL}" loading="lazy" alt="" width="520" height="520" style="clip-path:${mask}"></div>`}
           <h3 id="notesTitle">Tasting notes</h3>
           ${notes.length ? `<ul class="flavor-list">${notes.map((n) => `<li><button type="button" data-passage-index="${n.index}" data-start="${n.start}" data-length="${n.length}" aria-label="Find ${esc(n.flavor)} in the review">${esc(n.flavor)}</button></li>`).join("")}</ul>` : `<p class="tasting-excerpt">“${esc(excerpt)}”</p>`}
         </aside>
         <section class="story-text" aria-labelledby="storyTitle"><h3 id="storyTitle" tabindex="-1">The review</h3>
           ${paragraphs.map((p, i) => `<p data-passage="${i}" tabindex="-1">${esc(p)}</p>`).join("")}</section>
-      </div>
+      </div>`;
+  return `<article class="review${opening ? " winner-feature" : ""}" aria-label="${esc(c.name)} review">
+    ${opening ? `<div class="winner-theater">${hero}<div class="feature-reading">${spread}</div></div>` : hero}
+    <div class="reader"><div class="reader-inner">${opening ? "" : spread}
       <section class="specs-panel" aria-labelledby="specsTitle"><h3 id="specsTitle">Specifications</h3>
         <div class="spec-groups">${specGroup("The blend", [
           ["Wrapper", c.wrapper],
@@ -91,7 +94,7 @@ export function renderTasting(c, day, profileURL, bandURL, mask, afterReveal = f
           ["Made by", c.maker],
           ["Price in 2025", price]
         ])}</div></section>
-      ${afterReveal ? `<section class="reveal-inspection" aria-label="Inspect ${esc(c.name)}">${inspector}</section>` : ""}
+      ${opening ? `<section class="reveal-inspection" aria-label="Inspect ${esc(c.name)}">${inspector}</section>` : ""}
       <footer class="reader-footer"><a href="#room/${day.id}/${c.rank}">View this cabinet <i class="ui-arrow" aria-hidden="true"></i></a>
         ${c.video ? `<a href="https://www.cigaraficionado.com/video/${encodeURIComponent(c.video)}" target="_blank" rel="noopener">Watch the film <i class="ui-arrow" aria-hidden="true"></i></a>` : ""}</footer>
     </div></div></article>`;
@@ -99,9 +102,11 @@ export function renderTasting(c, day, profileURL, bandURL, mask, afterReveal = f
 
 export function enableTasting(panel) {
   const review = panel.querySelector(".review");
-  const scene = panel.querySelector(".review-hero, .winner-theater");
+  const scene = panel.querySelector(".review-hero");
+  const winner = panel.querySelector(".winner-theater");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const still = () => reduced.matches || navigator.connection?.saveData;
+  const depth = winner && enableWinnerDepth(panel, winner, reduced);
   let frame = 0;
   let last = -1;
 
@@ -110,8 +115,8 @@ export function enableTasting(panel) {
     const distance = still() ? 0 : Math.min(Math.max(panel.scrollTop, 0), scene.offsetHeight);
     if (last === distance) return;
     last = distance;
-    scene.style.setProperty("--back-drift", (distance * 0.24).toFixed(1) + "px");
-    scene.style.setProperty("--object-drift", (distance * 0.09).toFixed(1) + "px");
+    scene.style.setProperty("--back-drift", (distance * 0.52).toFixed(1) + "px");
+    scene.style.setProperty("--object-drift", (distance * 0.24).toFixed(1) + "px");
   }
   function schedulePaint() {
     if (!frame) frame = requestAnimationFrame(paint);
@@ -132,10 +137,13 @@ export function enableTasting(panel) {
     mark.scrollIntoView({ block: "center", behavior: still() ? "instant" : "smooth" });
   }
   review.addEventListener("click", readPassage);
-  panel.addEventListener("scroll", schedulePaint, { passive: true });
-  reduced.addEventListener("change", schedulePaint);
-  paint();
+  if (scene) {
+    panel.addEventListener("scroll", schedulePaint, { passive: true });
+    reduced.addEventListener("change", schedulePaint);
+    paint();
+  }
   return () => {
+    depth?.();
     cancelAnimationFrame(frame);
     panel.removeEventListener("scroll", schedulePaint);
     reduced.removeEventListener("change", schedulePaint);

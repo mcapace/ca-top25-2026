@@ -63,8 +63,7 @@
   outline: 3px solid #ffe3a2;
   outline-offset: 4px;
 }
-.glass-action.action,
-.glass-action.winner-review {
+.glass-action.action {
   --face-top: rgb(255 241 196 / 0.94);
   --face-bottom: rgb(213 178 105 / 0.87);
   --rim: #fae5ae;
@@ -216,8 +215,7 @@
   }
 }
 @media (max-width: 700px) and (orientation: portrait), (max-height: 580px) and (orientation: landscape) {
-  .glass-action.action,
-  .glass-action.winner-review {
+  .glass-action.action {
     padding: 4px 5px 4px 13px;
     min-height: 44px;
     gap: 7px;
@@ -240,8 +238,7 @@
   }
 }
 
-.glass-action.action,
-.glass-action.winner-review {
+.glass-action.action {
   --face-top: rgb(61 73 65 / 0.91);
   --face-bottom: rgb(15 27 22 / 0.89);
   --rim: rgb(236 205 143 / 0.76);

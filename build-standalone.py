@@ -20,16 +20,19 @@ def asset(path):
     return data_url(path.read_bytes(), mime)
 
 
-@cache
-def module(path):
-    source = path.read_text(encoding="utf-8")
+def collect_module(path, imports):
+    name = "ca-top25/" + path.relative_to(ROOT).as_posix()
+    if name in imports:
+        return name
+    imports[name] = ""
 
-    def import_url(match):
+    def import_name(match):
         dependency = (path.parent / match[1]).resolve()
-        return json.dumps(module(dependency))
+        return json.dumps(collect_module(dependency, imports))
 
-    source = re.sub(r'"(\.{1,2}/[^"]+\.js)"', import_url, source)
-    return data_url(source.encode("utf-8"), "text/javascript")
+    source = re.sub(r'"(\.{1,2}/[^"]+\.js)"', import_name, path.read_text(encoding="utf-8"))
+    imports[name] = data_url(source.encode("utf-8"), "text/javascript")
+    return name
 
 
 def stylesheet(path):
@@ -54,8 +57,14 @@ def build():
         dynamic.extend(f"{directory}{kind}{rank}.webp" for kind in ("k", "b"))
     images = {name: asset(ROOT / name) for name in dynamic}
     modules = re.compile(r'<script type="module" src="([^"]+)"></script>')
-    html = modules.sub(lambda m: "<script>window.CA_ASSETS=" + json.dumps(images) +
-                       ';</script><script type="module" src="' + module(ROOT / m[1]) + '"></script>', html)
+    # The reveal and manual viewer share Three.js. Include each module once in the offline file.
+    imports = {}
+    html = modules.sub(lambda m: '<script type="module">import ' +
+                       json.dumps(collect_module(ROOT / m[1], imports)) + ';</script>', html)
+    setup = "<script>window.CA_ASSETS=" + json.dumps(images) + ";</script>"
+    setup += '<script type="importmap">' + json.dumps({"imports": imports}) + "</script>"
+    entry_tag = '<script type="module">'
+    html = html.replace(entry_tag, setup + entry_tag, 1)
     destination = ROOT / "top25-standalone.html"
     destination.write_text(html, encoding="utf-8")
     print(f"Wrote {destination.name} ({destination.stat().st_size / 1_048_576:.1f} MiB)")

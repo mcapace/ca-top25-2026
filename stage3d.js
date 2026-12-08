@@ -1,6 +1,6 @@
 /* The 3D viewer in the detail panel ("Turn it in 3D").
 
-   Loaded only when someone asks for it. Each cigar is built from its one side
+   Used for manual inspection and the scroll-driven No. 1 reveal. Each cigar is built from its one side
    photograph: the silhouette in data.js (`prof`, see tools/profiles.py) becomes
    a body of revolution and the photo is projected back onto it. Nothing is
    drawn or invented, but the far side is a mirror image, so rotation is
@@ -9,10 +9,17 @@ import * as T from "./vendor/three.module.min.js";
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-export function createStage({ cigars, reduced, textureForRank = (rank) => `assets/c${rank}.webp`, onTextureReady }) {
+export function createStage({
+  cigars,
+  reduced,
+  textureForRank = (rank) => `assets/c${rank}.webp`,
+  onTextureReady,
+  resolutionScale = 1
+}) {
+  let disposed = false;
   const weak = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
   const renderer = new T.WebGLRenderer({ alpha: true, antialias: !weak });
-  renderer.setPixelRatio(Math.min(weak ? 1.5 : 2, devicePixelRatio || 1));
+  renderer.setPixelRatio(Math.min(weak ? 1.5 : 2, (devicePixelRatio || 1) * resolutionScale));
   const el = renderer.domElement; el.className = "stage-canvas"; el.setAttribute("aria-hidden", "true");
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 0.1, 80);
   scene.add(new T.HemisphereLight(0xffffff, 0x8a8a86, 2.2));
@@ -36,13 +43,26 @@ export function createStage({ cigars, reduced, textureForRank = (rank) => `asset
     const mat = new T.MeshStandardMaterial({ color: 0x6a4a34, roughness: 0.8 });
     const m = { group: new T.Group(), len };
     m.group.add(new T.Mesh(geo, mat));
-    loader.load(textureForRank(rank), (tex) => { tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8; mat.map = tex; mat.color.set(0xffffff); mat.needsUpdate = true; onTextureReady?.(rank); kick(); });
+    loader.load(textureForRank(rank), (tex) => {
+      if (disposed) {
+        tex.dispose();
+        return;
+      }
+      tex.colorSpace = T.SRGBColorSpace;
+      tex.anisotropy = 8;
+      mat.map = tex;
+      mat.color.set(0xffffff);
+      mat.needsUpdate = true;
+      onTextureReady?.(rank);
+      kick();
+    });
     cache.set(rank, m); return m;
   }
 
-  let host = null, rank = 0, yaw = -0.35, vel = 0, raf = 0, size = [0, 0];
-  function kick() { if (!raf && host && rank && !document.hidden) raf = requestAnimationFrame(frame); }
-  document.addEventListener("visibilitychange", () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else kick(); });
+  let host = null, rank = 0, yaw = -0.35, pitch = 0.12, vel = 0, raf = 0, size = [0, 0];
+  function kick() { if (!disposed && !raf && host && rank && !document.hidden) raf = requestAnimationFrame(frame); }
+  function visibility() { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else kick(); }
+  document.addEventListener("visibilitychange", visibility);
   addEventListener("resize", kick);
   function frame(ms) {
     raf = 0;
@@ -54,7 +74,7 @@ export function createStage({ cigars, reduced, textureForRank = (rank) => `asset
       if (orient.children[0] !== m.group) { orient.clear(); orient.add(m.group); }
       cam.position.set(0, 0, (m.len * 1.12) / (2 * Math.tan((cam.fov * Math.PI) / 360) * cam.aspect));
       yaw = clamp(yaw + vel, -1.05, 1.05); vel *= 0.9;
-      pivot.rotation.set(0.12, yaw + (reduced ? 0 : Math.sin(ms / 1400) * 0.05), 0);
+      pivot.rotation.set(pitch, yaw + (reduced ? 0 : Math.sin(ms / 1400) * 0.05), 0);
       renderer.render(scene, cam);
     }
     if (!reduced) kick();
@@ -63,6 +83,32 @@ export function createStage({ cigars, reduced, textureForRank = (rank) => `asset
     setHost(_name, node) { if (host) host.classList.remove("live"); host = node || null; size = [0, 0]; if (host) { host.appendChild(el); host.classList.add("live"); kick(); } else el.remove(); },
     setViewer(r) { rank = r || 0; yaw = -0.35; vel = 0; kick(); },
     setViewYaw(rad) { yaw = clamp(rad, -1.05, 1.05); vel = 0; kick(); },
+    setViewPose(turn, roll) {
+      yaw = clamp(turn, -1.05, 1.05);
+      pitch = clamp(roll, -0.65, 0.65);
+      vel = 0;
+      kick();
+    },
+    dispose() {
+      disposed = true;
+      cancelAnimationFrame(raf);
+      document.removeEventListener("visibilitychange", visibility);
+      removeEventListener("resize", kick);
+      host?.classList.remove("live");
+      host = null;
+      el.remove();
+      for (const { group } of cache.values()) {
+        group.traverse((object) => {
+          if (!object.isMesh) return;
+          object.material.map?.dispose();
+          object.material.dispose();
+          object.geometry.dispose();
+        });
+      }
+      cache.clear();
+      renderer.dispose();
+      renderer.forceContextLoss();
+    },
     viewYaw: () => yaw,
     nudge(_name, dx) { vel += dx * 0.0022; kick(); },
   };

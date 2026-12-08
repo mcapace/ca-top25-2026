@@ -128,7 +128,7 @@ export function enableCaustics() {
     time = now;
     advance(sweep, target, dt);
     advance(intensity, energy, dt);
-    draw(sweep.value, intensity.value, host.classList.contains("source-link") ? 1 : 0);
+    draw(sweep.value, intensity.value, host.closest(".flavor-list") ? 1 : 0);
     if (intensity.value < 0.002 && energy === 0) return stop();
     if (sweep.speed || intensity.speed || sweep.value !== target || intensity.value !== energy)
       frame = requestAnimationFrame(tick);
@@ -149,12 +149,13 @@ export function enableCaustics() {
       }
     }
     if (!draw) return;
-    if (host !== button) {
-      host = button;
-      button.prepend(canvas);
+    const surface = button.querySelector(".door-plate") || button;
+    if (host !== surface) {
+      host = surface;
+      surface.prepend(canvas);
       const scale = Math.min(devicePixelRatio || 1, 1.6);
-      canvas.width = Math.max(1, Math.round(button.clientWidth * scale));
-      canvas.height = Math.max(1, Math.round(button.clientHeight * scale));
+      canvas.width = Math.max(1, Math.round(surface.clientWidth * scale));
+      canvas.height = Math.max(1, Math.round(surface.clientHeight * scale));
       sweep.value = -0.035;
       sweep.speed = 0;
       intensity.value = 0;

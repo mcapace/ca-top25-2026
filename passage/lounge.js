@@ -8,6 +8,7 @@ import {
   completed,
   orderedDays,
   rangeOf,
+  doorPlate,
   winnerReveal,
   records,
   pad,
@@ -31,6 +32,7 @@ const viewSwitch = $("viewSwitch");
 const viewRail = selectionLens(viewSwitch, '[aria-current="page"]');
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const phone = matchMedia("(max-width:700px) and (orientation:portrait)");
+const staticDoorMap = matchMedia("(max-width: 800px), (max-aspect-ratio: 1/1)");
 const clamp = (n, min = 0, max = 1) => Math.max(min, Math.min(max, n));
 function ease(a, b, value) {
   const t = clamp((value - a) / (b - a));
@@ -101,10 +103,12 @@ function buildCabinets() {
     .map((index, position) => {
       const day = days[index],
         open = released(index, preview);
-      const title = completed(preview) ? rangeOf(day) : day.name;
-      const subtitle = completed(preview) ? day.name : open ? day.range : "Dec. " + day.date + " · Sealed";
-      return `<a class="door-pin${day.id === "thu" ? " winner-pin" : ""}" href="${stopHash(position + 2)}" aria-label="Open ${day.name}’s cabinet, ${day.range}${open ? "" : ", sealed until December " + day.date}">
-      <span class="pin-target" aria-hidden="true">${day.id === "thu" ? "1" : open ? "+" : "·"}</span><span class="pin-plate"><b>${title}</b><small>${subtitle}</small></span></a>`;
+      const label =
+        day.name +
+        "’s cabinet, " +
+        day.range +
+        (preview === null ? "" : ", December " + day.date + (open ? ", open" : ", sealed"));
+      return `<a class="door-pin" href="${stopHash(position + 2)}" aria-label="${label}">${doorPlate(day, preview, open)}</a>`;
     })
     .join("");
   const archived = preview === null;
@@ -204,7 +208,8 @@ function draw() {
   const reduced = motion.matches;
   const p = reduced ? Math.round(actual) : actual;
   const small = phone.matches,
-    w = stage.clientWidth;
+    w = stage.clientWidth,
+    h = stage.clientHeight;
   const index = Math.round(p);
   updateStop(index);
   const entrance = ease(0.08, 0.91, p);
@@ -216,25 +221,20 @@ function draw() {
   }
   const wall = ease(0.17, 0.94, p);
   const sway = reduced ? 0 : look;
-  const mapTurn = small ? -0.56 : 0.22;
+  const mapTurn = small ? -0.56 : staticDoorMap.matches ? 0.22 : 0.65;
   const chapter = ease(1, 2, p);
   const baseTurn = mapTurn * (1 - chapter) + (-0.68 + 0.4 * Math.max(0, p - 2)) * chapter;
   const loungeTurn = small ? 0.03 : 0.1;
   const turn = clamp((1 - wall) * (loungeTurn + 0.48 * entrance) + wall * baseTurn + sway, -1, 1);
-  const zoom = reduced ? 0.97 : 0.96 - 0.03 * entrance - 0.115 * chapter - 0.055 * Math.sin(Math.PI * p) ** 2;
-  const still = $("still");
-  still.style.backgroundPosition = 50 + turn * 48 + "% " + (50 + tilt * 20) + "%";
-  $("wallStill").style.backgroundPosition = still.style.backgroundPosition;
-  $("wallStill").style.opacity = wall.toFixed(3);
-  still.style.transform =
-    "scale(" +
-    (1 / zoom).toFixed(3) +
-    ") translate(" +
-    (-turn * 2).toFixed(2) +
-    "%," +
-    (-tilt * 0.75).toFixed(2) +
-    "%)";
-  const h = stage.clientHeight;
+  // Pull back at the wall to frame the five physical doors on desktop.
+  const wallZoom = staticDoorMap.matches ? 0.93 : clamp((1.82 * h) / w, 0.93, 1.18);
+  const zoom = reduced
+    ? 0.97
+    : 0.96 -
+      0.03 * entrance -
+      0.115 * chapter -
+      0.055 * Math.sin(Math.PI * p) ** 2 +
+      (wallZoom - 0.93) * wall * (1 - chapter);
   const pose = cameraPose(
     w,
     h,
@@ -243,6 +243,13 @@ function draw() {
     zoom,
     0.015 + 0.17 * entrance + 0.13 * Math.sin(Math.PI * p) ** 2
   );
+  stage.style.setProperty("--wall-edge", Math.max(0, (1 - 1 / zoom) * 66).toFixed(2) + "%");
+  const [plateX, plateY] = screenPoint(0, 0, 0, pose, false);
+  const still = $("still"),
+    wallStill = $("wallStill");
+  still.style.backgroundSize = `${(w / (pose.viewX * zoom)).toFixed(1)}px ${(h / (pose.viewY * zoom)).toFixed(1)}px`;
+  still.style.backgroundPosition = `${(plateX * w).toFixed(1)}px ${(plateY * h).toFixed(1)}px`;
+  wallStill.style.opacity = wall.toFixed(3);
   const hasMesh = !reduced && Boolean(camera?.draw(pose, wall));
   if (!hasMesh) {
     $("panorama").classList.remove("ready");
@@ -269,14 +276,26 @@ function draw() {
   map.style.visibility = map.hidden ? "hidden" : "visible";
   if (distanceToWall < 0.98) {
     map.style.opacity = 1 - ease(0.09, 0.75, distanceToWall);
-    [...$("doorPins").children].forEach((pin, i) => {
-      const u = doorU[i],
-        v = 0.54 - i * 0.008;
-      const [x, y] = screenPoint(u, v, distanceAt(u, v, true), pose, hasMesh);
-      pin.style.left = (x * 100).toFixed(2) + "%";
-      pin.style.top = (y * 100).toFixed(2) + "%";
-      pin.style.visibility = x < 0.025 || x > 0.98 ? "hidden" : "visible";
-    });
+    if (!reduced && !staticDoorMap.matches) {
+      const pins = [...$("doorPins").children];
+      const width = pins[0].offsetWidth,
+        spacing = width + 8,
+        margin = width / 2 + 8;
+      let leftLimit = margin;
+      pins.forEach((pin, i) => {
+        const u = doorU[i],
+          v = 0.54 - i * 0.008;
+        const [x, y] = screenPoint(u, v, distanceAt(u, v, true), pose, hasMesh);
+        // Park out-of-view doors at the edge while preserving five distinct tap targets.
+        const rightLimit = w - margin - spacing * (pins.length - 1 - i);
+        const center = clamp(x * w, leftLimit, rightLimit);
+        leftLimit = center + spacing;
+        pin.style.left = center.toFixed(1) + "px";
+        pin.style.top = (y * 100).toFixed(2) + "%";
+        pin.classList.toggle("edge-left", x < 0);
+        pin.classList.toggle("edge-right", x > 1);
+      });
+    }
   }
   articles.forEach((article, i) => {
     const delta = stopForDay(i) - p,
@@ -490,13 +509,13 @@ function openPanel(kind, rank) {
     } else theater.classList.add("doors-open", "already-open");
     history.replaceState({ ...history.state, humidorOpen: true }, "");
   }
-  if (kind === "review") {
-    body.innerHTML = tasting(rank);
-    disposeReader = enableTasting(body.querySelector(".review"));
+  if (kind === "review") body.innerHTML = tasting(rank);
+  panel.scrollTop = kind === "gallery" ? galleryTop : 0;
+  if (kind === "review" || kind === "reveal") {
+    disposeReader = enableTasting(panel);
     syncModelButton();
     photoRail = selectionLens(body.querySelector(".photo-switch"), '[aria-pressed="true"]:not([hidden])');
   }
-  panel.scrollTop = kind === "gallery" ? galleryTop : 0;
   const focus = kind === "gallery" && galleryFocus && body.querySelector('a[href="' + galleryFocus + '"]');
   if (focus) focus.focus({ preventScroll: true });
   else {
@@ -624,6 +643,12 @@ document.addEventListener("click", (event) => {
   const a = event.target.closest("a");
   if (a && !a.target && a.origin === location.origin && a.pathname === location.pathname) {
     event.preventDefault();
+    if (a.hasAttribute("data-read-winner")) {
+      const story = $("storyTitle");
+      story.focus({ preventScroll: true });
+      story.scrollIntoView({ block: "start", behavior: motion.matches ? "instant" : "smooth" });
+      return;
+    }
     if (a.hash.startsWith("#review/")) photoOrigin = a.querySelector("img")?.getBoundingClientRect();
     if (a.classList.contains("door-pin") && !motion.matches) {
       const root = document.documentElement;

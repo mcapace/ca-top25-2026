@@ -59,6 +59,17 @@ export function rangeOf(day) {
     high = Math.max(...day.ranks);
   return low === high ? "No. " + low : low + "–" + high;
 }
+export function doorPlate(day, preview, open) {
+  const archive = preview === null;
+  const first = day.ranks[0],
+    last = day.ranks.at(-1);
+  const ranks = first === last ? String(first) : completed(preview) ? rangeOf(day) : first + "–" + last;
+  const face = archive
+    ? `<span class="plate-main archive-ranks"><span aria-hidden="true">#</span><b>${ranks}</b></span>`
+    : `<time class="plate-main" datetime="2026-12-${day.date}"><b>${day.date}</b><span>Dec</span></time>`;
+  return `<span class="door-plate${open ? "" : " is-sealed"}">${face}<span class="plate-day">${day.name}</span>
+    ${archive ? "" : `<span class="plate-foot"><span>#${ranks}</span><span class="plate-state">${open ? "Open" : "Sealed"}</span></span>`}</span>`;
+}
 export function orderedDays(preview) {
   const order = days.map((_, index) => index);
   return completed(preview)
@@ -88,33 +99,25 @@ export function createCabinet(day, index, preview) {
     buildWinner(article, day, open, preview);
     return article;
   }
-  const date = preview === null || !open ? "" : " · Dec. " + day.date;
   let description = day.description || "Select a cigar for its rating and tasting notes.";
-  if (preview !== null)
-    description = open
-      ? "Rehearsing this release with the 2025 cigars."
-      : "Opens December " + day.date + ", 2026.";
+  if (preview !== null) description = open ? "Rehearsing this release with the 2025 cigars." : "";
   const heading = completed(preview) ? "Nos. " + rangeOf(day) : day.name + "’s<br> cabinet";
-  const subhead = completed(preview) ? day.name + "’s cabinet" : day.range + date;
+  const subhead = completed(preview) ? day.name + "’s cabinet" : day.range;
   article.innerHTML = `<div class="cab-copy"><h2>${heading}</h2><p class="range">${subhead}</p>
-    <p class="description">${description}</p></div>
+    ${preview !== null && open ? `<time class="cab-date" datetime="2026-12-${day.date}">December ${day.date}</time>` : ""}
+    ${description ? `<p class="description">${description}</p>` : ""}</div>
     <div class="case-wrap"><div class="case">
-    ${open ? '<div class="shelf"></div><div class="case-foot"></div>' : `<div class="sealed-message"><span class="seal-number">${day.date}</span><span class="seal-label">December · Sealed</span></div>`}
+    ${open ? `<div class="shelf"></div><div class="case-foot"></div>` : `<div class="sealed-message">${doorPlate(day, preview, open)}</div>`}
     <div class="door" aria-hidden="true"></div></div></div>`;
   return article;
 }
-function winnerObject(interior, latch) {
+function winnerObject(interior, latch, plate = "") {
   return `<div class="winner-object"><div class="winner-inside">${interior}</div>
-    <div class="winner-leaf left-leaf" aria-hidden="true"></div><div class="winner-leaf right-leaf" aria-hidden="true"></div>${latch}</div>`;
+    <div class="winner-leaf left-leaf" aria-hidden="true"></div><div class="winner-leaf right-leaf" aria-hidden="true"></div>${latch}${plate}</div>`;
 }
 function buildWinner(article, day, available, preview) {
   article.classList.add("winner-cabinet");
-  const edition =
-    preview === null
-      ? "2025 Cigar of the Year"
-      : available
-        ? "Dec. " + day.date + " preview · 2025 Cigar of the Year"
-        : "Thursday · No. 1";
+  const edition = preview === null ? "2025 Cigar of the Year" : "Thursday · No. 1";
   const link = "#reveal/" + day.ranks[0];
   const seal = '<span class="winner-latch" aria-hidden="true">1</span>';
   const latch = available
@@ -123,15 +126,15 @@ function buildWinner(article, day, available, preview) {
   article.innerHTML = `<div class="cab-copy winner-copy"><h2>The winner’s<br> humidor</h2><p class="range">${edition}</p>
     <p class="description">${available ? "Turn the brass latch to reveal the cigar." : "The doors open December " + day.date + ", 2026."}</p>
     ${available ? `<div class="winner-actions"><a class="action glass-action" href="${link}">Open the humidor <span class="cta-icon" aria-hidden="true"><i class="ui-arrow"></i></span></a></div>` : ""}</div>
-    <div class="case-wrap winner-wrap">${winnerObject("", latch)}</div>`;
+    <div class="case-wrap winner-wrap">${winnerObject("", latch, preview !== null ? `<div class="winner-date">${doorPlate(day, preview, available)}</div>` : "")}</div>`;
 }
 export function winnerReveal() {
   const c = records.get(1),
     name = esc(c.name);
-  const pick = `<a class="winner-pick" href="#review/1" aria-label="Read the tasting for ${name}"><img src="${profile(1)}" alt="${name}" width="1600" height="400"></a>`;
+  const pick = `<a class="winner-pick" href="#review/1" data-read-winner aria-label="Read the tasting for ${name}"><img src="${profile(1)}" alt="${name}" width="1600" height="400"></a>`;
   return `<article class="winner-theater"><div class="theater-stage">${winnerObject(pick, '<span class="latch-target" aria-hidden="true"><span class="winner-latch">1</span></span>')}</div>
     <div class="theater-caption"><div class="theater-identity">${scorePlate(c.score)}<div><h2 id="panelTitle">${name}</h2><p>2025 Cigar of the Year</p></div></div>
-      <a class="winner-review glass-action" href="#review/1">Read the tasting <span class="cta-icon" aria-hidden="true"><i class="ui-arrow"></i></span></a></div></article>`;
+      <a class="winner-review glass-action" href="#review/1" data-read-winner>Read the tasting <span class="cta-icon" aria-hidden="true"><i class="ui-arrow"></i></span></a></div></article>${tasting(1, true)}`;
 }
 export function fillTray(article, index, tray) {
   const day = days[index],
@@ -217,6 +220,13 @@ export function releaseWeek(preview) {
       )
       .join("")}</ol></section>`;
 }
-export function tasting(rank) {
-  return renderTasting(records.get(rank), days[dayOf(rank)], profile(rank), band(rank), bandMask(rank));
+export function tasting(rank, afterReveal = false) {
+  return renderTasting(
+    records.get(rank),
+    days[dayOf(rank)],
+    profile(rank),
+    band(rank),
+    bandMask(rank),
+    afterReveal
+  );
 }

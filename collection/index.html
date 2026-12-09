@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#f8f5ef">
+  <meta name="description" content="Browse Cigar Aficionado’s Top 25 Cigars of 2025 with the original photography, scores and full reviews.">
+  <title>Top 25 Cigars of 2025 · Cigar Aficionado</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" as="font" type="font/woff2" href="../passage/zalando-sans.woff2" crossorigin>
+  <link rel="stylesheet" href="../collection/collection.css">
+  <script defer src="../data.js"></script>
+  <script type="module" src="../collection/collection.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#rankings">Skip to the rankings</a>
+  <header class="mast">
+    <div class="mast-inner">
+      <a class="brand" href="#top" aria-label="Cigar Aficionado, top of collection"><img src="../assets/ca-logo.png" width="560" height="112" alt="Cigar Aficionado"></a>
+      <nav aria-label="Collection navigation">
+        <button type="button" class="week-link" data-week>Release week</button>
+        <a class="lounge-link" id="loungeLink" href="../">Lounge <span class="arrow diagonal" aria-hidden="true"></span></a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="lead" aria-labelledby="pageTitle">
+      <div class="lead-copy">
+        <h1 id="pageTitle"><span class="display">Top <b>25</b></span><span class="edition-title">Cigars of 2025</span></h1>
+        <p id="leadText">Our editors return to the year’s highest-scoring cigars and taste them blind to select the Top 25.</p>
+        <a class="primary" id="explore" href="#rankings">View the rankings <span class="arrow down" aria-hidden="true"></span></a>
+      </div>
+      <div id="spotlight"></div>
+    </section>
+
+    <section class="rankings" id="rankings" aria-labelledby="ranksTitle">
+      <header class="list-head">
+        <div><h2 id="ranksTitle" tabindex="-1">The rankings</h2><p class="release-status" id="releaseStatus" hidden></p></div>
+        <label class="find" id="searchLabel"><span class="lens" aria-hidden="true"></span><span class="sr">Find a cigar by name, country or rank</span><input id="search" type="search" placeholder="Find a cigar" autocomplete="off" spellcheck="false"></label>
+      </header>
+      <p id="routeMessage" class="message" hidden role="status"></p>
+      <p id="resultsStatus" class="sr" role="status" aria-live="polite"></p>
+      <div class="columns row-grid" id="columns" aria-hidden="true"><span>Rank</span><span class="col-name">Cigar</span><span class="col-score">Score</span></div>
+      <ol class="list" id="list" aria-label="Cigar rankings"></ol>
+      <p id="empty" class="message" hidden></p>
+    </section>
+  </main>
+  <footer class="foot"><div>
+    <a href="https://www.cigaraficionado.com/top25/2025">Published 2025 archive <span class="arrow diagonal" aria-hidden="true"></span></a>
+    <a href="#top">Back to top <span class="arrow up" aria-hidden="true"></span></a>
+  </div></footer>
+
+  <dialog id="week" aria-labelledby="weekTitle" aria-describedby="weekIntro">
+    <div class="week-head"><h2 id="weekTitle">Release week</h2><form method="dialog"><button class="close" aria-label="Close release week">×</button></form></div>
+    <p id="weekIntro">December 21–25, 2026. Preview each day with the published 2025 collection.</p>
+    <ol id="weekDays" class="week-days"></ol>
+    <div class="week-foot"><a href="?day=before">Before Monday</a><a href="../collection/">Complete 2025 rankings <span class="arrow diagonal" aria-hidden="true"></span></a></div>
+  </dialog>
+  <noscript><p class="no-script"><a href="https://www.cigaraficionado.com/top25/2025">Read the published Top 25 Cigars of 2025</a></p></noscript>
+</body>
+</html>

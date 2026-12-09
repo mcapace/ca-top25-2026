@@ -1,0 +1,268 @@
+import {
+  days,
+  records,
+  dayOf,
+  profile,
+  band,
+  completed,
+  released,
+  readPreview,
+  pad
+} from "../passage/catalog.js";
+import { esc } from "../passage/html.js";
+import { bandMask } from "../edition/band-mask.js";
+import { lightPhotograph } from "./motion.js";
+
+const $ = (id) => document.getElementById(id);
+const preview = readPreview();
+const archive = completed(preview);
+const ranks = archive
+  ? [...records.keys()].sort((a, b) => a - b)
+  : days.filter((_, i) => released(i, preview)).flatMap((day) => day.ranks);
+const featured = archive ? ranks[0] : days[preview]?.ranks[0];
+const root = new URL("../", import.meta.url);
+const photo = (rank) => new URL(profile(rank), root).href;
+const bandPhoto = (rank) => new URL(band(rank), root).href;
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const scrollEffect = () => (reduced.matches || navigator.connection?.saveData ? "instant" : "smooth");
+const entries = new Map();
+const week = $("week");
+const search = $("search");
+
+function feature() {
+  if (preview !== null) {
+    const release = days[preview];
+    $("leadText").textContent = release
+      ? `${release.name}’s release, December ${release.date}, 2026. Preview the countdown with our published 2025 cigars, scores and reviews.`
+      : "The countdown starts December 21, 2026. Preview the five release days with our published 2025 collection.";
+    $("loungeLink").href = "../?day=" + (release?.id || "before");
+    $("releaseStatus").hidden = false;
+    $("releaseStatus").textContent = `${ranks.length} of 25 released`;
+  }
+  if (!featured) {
+    $("explore").innerHTML = 'View release week <span class="arrow diagonal" aria-hidden="true"></span>';
+    $("explore").href = "#week";
+    $("explore").setAttribute("data-week", "");
+    return `<button type="button" class="plate sealed-plate" data-week aria-label="View the December release schedule">
+      <span class="studio"><span class="studio-light"></span><span class="rank-imprint" aria-hidden="true">25</span><span class="sealed-date">Dec 21</span></span>
+      <span class="plate-caption"><span><strong>Monday’s reveal</strong><small>Nos. 10, 9 and 8</small></span><span class="arrow diagonal" aria-hidden="true"></span></span></button>`;
+  }
+  const c = records.get(featured);
+  const subtitle =
+    c.rank === 1 ? "2025 Cigar of the Year" : `No. ${c.rank} · ${days[dayOf(c.rank)].name}’s release`;
+  return `<a class="plate" id="featureLink" href="#cigar-${c.rank}" aria-label="Read the review of No. ${c.rank}, ${esc(c.name)}">
+    <span class="studio"><span class="studio-light" aria-hidden="true"></span><span class="rank-imprint" aria-hidden="true">${pad(c.rank)}</span>
+      <span class="mount"><span class="product"><img src="${photo(c.rank)}" alt="" width="1600" height="400" fetchpriority="high" decoding="async"><span class="model" aria-hidden="true"></span></span></span>
+    </span>
+    <span class="plate-caption"><span><strong>${esc(c.name)}</strong><small>${subtitle} · ${esc(c.country)}</small></span>
+      <span class="feature-score" aria-label="Score ${c.score}">${c.score}</span></span></a>`;
+}
+
+function row(c) {
+  const name = esc(c.name);
+  const width = Math.min(100, Math.max(66, ((c.len || 6) / 7.5) * 100)).toFixed(1);
+  return `<li class="entry" id="cigar-${c.rank}" value="${c.rank}">
+    <h3><button type="button" class="rank-toggle row-grid" id="toggle-${c.rank}" aria-expanded="false" aria-controls="review-${c.rank}" aria-label="Review of No. ${c.rank}, ${name}, score ${c.score}">
+      <span class="rank">${pad(c.rank)}</span><span class="photo-cell"><img src="${photo(c.rank)}" alt="" width="1400" height="350" loading="lazy" decoding="async" style="--length:${width}%"></span>
+      <span class="identity"><strong>${name}</strong><small>${esc(c.country)}</small></span>
+      <span class="row-score">${c.score}</span><span class="expand" aria-hidden="true"></span>
+    </button></h3>
+    <div class="drawer" id="review-${c.rank}" inert aria-hidden="true"><div class="drawer-inner"></div></div>
+  </li>`;
+}
+
+function review(c) {
+  const paragraphs = c.note
+    .flatMap((p) => p.split(/\n\s*\n/))
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const facts = [
+    ["Origin", c.country],
+    ["Strength", c.strength],
+    ["Length", c.len && c.len + " in."],
+    ["Ring gauge", c.ring],
+    ["Wrapper", c.wrapper],
+    ["Binder", c.binder],
+    ["Filler", c.filler],
+    ["Made by", c.maker],
+    ["2025 price", c.price == null ? null : (c.cur || "$") + Number(c.price).toFixed(2)]
+  ];
+  return `<article class="review" aria-label="${esc(c.name)} review">
+    <div class="reading"><h4>The review</h4>
+      ${c.flavors?.length ? `<p class="flavors"><b>Tasting notes</b><span>${c.flavors.map(esc).join(" · ")}</span></p>` : ""}
+      <div class="story">${paragraphs.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
+    </div>
+    <aside class="spec" aria-label="Cigar specifications">
+      <figure class="band-portrait"><img src="${bandPhoto(c.rank)}" alt="Detail of the ${esc(c.name)} band" style="clip-path:${bandMask(c.rank)}" width="520" height="520" loading="lazy"></figure>
+      <dl class="facts">${facts
+        .filter(([, v]) => v != null && v !== "")
+        .map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`)
+        .join("")}</dl>
+    </aside>
+  </article>`;
+}
+
+function setOpen(rank, open) {
+  const item = entries.get(rank);
+  if (!item || item.classList.contains("open") === open) return;
+  const drawer = item.querySelector(".drawer");
+  const inner = drawer.firstElementChild;
+  if (open && !inner.firstElementChild) inner.innerHTML = review(records.get(rank));
+  item.classList.toggle("open", open);
+  item.querySelector("button").setAttribute("aria-expanded", String(open));
+  drawer.inert = !open;
+  drawer.setAttribute("aria-hidden", String(!open));
+}
+
+const fold = (s) =>
+  String(s)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+function filter() {
+  const term = fold(search.value);
+  const byRank = term.match(/^(?:no\.?\s*|#)?(\d+)$/);
+  let count = 0;
+  for (const [rank, item] of entries) {
+    const c = records.get(rank);
+    const match = byRank ? Number(byRank[1]) === rank : fold(c.name + " " + c.country).includes(term);
+    item.hidden = !match;
+    if (match) count++;
+  }
+  $("columns").hidden = !count;
+  $("searchLabel").hidden = !ranks.length;
+  $("empty").hidden = count > 0;
+  $("empty").textContent = ranks.length
+    ? "No released cigars match your search."
+    : "The first three rankings open Monday, December 21.";
+  $("resultsStatus").textContent = term ? `${count} ${count === 1 ? "cigar" : "cigars"} found.` : "";
+}
+
+function snapshot() {
+  return {
+    expanded: ranks.filter((rank) => entries.get(rank).classList.contains("open")),
+    query: search.value,
+    top: window.scrollY,
+    focus: document.activeElement?.id
+  };
+}
+function saveLocation() {
+  history.replaceState({ collection: snapshot() }, "");
+}
+function goToEntry(rank, behavior) {
+  const item = entries.get(rank);
+  item.querySelector("button").focus({ preventScroll: true });
+  item.scrollIntoView({ block: "start", behavior });
+}
+function changeReview(rank, fromCover = false) {
+  const item = entries.get(rank);
+  if (!item) return;
+  saveLocation();
+  if (fromCover && item.hidden) {
+    search.value = "";
+    filter();
+  }
+  $("routeMessage").hidden = true;
+  const open = fromCover || !item.classList.contains("open");
+  setOpen(rank, open);
+  const state = snapshot();
+  if (fromCover) state.destination = rank;
+  const selected = open ? rank : state.expanded.filter((n) => !entries.get(n).hidden).at(-1);
+  const hash = selected ? "#cigar-" + selected : "#rankings";
+  if (location.hash !== hash) history.pushState({ collection: state }, "", hash);
+  else history.replaceState({ collection: state }, "");
+  if (fromCover) goToEntry(rank, scrollEffect());
+}
+
+function followAddress() {
+  const match = location.hash.match(/^#cigar-(\d+)$/);
+  if (!match) return;
+  const rank = Number(match[1]);
+  if (!entries.has(rank)) {
+    const day = days[dayOf(rank)];
+    $("routeMessage").textContent = day
+      ? `No. ${rank} opens ${day.name}, December ${day.date}.`
+      : "This rank is outside the Top 25.";
+    $("routeMessage").hidden = false;
+    history.replaceState(null, "", "#rankings");
+    $("rankings").scrollIntoView({ behavior: "instant" });
+    return;
+  }
+  if (entries.get(rank).hidden) {
+    search.value = "";
+    filter();
+  }
+  setOpen(rank, true);
+  goToEntry(rank, "instant");
+}
+
+$("spotlight").innerHTML = feature();
+if (!reduced.matches && !navigator.connection?.saveData) {
+  document.body.classList.add("fluid");
+  if (!location.hash) document.body.classList.add("arriving");
+}
+$("list").innerHTML = ranks.map((rank) => row(records.get(rank))).join("");
+for (const rank of ranks) entries.set(rank, $("cigar-" + rank));
+$("weekDays").innerHTML = days
+  .map(
+    (
+      day,
+      i
+    ) => `<li><a href="?day=${day.id}" aria-label="Preview ${day.name}, December ${day.date}, ${day.range}" ${i === preview ? 'aria-current="true"' : ""}>
+  <span><strong>${day.name}</strong><time datetime="2026-12-${day.date}">December ${day.date}</time></span>
+  <span class="ranks">${day.range.replace(/^Nos\. /, "")}</span><span class="arrow diagonal" aria-hidden="true"></span></a></li>`
+  )
+  .join("");
+
+search.addEventListener("input", () => {
+  $("routeMessage").hidden = true;
+  filter();
+});
+$("list").addEventListener("click", (event) => {
+  const button = event.target.closest(".rank-toggle");
+  if (button) changeReview(Number(button.closest("li").value));
+});
+if (featured) {
+  const card = $("featureLink");
+  card.addEventListener("click", (event) => {
+    if (event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    changeReview(featured, true);
+  });
+  lightPhotograph(card, records.get(featured), photo);
+}
+document.addEventListener("click", (event) => {
+  if (event.target.closest("[data-week]")) {
+    event.preventDefault();
+    week.showModal();
+  }
+});
+week.addEventListener("click", (event) => {
+  if (event.target !== week) return;
+  const r = week.getBoundingClientRect();
+  if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom)
+    week.close();
+});
+
+window.addEventListener("popstate", (event) => {
+  const state = event.state?.collection;
+  $("routeMessage").hidden = true;
+  if (!state) {
+    followAddress();
+    return;
+  }
+  $("list").classList.add("restoring");
+  for (const rank of ranks) setOpen(rank, state.expanded.includes(rank));
+  search.value = state.query;
+  filter();
+  $("list").getBoundingClientRect();
+  $("list").classList.remove("restoring");
+  if (state.destination && entries.has(state.destination)) goToEntry(state.destination, "instant");
+  else {
+    document.getElementById(state.focus)?.focus({ preventScroll: true });
+    window.scrollTo({ top: state.top, behavior: "instant" });
+  }
+});
+filter();
+followAddress();

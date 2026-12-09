@@ -16,6 +16,8 @@ The default edition uses the complete published 2025 Top 25. The lounge interior
 
 The full-screen winner reveal is at `/#reveal/1`. The release calendar at `/#week` rehearses December 21–25, 2026 using the same public material.
 
+The photo collection at `/collection/` offers a second way to browse. Choose a ranking to unfold its full review on the page, or go directly to `/collection/#cigar-1`. The same day previews work here, including `/collection/?day=mon`.
+
 | Cabinet | Ranks | Preview |
 | --- | --- | --- |
 | Monday, December 21 | 10, 9, 8 | `/?day=mon#room/mon` |

@@ -138,6 +138,16 @@ function setOpen(rank, open) {
   drawer.setAttribute("aria-hidden", String(!open));
 }
 
+// When navigating to a review, measure its full reading layout before the
+// browser chooses a scroll destination. Opening a row in the list still animates.
+function layOutReviews(update) {
+  const list = $("list");
+  list.classList.add("restoring");
+  update();
+  list.getBoundingClientRect();
+  list.classList.remove("restoring");
+}
+
 const fold = (s) =>
   String(s)
     .normalize("NFD")
@@ -203,7 +213,8 @@ function changeReview(rank, fromCover = false) {
   }
   $("routeMessage").hidden = true;
   const open = fromCover || !item.classList.contains("open");
-  setOpen(rank, open);
+  if (fromCover) layOutReviews(() => setOpen(rank, true));
+  else setOpen(rank, open);
   const state = snapshot();
   if (fromCover) state.destination = rank;
   const selected = open ? rank : state.expanded.filter((n) => !entries.get(n).hidden).at(-1);
@@ -232,7 +243,7 @@ function followAddress() {
     if (origin && records.get(rank).country !== origin) displayCase?.setOrigin("");
     filter();
   }
-  setOpen(rank, true);
+  layOutReviews(() => setOpen(rank, true));
   goToEntry(rank, "instant");
 }
 
@@ -314,19 +325,25 @@ window.addEventListener("popstate", (event) => {
     followAddress();
     return;
   }
-  $("list").classList.add("restoring");
-  displayCase?.restore(state.origin || "", state.cover);
-  for (const rank of ranks) setOpen(rank, state.expanded.includes(rank));
-  search.value = state.query;
-  filter();
-  $("list").getBoundingClientRect();
-  $("list").classList.remove("restoring");
+  layOutReviews(() => {
+    displayCase?.restore(state.origin || "", state.cover);
+    for (const rank of ranks) setOpen(rank, state.expanded.includes(rank));
+    search.value = state.query;
+    filter();
+  });
   if (state.destination && entries.has(state.destination)) goToEntry(state.destination, "instant");
   else if (state.section) goToSection(state.section, "instant");
   else {
     document.getElementById(state.focus)?.focus({ preventScroll: true });
     window.scrollTo({ top: state.top, behavior: "instant" });
   }
+  // A traversal can apply a pending native scroll after the popstate handler.
+  const top = scrollY;
+  const address = location.href;
+  requestAnimationFrame(() => {
+    if (location.href === address && Math.abs(scrollY - top) > 1)
+      window.scrollTo({ top, behavior: "instant" });
+  });
 });
 filter();
 followAddress();

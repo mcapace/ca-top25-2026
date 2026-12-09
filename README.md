@@ -16,7 +16,7 @@ The default edition uses the complete published 2025 Top 25. The lounge interior
 
 The full-screen winner reveal is at `/#reveal/1`. The release calendar at `/#week` rehearses December 21–25, 2026 using the same public material.
 
-The photo collection at `/collection/` offers a second way to browse. Choose a ranking to unfold its full review on the page, or go directly to `/collection/#cigar-1`. The same day previews work here, including `/collection/?day=mon`.
+The photo collection at `/collection/` pairs a fluted stone studio setting with the original 2025 cigar photographs. Its cover responds to scrolling and pointer movement, and its Fahkwang display face is served locally under the license in `collection/media/Fahkwang-OFL.txt`. Choose a ranking to unfold its full review on the page, or go directly to `/collection/#cigar-1`. The same day previews work here, including `/collection/?day=mon`.
 
 | Cabinet | Ranks | Preview |
 | --- | --- | --- |
@@ -33,6 +33,6 @@ Use `/?day=before` for the closed cabinets. Each day in the rehearsal includes a
 - `/#humidor` opens the cabinet wall. `/#gallery` opens the searchable collection. `/#review/1` opens the winner’s tasting. The earlier `/edition/` links carry their day and rank through to the lounge.
 - Scrolling, direct cabinet links, left and right arrow keys, and previous and next controls all navigate the room. Native vertical touch scrolling works alongside horizontal dragging.
 - WebGL projects the lounge and cabinet photographs onto depth meshes. Camera translation separates the front table, leather chairs and back wall. A CSS photographic view is ready on first paint and handles unavailable or lost WebGL. Reduced motion uses stationary cuts, a static door selector and the same photographs.
-- The interface uses one locally served upright variable font, Zalando Sans. Its width changes with the approach to a cabinet. The font license is in `passage/OFL.txt`.
+- The lounge uses the locally served upright variable font Zalando Sans. Its width changes with the approach to a cabinet. The font license is in `passage/OFL.txt`.
 
 Previous studies are preserved at `/editorial.html`, `/edition/newspaper.html` and `/dark.html`. Their earlier design notes are in `docs/UPGRADE-NOTES.md`.

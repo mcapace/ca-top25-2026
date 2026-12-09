@@ -78,14 +78,16 @@ export function lightPhotograph(card, record, photo) {
     y += (targetY - y) * 0.18;
     const walk = clamp(scrollY / Math.max(1, scrollY + box.bottom), 0, 1);
     const set = (name, value, unit) => studio.style.setProperty(name, value.toFixed(3) + unit);
-    set("--travel-x", x * 11 + walk * 12, "px");
-    set("--travel-y", y * 5 + walk * Math.min(66, box.height * 0.16), "px");
-    set("--tilt", -17 + walk * 12 + x * 3, "deg");
-    set("--zoom", 1 + walk * 0.045, "");
-    set("--depth", -walk * 33 - y * 4, "px");
-    set("--sweep", -walk * 64 - x * 17, "px");
-    yaw = x * 0.29 + Math.sin(walk * Math.PI) * 0.38;
-    roll = -0.07 + y * 0.32 + walk * 0.41;
+    // Move the stone and its contact shadow together. Only the change in
+    // viewing angle should move the cigar relative to its support.
+    set("--travel-x", x * 4 - walk * 7, "px");
+    set("--travel-y", y * 2 + walk * Math.min(64, box.height * 0.16), "px");
+    set("--drift-x", x * 2 + walk * 5, "px");
+    set("--drift-y", y + walk * 2, "px");
+    set("--tilt", -7 + walk * 2.8 + x * 1.2, "deg");
+    set("--zoom", 1 + walk * 0.018, "");
+    yaw = x * 0.23 + Math.sin(walk * Math.PI) * 0.29;
+    roll = -0.04 + y * 0.2 + walk * 0.28;
     model?.setViewPose(yaw, roll);
     if (interacted && !attempted) loadModel();
     if (Math.abs(targetX - x) + Math.abs(targetY - y) > 0.003) queue();

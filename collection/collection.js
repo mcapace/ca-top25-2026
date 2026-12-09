@@ -40,21 +40,23 @@ function feature() {
     $("releaseStatus").textContent = `${ranks.length} of 25 released`;
   }
   if (!featured) {
-    $("explore").innerHTML = 'View release week <span class="arrow diagonal" aria-hidden="true"></span>';
+    $("exploreLabel").textContent = "View release week";
+    $("explore").querySelector(".arrow").classList.replace("down", "diagonal");
     $("explore").href = "#week";
     $("explore").setAttribute("data-week", "");
     return `<button type="button" class="plate sealed-plate" data-week aria-label="View the December release schedule">
-      <span class="studio"><span class="studio-light"></span><span class="rank-imprint" aria-hidden="true">25</span><span class="sealed-date">Dec 21</span></span>
-      <span class="plate-caption"><span><strong>Monday’s reveal</strong><small>Nos. 10, 9 and 8</small></span><span class="arrow diagonal" aria-hidden="true"></span></span></button>`;
+      <span class="studio" aria-hidden="true"><span class="still-life"><span class="stone"></span></span></span>
+      <span class="plate-caption"><time class="plate-number" datetime="2026-12-21">Dec <b>21</b></time>
+        <span class="caption-name"><strong>Monday’s reveal</strong><small>Nos. 10, 9 and 8</small></span><span class="arrow diagonal" aria-hidden="true"></span></span></button>`;
   }
   const c = records.get(featured);
-  const subtitle =
-    c.rank === 1 ? "2025 Cigar of the Year" : `No. ${c.rank} · ${days[dayOf(c.rank)].name}’s release`;
+  const subtitle = c.rank === 1 ? "2025 Cigar of the Year" : `${days[dayOf(c.rank)].name}’s release`;
   return `<a class="plate" id="featureLink" href="#cigar-${c.rank}" aria-label="Read the review of No. ${c.rank}, ${esc(c.name)}">
-    <span class="studio"><span class="studio-light" aria-hidden="true"></span><span class="rank-imprint" aria-hidden="true">${pad(c.rank)}</span>
+    <span class="studio" aria-hidden="true"><span class="still-life"><span class="stone"></span>
       <span class="mount"><span class="product"><img src="${photo(c.rank)}" alt="" width="1600" height="400" fetchpriority="high" decoding="async"><span class="model" aria-hidden="true"></span></span></span>
-    </span>
-    <span class="plate-caption"><span><strong>${esc(c.name)}</strong><small>${subtitle} · ${esc(c.country)}</small></span>
+    </span></span>
+    <span class="plate-caption"><span class="plate-number">No. <b>${pad(c.rank)}</b></span>
+      <span class="caption-name"><strong>${esc(c.name)}</strong><small>${subtitle} · ${esc(c.country)}</small></span>
       <span class="feature-score" aria-label="Score ${c.score}">${c.score}</span></span></a>`;
 }
 
@@ -64,7 +66,7 @@ function row(c) {
   return `<li class="entry" id="cigar-${c.rank}" value="${c.rank}">
     <h3><button type="button" class="rank-toggle row-grid" id="toggle-${c.rank}" aria-expanded="false" aria-controls="review-${c.rank}" aria-label="Review of No. ${c.rank}, ${name}, score ${c.score}">
       <span class="rank">${pad(c.rank)}</span><span class="photo-cell"><img src="${photo(c.rank)}" alt="" width="1400" height="350" loading="lazy" decoding="async" style="--length:${width}%"></span>
-      <span class="identity"><strong>${name}</strong><small>${esc(c.country)}</small></span>
+      <span class="identity"><strong>${name}</strong></span><span class="origin">${esc(c.country)}</span>
       <span class="row-score">${c.score}</span><span class="expand" aria-hidden="true"></span>
     </button></h3>
     <div class="drawer" id="review-${c.rank}" inert aria-hidden="true"><div class="drawer-inner"></div></div>
@@ -89,7 +91,7 @@ function review(c) {
   ];
   return `<article class="review" aria-label="${esc(c.name)} review">
     <div class="reading"><h4>The review</h4>
-      ${c.flavors?.length ? `<p class="flavors"><b>Tasting notes</b><span>${c.flavors.map(esc).join(" · ")}</span></p>` : ""}
+      ${c.flavors?.length ? `<div class="flavors"><b>Tasting notes</b><ul>${c.flavors.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></div>` : ""}
       <div class="story">${paragraphs.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
     </div>
     <aside class="spec" aria-label="Cigar specifications">
@@ -155,6 +157,15 @@ function goToEntry(rank, behavior) {
   item.querySelector("button").focus({ preventScroll: true });
   item.scrollIntoView({ block: "start", behavior });
 }
+function goToSection(section, behavior) {
+  if (section === "top") {
+    document.querySelector(".brand").focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior });
+  } else {
+    $("ranksTitle").focus({ preventScroll: true });
+    $("rankings").scrollIntoView({ block: "start", behavior });
+  }
+}
 function changeReview(rank, fromCover = false) {
   const item = entries.get(rank);
   if (!item) return;
@@ -198,10 +209,15 @@ function followAddress() {
 }
 
 $("spotlight").innerHTML = feature();
-if (!reduced.matches && !navigator.connection?.saveData) {
-  document.body.classList.add("fluid");
-  if (!location.hash) document.body.classList.add("arriving");
+function updateMotionPreference() {
+  const fluid = !reduced.matches && !navigator.connection?.saveData;
+  document.body.classList.toggle("fluid", fluid);
+  if (!fluid) document.body.classList.remove("arriving");
 }
+updateMotionPreference();
+if (document.body.classList.contains("fluid") && !location.hash) document.body.classList.add("arriving");
+reduced.addEventListener("change", updateMotionPreference);
+navigator.connection?.addEventListener("change", updateMotionPreference);
 $("list").innerHTML = ranks.map((rank) => row(records.get(rank))).join("");
 for (const rank of ranks) entries.set(rank, $("cigar-" + rank));
 $("weekDays").innerHTML = days
@@ -236,7 +252,17 @@ document.addEventListener("click", (event) => {
   if (event.target.closest("[data-week]")) {
     event.preventDefault();
     week.showModal();
+    return;
   }
+  const link = event.target.closest('a[href="#rankings"], a[href="#top"]');
+  if (!link || event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+  event.preventDefault();
+  saveLocation();
+  const section = link.hash.slice(1);
+  const state = { collection: { ...snapshot(), section } };
+  if (location.hash === link.hash) history.replaceState(state, "", link.hash);
+  else history.pushState(state, "", link.hash);
+  goToSection(section, link.classList.contains("skip") ? "instant" : scrollEffect());
 });
 week.addEventListener("click", (event) => {
   if (event.target !== week) return;
@@ -259,6 +285,7 @@ window.addEventListener("popstate", (event) => {
   $("list").getBoundingClientRect();
   $("list").classList.remove("restoring");
   if (state.destination && entries.has(state.destination)) goToEntry(state.destination, "instant");
+  else if (state.section) goToSection(state.section, "instant");
   else {
     document.getElementById(state.focus)?.focus({ preventScroll: true });
     window.scrollTo({ top: state.top, behavior: "instant" });

@@ -4,44 +4,35 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#111310">
+  <meta name="theme-color" content="#191715">
   <meta name="description" content="Browse Cigar Aficionado’s Top 25 Cigars of 2025 with the original photography, scores and full reviews.">
   <title>Top 25 Cigars of 2025 · Cigar Aficionado</title>
   <link rel="icon" href="data:,">
   <link rel="preload" as="font" type="font/woff2" href="../collection/media/fahkwang-latin.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="../passage/zalando-sans.woff2" crossorigin>
-  <link rel="preload" as="image" href="../collection/media/studio-small.webp" media="(max-width: 760px)">
-  <link rel="preload" as="image" href="../collection/media/studio.webp" media="(min-width: 760.01px)">
   <link rel="stylesheet" href="../collection/collection.css">
   <script defer src="../data.js"></script>
   <script type="module" src="../collection/collection.js"></script>
 </head>
 <body id="top">
   <a class="skip" href="#rankings">Skip to the rankings</a>
-  <header class="mast">
-    <div class="mast-inner">
-      <a class="brand" href="#top" aria-label="Cigar Aficionado, top of collection"><img src="../assets/ca-logo.png" width="560" height="112" alt="Cigar Aficionado"></a>
-      <nav aria-label="Collection navigation">
-        <button type="button" class="week-link" data-week>Release week</button>
-        <a class="lounge-link" id="loungeLink" href="../">Lounge <span class="arrow diagonal" aria-hidden="true"></span></a>
-      </nav>
-    </div>
-  </header>
   <main>
     <section class="lead" aria-labelledby="pageTitle">
-      <div class="cover-inner">
-        <div class="lead-copy">
-          <h1 id="pageTitle"><span class="title-line">Top 25</span> <span class="title-line">Cigars <span class="edition-title">of 2025</span></span></h1>
-          <p id="leadText">Our editors tasted the year’s highest-scoring cigars blind to choose the final 25.</p>
-          <a class="primary" id="explore" href="#rankings"><span class="direction" aria-hidden="true"><span class="arrow down"></span></span><span id="exploreLabel">View the rankings</span></a>
-        </div>
-        <div id="spotlight"></div>
-      </div>
+      <header class="mast">
+        <a class="brand" id="loungeLink" href="../" aria-label="Cigar Aficionado, open the lounge" title="Open the lounge"><img src="../assets/ca-logo.png" width="560" height="112" alt="Cigar Aficionado"></a>
+        <h1 id="pageTitle">Top 25<span class="sr"> Cigars of </span><span class="edition-year">2025</span></h1>
+        <nav aria-label="Collection navigation">
+          <a class="nav-icon" id="explore" href="#rankings" aria-label="View the rankings" data-tip="Rankings"><span class="grid-icon" aria-hidden="true"></span></a>
+          <button type="button" class="nav-icon week-link" data-week aria-label="Release week" data-tip="Release week"><span class="calendar-icon" aria-hidden="true"></span></button>
+        </nav>
+      </header>
+      <p id="leadText" class="sr">Our editors tasted the year’s highest-scoring cigars blind to choose the final 25.</p>
+      <div id="spotlight"></div>
     </section>
 
     <section class="rankings" id="rankings" aria-labelledby="ranksTitle">
       <header class="list-head">
-        <div><h2 id="ranksTitle" tabindex="-1">The rankings</h2><p class="release-status" id="releaseStatus" hidden></p></div>
+        <div><h2 id="ranksTitle" tabindex="-1">The rankings</h2><p class="release-status" id="releaseStatus" hidden></p><button type="button" id="clearOrigin" hidden></button></div>
         <label class="find" id="searchLabel"><span class="lens" aria-hidden="true"></span><span class="sr">Find a cigar by name, country or rank</span><input id="search" type="search" placeholder="Find a cigar" autocomplete="off" spellcheck="false"></label>
       </header>
       <p id="routeMessage" class="message" hidden role="status"></p>

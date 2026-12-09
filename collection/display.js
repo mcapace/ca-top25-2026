@@ -1,9 +1,9 @@
-import { days, dayOf, records, pad } from "../passage/catalog.js";
+import { records, pad } from "../passage/catalog.js";
 import { lightPhotograph } from "./motion.js";
 
-// Accent colors from the published band photographs, in rank order.
+// Studio lighting for each published cigar, in rank order.
 const bandLights = [
-  "#b38458",
+  "#8b8099",
   "#caa735",
   "#737e89",
   "#b64830",
@@ -30,7 +30,26 @@ const bandLights = [
   "#b6b453"
 ];
 
-export function mountDisplayCase(root, ranks, featured, photo, read) {
+export const bandLight = (rank) => bandLights[rank - 1] || "#84746a";
+
+const multiwordBrands = [
+  "Fuente Fuente OpusX",
+  "La Flor Dominicana",
+  "La Aroma de Cuba",
+  "Aging Room",
+  "Gellis Family",
+  "Liga Privada",
+  "Rocky Patel",
+  "Sancho Panza",
+  "Ferio Tego",
+  "La Aurora"
+];
+const brandName = (cigar) =>
+  cigar.brand ||
+  multiwordBrands.find((name) => cigar.name.startsWith(name + " ")) ||
+  cigar.name.split(" ")[0];
+
+export function mountDisplayCase(root, ranks, featured, photo, read, onOrigin) {
   const studio = root.querySelector(".studio");
   const pieces = [...studio.querySelectorAll(".case-piece")];
   const caption = root.querySelector(".plate-caption");
@@ -38,18 +57,53 @@ export function mountDisplayCase(root, ranks, featured, photo, read) {
   const position = root.querySelector(".case-position");
   const announcement = root.querySelector('[role="status"]');
   const cover = root.closest(".lead");
-  const turnModel = lightPhotograph(
+  const word = root.querySelector(".field-word");
+  const textMeasure = document.createElement("canvas").getContext("2d");
+  const filters = root.querySelector(".case-filters");
+  const stepper = root.querySelector(".case-controls");
+  const showModel = lightPhotograph(
     root,
     ranks.map((n) => records.get(n)),
     featured,
     photo
   );
-  const wrap = (n) => (n + ranks.length) % ranks.length;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  let index = ranks.indexOf(featured);
+  const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
+  const counts = new Map();
+  for (const rank of ranks) {
+    const country = records.get(rank).country;
+    counts.set(country, (counts.get(country) || 0) + 1);
+  }
+  const origins = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  for (const [country, count] of [["", ranks.length], ...origins]) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.origin = country;
+    button.append(country || "All");
+    const total = document.createElement("span");
+    total.textContent = count;
+    button.append(total);
+    button.setAttribute("aria-label", `${country || "All released cigars"}, ${count}`);
+    filters.append(button);
+  }
+  let group = "",
+    pool = ranks,
+    index = ranks.indexOf(featured);
+
+  function fitWord() {
+    if (!textMeasure) return;
+    const style = getComputedStyle(word);
+    textMeasure.font = `${style.fontWeight} 100px ${style.fontFamily}`;
+    const em =
+      textMeasure.measureText(word.textContent).width / 100 -
+      0.042 * Math.max(0, word.textContent.length - 1);
+    word.style.setProperty("--word-em", Math.max(1, em).toFixed(3));
+  }
+  document.fonts?.ready.then(fitWord);
+
   function cancelMotion() {
     if (!reduced.matches && !navigator.connection?.saveData) return;
-    for (const item of root.querySelectorAll(".specimen, .caption-name")) {
+    for (const item of root.querySelectorAll(".specimen, .caption-name, .field-word")) {
       item.getAnimations?.().forEach((animation) => animation.cancel());
     }
     root.style.removeProperty("--pull");
@@ -59,86 +113,105 @@ export function mountDisplayCase(root, ranks, featured, photo, read) {
 
   function paint(next, direction = 0) {
     const animate =
-      direction &&
-      document.body.classList.contains("fluid") &&
-      typeof studio.animate === "function" &&
-      typeof DOMMatrixReadOnly === "function";
+      direction && document.body.classList.contains("fluid") && typeof studio.animate === "function";
     const before = new Map();
     for (const piece of pieces) {
       const specimen = piece.firstElementChild;
-      if (animate) before.set(piece.dataset.rank, specimen.getBoundingClientRect());
-      specimen.getAnimations?.().forEach((a) => a.cancel());
+      if (animate && !piece.hidden) before.set(piece.dataset.rank, specimen.getBoundingClientRect());
+      specimen.getAnimations?.().forEach((animation) => animation.cancel());
     }
     root.style.removeProperty("--pull");
     index = next;
-    const cigar = records.get(ranks[index]);
+    const cigar = records.get(pool[index]);
     for (const piece of pieces) {
-      const offset = Number(piece.dataset.step || 0);
-      const rank = ranks[wrap(index + offset)];
-      const target = records.get(rank);
+      const offset = Number(piece.dataset.offset || 0);
+      const rank = pool[index + offset];
+      piece.hidden = rank === undefined;
+      if (piece.hidden) {
+        delete piece.dataset.rank;
+        continue;
+      }
       piece.dataset.rank = rank;
       const img = piece.querySelector("img");
       const src = photo(rank);
       if (img.src !== src) img.src = src;
-      if (offset) piece.setAttribute("aria-label", `Show No. ${rank}, ${target.name}`);
+      if (offset) piece.setAttribute("aria-label", `Show No. ${rank}, ${records.get(rank).name}`);
     }
     for (const link of readingLinks) {
       link.href = "#cigar-" + cigar.rank;
-      link.setAttribute("aria-label", `Read the review of No. ${cigar.rank}, ${cigar.name}`);
+      link.setAttribute("aria-label", `Read review of No. ${cigar.rank}, ${cigar.name}`);
+    }
+    const brand = brandName(cigar).toLocaleUpperCase();
+    const wordChanged = word.textContent !== brand;
+    if (wordChanged) {
+      word.textContent = brand;
+      fitWord();
     }
     caption.querySelector(".plate-number b").textContent = pad(cigar.rank);
     caption.querySelector(".caption-name strong").textContent = cigar.name;
-    let details = [cigar.country, cigar.strength];
-    if (cigar.rank === 1) details = ["2025 Cigar of the Year", cigar.country];
-    else if (ranks.length < records.size)
-      details = [days[dayOf(cigar.rank)].name + "’s release", cigar.country];
-    caption.querySelector(".caption-name small").textContent = details.filter(Boolean).join(" · ");
-    const score = caption.querySelector(".feature-score");
-    score.textContent = cigar.score;
-    score.setAttribute("aria-label", "Score " + cigar.score);
-    position.textContent = pad(index + 1) + " / " + pad(ranks.length);
-    cover.style.setProperty("--case-light", bandLights[cigar.rank - 1]);
-    turnModel(cigar.rank, direction);
+    caption.querySelector(".caption-origin").textContent = cigar.country;
+    caption.querySelector(".feature-score").textContent = cigar.score;
+    position.textContent = pad(index + 1) + " / " + pad(pool.length);
+    cover.style.setProperty("--case-light", bandLight(cigar.rank));
+    stepper.hidden = pool.length < 2;
+    showModel(cigar.rank);
     if (direction)
-      announcement.textContent = `Cigar ${index + 1} of ${ranks.length}. No. ${cigar.rank}, ${cigar.name}. Score ${cigar.score}.`;
+      announcement.textContent = `Cigar ${index + 1} of ${pool.length}. No. ${cigar.rank}, ${cigar.name}. Score ${cigar.score}.`;
     if (!animate) return;
 
-    // Start each cigar at the place where its own photograph last appeared.
-    // Reading live bounds also keeps rapid changes continuous during a transition.
+    // Travel between the screen positions of the photographs. The photographed
+    // pose lives inside this wrapper and stays the same for the entire move.
     for (const piece of pieces) {
+      if (piece.hidden) continue;
       const specimen = piece.firstElementChild;
       const from = before.get(piece.dataset.rank);
       const to = specimen.getBoundingClientRect();
-      const dx = from ? from.x + from.width / 2 - to.x - to.width / 2 : direction * to.width * 0.45;
-      const dy = from ? from.y + from.height / 2 - to.y - to.height / 2 : -8;
-      const scale = from && to.width ? from.width / to.width : 0.85;
-      const matrix = getComputedStyle(piece).transform;
-      const m = new DOMMatrixReadOnly(matrix === "none" ? undefined : matrix);
-      const angle = Math.atan2(m.b, m.a);
-      const x = dx * Math.cos(angle) + dy * Math.sin(angle);
-      const y = -dx * Math.sin(angle) + dy * Math.cos(angle);
+      if (!to.width) continue;
+      const x = from?.width ? from.x + from.width / 2 - to.x - to.width / 2 : direction * to.width * 0.65;
+      const y = from?.width ? from.y + from.height / 2 - to.y - to.height / 2 : 0;
+      const scale = from?.width ? from.width / to.width : 0.82;
       specimen.animate(
         [
-          { transform: `translate(${x}px, ${y}px) scale(${scale})`, opacity: from ? 1 : 0.15 },
+          { transform: `translate(${x}px, ${y}px) scale(${scale})`, opacity: from?.width ? 1 : 0 },
           { transform: "none", opacity: 1 }
         ],
-        { duration: 540, easing: "cubic-bezier(.22,.72,.2,1)" }
+        { duration: 560, easing: "cubic-bezier(.2,.73,.18,1)" }
       );
     }
-    caption.querySelector(".caption-name").animate(
-      [
-        { transform: `translateX(${direction * 12}px)`, opacity: 0.45 },
-        { transform: "none", opacity: 1 }
-      ],
-      { duration: 330, easing: "ease-out" }
-    );
+    const movingLabels = [caption.querySelector(".caption-name")];
+    if (wordChanged) movingLabels.push(word);
+    for (const label of movingLabels) {
+      label.getAnimations?.().forEach((animation) => animation.cancel());
+      label.animate(
+        [
+          { translate: `${direction * 14}px 0`, opacity: 0.2 },
+          { translate: "0 0", opacity: 1 }
+        ],
+        { duration: 370, easing: "ease-out" }
+      );
+    }
   }
 
-  const step = (direction) => paint(wrap(index + direction), direction);
+  function setOrigin(country, rank = pool[index], direction = 0) {
+    group = counts.has(country) ? country : "";
+    pool = group ? ranks.filter((n) => records.get(n).country === group) : ranks;
+    for (const button of filters.children)
+      button.setAttribute("aria-pressed", String(button.dataset.origin === group));
+    paint(Math.max(0, pool.indexOf(rank)), direction);
+    onOrigin(group);
+  }
+  function step(direction) {
+    if (pool.length > 1) paint((index + direction + pool.length) % pool.length, Math.sign(direction));
+  }
   root.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-step]");
+    const filter = event.target.closest("[data-origin]");
+    if (filter) {
+      if (group !== filter.dataset.origin) setOrigin(filter.dataset.origin, pool[index], 1);
+      return;
+    }
+    const button = event.target.closest("[data-step], [data-offset]");
     if (button) {
-      step(Number(button.dataset.step));
+      step(Number(button.dataset.step || button.dataset.offset));
       return;
     }
     if (
@@ -151,11 +224,23 @@ export function mountDisplayCase(root, ranks, featured, photo, read) {
     )
       return;
     event.preventDefault();
-    read(ranks[index]);
+    read(pool[index]);
   });
-  root.addEventListener("keydown", (event) => {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  document.addEventListener("keydown", (event) => {
+    if (
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      document.querySelector("dialog[open]")
+    )
+      return;
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    if (
+      !root.contains(event.target) &&
+      (event.target !== document.body || root.getBoundingClientRect().bottom < innerHeight / 2)
+    )
+      return;
     event.preventDefault();
     step(event.key === "ArrowLeft" ? -1 : 1);
   });
@@ -216,17 +301,29 @@ export function mountDisplayCase(root, ranks, featured, photo, read) {
     "wheel",
     (event) => {
       if (event.ctrlKey) return;
-      const dx = event.deltaX || (event.shiftKey ? event.deltaY : 0);
-      if (!dx || (!event.shiftKey && Math.abs(dx) <= Math.abs(event.deltaY) * 1.15)) return;
+      if (pool.length < 2) return;
+      const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY) * 1.15 || event.shiftKey;
+      const delta = horizontal ? event.deltaX || event.deltaY : event.deltaY;
+      if (!delta) return;
+      if (!horizontal) {
+        const track = root.querySelector(".photo-track").getBoundingClientRect();
+        const middle = track.top + track.height / 2;
+        if (
+          !finePointer.matches ||
+          Math.abs(event.clientY - middle) > Math.min(120, studio.clientHeight * 0.16)
+        )
+          return;
+        if ((index === 0 && delta < 0) || (index === pool.length - 1 && delta > 0)) return;
+      }
       event.preventDefault();
-      const direction = Math.sign(dx);
+      const direction = Math.sign(delta);
       if (direction !== wheelDirection) {
         wheelTotal = 0;
         wheelSpent = false;
       }
       wheelDirection = direction;
       wheelTotal +=
-        Math.abs(dx) * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? studio.clientWidth : 1);
+        Math.abs(delta) * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? studio.clientWidth : 1);
       clearTimeout(wheelTimer);
       wheelTimer = setTimeout(() => {
         wheelTotal = 0;
@@ -240,12 +337,12 @@ export function mountDisplayCase(root, ranks, featured, photo, read) {
     { passive: false }
   );
 
-  paint(index);
+  setOrigin("", featured);
   return {
-    rank: () => ranks[index],
-    restore(rank) {
-      const next = ranks.indexOf(rank);
-      if (next >= 0 && next !== index) paint(next);
+    rank: () => pool[index],
+    setOrigin,
+    restore(country, rank) {
+      if (country !== group || (rank && rank !== pool[index])) setOrigin(country, rank);
     }
   };
 }

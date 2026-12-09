@@ -16,7 +16,7 @@ The default edition uses the complete published 2025 Top 25. The lounge interior
 
 The full-screen winner reveal is at `/#reveal/1`. The release calendar at `/#week` rehearses December 21–25, 2026 using the same public material.
 
-The photo collection at `/collection/` displays released cigars on a fluted stone plinth using the original 2025 photographs. Swipe horizontally, use the arrow buttons or select a neighboring cigar to bring it forward. The studio lighting takes its color from the selected band. Vertical scrolling leads to the rankings. Select the featured cigar or any ranking to read its complete review in place. Direct links such as `/collection/#cigar-1` and release previews such as `/collection/?day=mon` work here too. The locally served Fahkwang display font license is in `collection/media/Fahkwang-OFL.txt`.
+The gallery at `/collection/` centers each released cigar in a full-screen studio with its brand in the background and the original 2025 photography. Swipe, use the arrow buttons or keys, or select a neighboring cigar to bring it forward. The photographs slide and change scale at a fixed angle. Studio lighting follows the selected band. Origin filters apply to both the gallery and the searchable rankings. Select a cigar or **Read review** to open the complete tasting, score and specifications in one step. The grid icon takes readers directly to the rankings. Direct links such as `/collection/#cigar-1` and release previews such as `/collection/?day=mon` work here too. The locally served Fahkwang display font license is in `collection/media/Fahkwang-OFL.txt`.
 
 | Cabinet | Ranks | Preview |
 | --- | --- | --- |

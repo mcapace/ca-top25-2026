@@ -11,7 +11,7 @@ import {
 } from "../passage/catalog.js";
 import { esc } from "../passage/html.js";
 import { bandMask } from "../edition/band-mask.js";
-import { lightPhotograph } from "./motion.js";
+import { mountDisplayCase } from "./display.js";
 
 const $ = (id) => document.getElementById(id);
 const preview = readPreview();
@@ -28,6 +28,7 @@ const scrollEffect = () => (reduced.matches || navigator.connection?.saveData ? 
 const entries = new Map();
 const week = $("week");
 const search = $("search");
+let displayCase;
 
 function feature() {
   if (preview !== null) {
@@ -49,15 +50,26 @@ function feature() {
       <span class="plate-caption"><time class="plate-number" datetime="2026-12-21">Dec <b>21</b></time>
         <span class="caption-name"><strong>Monday’s reveal</strong><small>Nos. 10, 9 and 8</small></span><span class="arrow diagonal" aria-hidden="true"></span></span></button>`;
   }
-  const c = records.get(featured);
-  const subtitle = c.rank === 1 ? "2025 Cigar of the Year" : `${days[dayOf(c.rank)].name}’s release`;
-  return `<a class="plate" id="featureLink" href="#cigar-${c.rank}" aria-label="Read the review of No. ${c.rank}, ${esc(c.name)}">
-    <span class="studio" aria-hidden="true"><span class="still-life"><span class="stone"></span>
-      <span class="mount"><span class="product"><img src="${photo(c.rank)}" alt="" width="1600" height="400" fetchpriority="high" decoding="async"><span class="model" aria-hidden="true"></span></span></span>
-    </span></span>
-    <span class="plate-caption"><span class="plate-number">No. <b>${pad(c.rank)}</b></span>
-      <span class="caption-name"><strong>${esc(c.name)}</strong><small>${subtitle} · ${esc(c.country)}</small></span>
-      <span class="feature-score" aria-label="Score ${c.score}">${c.score}</span></span></a>`;
+  const neighbor = (
+    side
+  ) => `<button type="button" class="case-piece nearby" data-step="${side}" tabindex="-1">
+    <span class="specimen"><img alt="" width="1400" height="350" decoding="async" draggable="false"></span></button>`;
+  return `<div class="plate display-case" role="region" aria-roledescription="carousel" aria-label="Released cigars on display">
+    <div class="studio"><div class="still-life"><span class="stone" aria-hidden="true"></span>
+      ${neighbor(-1)}${neighbor(1)}
+      <a class="case-piece mount" id="featureLink" data-read draggable="false">
+        <span class="specimen product"><img alt="" width="1600" height="400" fetchpriority="high" decoding="async" draggable="false"><span class="model" aria-hidden="true"></span></span>
+      </a>
+    </div></div>
+    <a class="plate-caption" data-read tabindex="-1"><span class="plate-number">No. <b></b></span>
+      <span class="caption-name"><strong></strong><small></small></span><span class="feature-score"></span></a>
+    <div class="case-controls" role="group" aria-label="Browse the display">
+      <button type="button" data-step="-1" aria-label="Previous cigar"><span class="arrow left" aria-hidden="true"></span></button>
+      <span class="case-position" aria-hidden="true"></span>
+      <button type="button" data-step="1" aria-label="Next cigar"><span class="arrow" aria-hidden="true"></span></button>
+    </div>
+    <span class="sr" role="status" aria-live="polite" aria-atomic="true"></span>
+  </div>`;
 }
 
 function row(c) {
@@ -145,6 +157,7 @@ function snapshot() {
   return {
     expanded: ranks.filter((rank) => entries.get(rank).classList.contains("open")),
     query: search.value,
+    cover: displayCase?.rank(),
     top: window.scrollY,
     focus: document.activeElement?.id
   };
@@ -240,13 +253,9 @@ $("list").addEventListener("click", (event) => {
   if (button) changeReview(Number(button.closest("li").value));
 });
 if (featured) {
-  const card = $("featureLink");
-  card.addEventListener("click", (event) => {
-    if (event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-    event.preventDefault();
-    changeReview(featured, true);
-  });
-  lightPhotograph(card, records.get(featured), photo);
+  displayCase = mountDisplayCase($("spotlight").firstElementChild, ranks, featured, photo, (rank) =>
+    changeReview(rank, true)
+  );
 }
 document.addEventListener("click", (event) => {
   if (event.target.closest("[data-week]")) {
@@ -279,6 +288,7 @@ window.addEventListener("popstate", (event) => {
     return;
   }
   $("list").classList.add("restoring");
+  displayCase?.restore(state.cover);
   for (const rank of ranks) setOpen(rank, state.expanded.includes(rank));
   search.value = state.query;
   filter();

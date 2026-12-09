@@ -1,6 +1,6 @@
 // A moving photograph is available immediately. Enhance it with the measured 3D
 // profile only when someone interacts with the visible cover.
-export function lightPhotograph(card, record, photo) {
+export function lightPhotograph(card, cigars, initialRank, photo) {
   const studio = card.querySelector(".studio");
   const product = studio.querySelector(".product");
   const host = product.querySelector(".model");
@@ -20,13 +20,25 @@ export function lightPhotograph(card, record, photo) {
     revision = 0;
   let yaw = 0,
     roll = 0;
+  let activeRank = initialRank;
+  let arrivalDirection = 0,
+    arrivalTime = 0;
+  const textured = new Set();
 
   function release() {
     revision++;
+    textured.clear();
     product.classList.remove("in-3d");
     model?.dispose();
     model = null;
     attempted = false;
+  }
+  function showTexture(rank, version) {
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (version === revision && activeRank === rank && textured.has(rank)) product.classList.add("in-3d");
+      })
+    );
   }
   async function loadModel() {
     attempted = true;
@@ -39,18 +51,16 @@ export function lightPhotograph(card, record, photo) {
         return;
       }
       model = createStage({
-        cigars: [record],
+        cigars,
         reduced: true,
         textureForRank: photo,
-        onTextureReady() {
-          requestAnimationFrame(() =>
-            requestAnimationFrame(() => {
-              if (revision === version) product.classList.add("in-3d");
-            })
-          );
+        onTextureReady(rank) {
+          if (version !== revision) return;
+          textured.add(rank);
+          if (activeRank === rank) showTexture(rank, version);
         }
       });
-      model.setViewer(record.rank);
+      model.setViewer(activeRank);
       model.setHost("collection", host);
       model.setViewPose(yaw, roll);
       host.querySelector("canvas").addEventListener(
@@ -69,7 +79,7 @@ export function lightPhotograph(card, record, photo) {
       }
     }
   }
-  function paint() {
+  function paint(time) {
     frame = 0;
     if (!visible || still() || document.hidden) return;
     const box = card.getBoundingClientRect();
@@ -84,13 +94,15 @@ export function lightPhotograph(card, record, photo) {
     set("--travel-y", y * 2 + walk * Math.min(64, box.height * 0.16), "px");
     set("--drift-x", x * 2 + walk * 5, "px");
     set("--drift-y", y + walk * 2, "px");
-    set("--tilt", -7 + walk * 2.8 + x * 1.2, "deg");
+    set("--tilt", -5.5 + walk * 2.8 + x * 1.2, "deg");
     set("--zoom", 1 + walk * 0.018, "");
-    yaw = x * 0.23 + Math.sin(walk * Math.PI) * 0.29;
-    roll = -0.04 + y * 0.2 + walk * 0.28;
+    const remaining = arrivalDirection ? clamp(1 - (time - arrivalTime) / 570, 0, 1) : 0;
+    const arrival = arrivalDirection * remaining * remaining;
+    yaw = x * 0.23 + Math.sin(walk * Math.PI) * 0.29 + arrival * 0.42;
+    roll = -0.04 + y * 0.2 + walk * 0.28 + arrival * 0.19;
     model?.setViewPose(yaw, roll);
     if (interacted && !attempted) loadModel();
-    if (Math.abs(targetX - x) + Math.abs(targetY - y) > 0.003) queue();
+    if (remaining || Math.abs(targetX - x) + Math.abs(targetY - y) > 0.003) queue();
   }
   function queue() {
     if (!frame && visible && !still()) frame = requestAnimationFrame(paint);
@@ -131,6 +143,7 @@ export function lightPhotograph(card, record, photo) {
     if (still()) {
       cancelAnimationFrame(frame);
       frame = targetX = targetY = x = y = 0;
+      arrivalDirection = 0;
       interacted = false;
       release();
       studio.removeAttribute("style");
@@ -145,4 +158,16 @@ export function lightPhotograph(card, record, photo) {
   });
   window.addEventListener("pageshow", queue);
   preference();
+  return (rank, direction) => {
+    if (activeRank === rank) return;
+    activeRank = rank;
+    arrivalDirection = still() ? 0 : direction;
+    arrivalTime = performance.now();
+    product.classList.remove("in-3d");
+    model?.setViewer(rank);
+    model?.setViewPose(yaw, roll);
+    if (textured.has(rank)) showTexture(rank, revision);
+    interacted = true;
+    queue();
+  };
 }

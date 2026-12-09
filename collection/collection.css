@@ -183,10 +183,30 @@ img {
 .arrow.up {
   transform: rotate(-90deg);
 }
+.arrow.left {
+  transform: rotate(180deg);
+}
 
 /* Both halves of the cover share one studio and one horizon. */
 .lead {
   overflow: clip;
+}
+@property --case-light {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #b38458;
+}
+.lead:has(.display-case) {
+  background:
+    linear-gradient(180deg, var(--night), transparent 24% 78%, var(--night)),
+    radial-gradient(
+      ellipse at 78% 46%,
+      color-mix(in srgb, var(--case-light) 45%, var(--night)),
+      var(--night) 73%
+    );
+}
+.fluid .lead {
+  transition: --case-light 0.55s ease;
 }
 .cover-inner {
   display: grid;
@@ -266,6 +286,115 @@ img {
 .plate:focus-visible {
   outline-offset: 3px;
 }
+.display-case {
+  position: relative;
+}
+.display-case .studio {
+  pointer-events: auto;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.display-case .stone::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--case-light);
+  opacity: 0.3;
+  mix-blend-mode: color;
+}
+.case-piece {
+  display: block;
+  translate: var(--pull, 0px) 0;
+}
+.case-piece .specimen {
+  display: block;
+  height: 100%;
+}
+.case-piece img {
+  pointer-events: none;
+}
+.case-piece:focus-visible {
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+.display-case .mount {
+  top: 48.8%;
+  width: 46%;
+  z-index: 2;
+}
+.display-case .mount::after {
+  content: "";
+  position: absolute;
+  inset: -5px 0;
+}
+.nearby {
+  position: absolute;
+  width: 26.5%;
+  aspect-ratio: 4 / 1;
+  transform: translate(-50%, -50%) rotate(var(--angle));
+  cursor: pointer;
+}
+.nearby[data-step="-1"] {
+  left: 35.5%;
+  top: 40.2%;
+  --angle: -4.5deg;
+}
+.nearby[data-step="1"] {
+  left: 88.4%;
+  top: 36.9%;
+  --angle: -2deg;
+}
+.nearby .specimen {
+  position: relative;
+}
+.nearby img {
+  width: 100%;
+  height: 100%;
+  filter: brightness(0.78) saturate(0.87) drop-shadow(1px 2px 2px #291b12a8);
+  transition: filter 0.25s;
+}
+.nearby::before {
+  content: "";
+  position: absolute;
+  inset: 47% 6% 14%;
+  border-radius: 50%;
+  filter: blur(3px);
+  background: #2b1e157c;
+}
+.case-controls {
+  position: absolute;
+  z-index: 3;
+  top: 2px;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--cover-ink);
+}
+.case-controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid #e9e7d84d;
+  background: #11131074;
+  transition:
+    color 0.22s,
+    background 0.22s,
+    transform 0.24s var(--ease);
+}
+.case-controls button:active {
+  transform: scale(0.91);
+}
+.case-position {
+  min-width: 51px;
+  text-align: center;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: #dedfd3;
+}
 .studio {
   display: block;
   position: relative;
@@ -273,7 +402,7 @@ img {
   width: calc(113% + max(var(--gutter), (100vw - 1580px) / 2));
   aspect-ratio: 1681 / 936;
   pointer-events: none;
-  --tilt: -7deg;
+  --tilt: -5.5deg;
 }
 .still-life,
 .stone {
@@ -329,8 +458,8 @@ img {
   height: 108%;
   opacity: 0;
 }
-.product > img,
-.model {
+.product.in-3d > img,
+.product.in-3d .model {
   transition: opacity 0.24s linear;
 }
 .product.in-3d .model {
@@ -832,6 +961,13 @@ body:has(dialog[open]) {
   }
 }
 @media (hover: hover) and (pointer: fine) {
+  .case-controls button:hover {
+    background: var(--champagne);
+    color: var(--night);
+  }
+  .nearby:hover img {
+    filter: brightness(1) drop-shadow(1px 3px 2px #291b12a8);
+  }
   .primary:hover .direction,
   .primary:focus-visible .direction {
     background: var(--champagne);
@@ -840,7 +976,8 @@ body:has(dialog[open]) {
   .primary:hover .down {
     translate: 0 3px;
   }
-  .plate:hover .caption-name strong,
+  .plate-caption:hover .caption-name strong,
+  .display-case:has(.mount:hover) .caption-name strong,
   .mast nav a:hover,
   .mast nav button:hover,
   .foot a:hover,
@@ -880,6 +1017,18 @@ body:has(dialog[open]) {
   }
 }
 @media (max-width: 720px) {
+  .case-controls {
+    top: -38px;
+    gap: 1px;
+  }
+  .case-controls button {
+    width: 44px;
+    height: 44px;
+    border-color: transparent;
+  }
+  .case-position {
+    min-width: 43px;
+  }
   :root {
     --gutter: clamp(20px, 5.6vw, 38px);
   }
@@ -1064,6 +1213,9 @@ body:has(dialog[open]) {
   }
 }
 @media (max-width: 370px) {
+  .case-position {
+    display: none;
+  }
   :root {
     --gutter: 17px;
   }

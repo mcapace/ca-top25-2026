@@ -7,14 +7,17 @@
   <meta name="theme-color" content="#191715">
   <meta name="description" content="Browse Cigar Aficionado’s Top 25 Cigars of 2025 with the original photography, scores and full reviews.">
   <title>Top 25 Cigars of 2025 · Cigar Aficionado</title>
+  <script>if (/^#cigar-\d+$/.test(location.hash)) document.documentElement.dataset.view = "review";</script>
   <link rel="icon" href="data:,">
   <link rel="preload" as="font" type="font/woff2" href="../collection/media/fahkwang-latin.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="../passage/zalando-sans.woff2" crossorigin>
   <link rel="stylesheet" href="../collection/collection.css">
+  <link rel="stylesheet" href="../collection/reader.css">
   <script defer src="../data.js"></script>
   <script type="module" src="../collection/collection.js"></script>
 </head>
 <body id="top">
+  <div id="collectionView">
   <a class="skip" href="#rankings">Skip to the rankings</a>
   <main>
     <section class="lead" aria-labelledby="pageTitle">
@@ -48,6 +51,18 @@
     <a href="https://www.cigaraficionado.com/top25/2025">Published 2025 archive <span class="arrow diagonal" aria-hidden="true"></span></a>
     <a href="#top">Back to top <span class="arrow up" aria-hidden="true"></span></a>
   </div></footer>
+  </div>
+
+  <div id="readerView" hidden>
+    <a class="skip" href="#reviewText" data-skip-review>Skip to the tasting</a>
+    <header class="reader-mast">
+      <a class="reader-brand" href="#top" aria-label="Cigar Aficionado, Top 25 gallery">
+        <img src="../assets/ca-logo.png" width="560" height="112" alt="Cigar Aficionado"><span>Top 25 <small>2025</small></span>
+      </a>
+      <nav aria-label="Review navigation"><a id="readerBack" href="#rankings"><span class="reader-arrow leftward" aria-hidden="true"></span><span>Rankings</span></a></nav>
+    </header>
+    <main id="readerMain"></main>
+  </div>
 
   <dialog id="week" aria-labelledby="weekTitle" aria-describedby="weekIntro">
     <div class="week-head"><h2 id="weekTitle">Release week</h2><form method="dialog"><button class="close" aria-label="Close release week">×</button></form></div>

@@ -55,7 +55,7 @@ const brandName = (cigar) =>
   multiwordBrands.find((name) => cigar.name.startsWith(name + " ")) ||
   cigar.name.split(" ")[0];
 
-export function mountDisplayCase(root, ranks, featured, photo, read, onOrigin) {
+export function mountDisplayCase(root, ranks, featured, photo, onOrigin) {
   const studio = root.querySelector(".studio");
   const pieces = [...studio.querySelectorAll(".case-piece")];
   const caption = root.querySelector(".plate-caption");
@@ -211,17 +211,6 @@ export function mountDisplayCase(root, ranks, featured, photo, read, onOrigin) {
       step(Number(button.dataset.step || button.dataset.offset));
       return;
     }
-    if (
-      !event.target.closest("[data-read]") ||
-      event.button ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.altKey ||
-      event.shiftKey
-    )
-      return;
-    event.preventDefault();
-    read(pool[index]);
   });
   document.addEventListener("keydown", (event) => {
     if (

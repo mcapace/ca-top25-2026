@@ -12,6 +12,7 @@ import {
 import { esc } from "../passage/html.js";
 import { bandMask } from "../edition/band-mask.js";
 import { studioColor, mountDisplayCase } from "./display.js";
+import { mountReview } from "./reader.js";
 
 const $ = (id) => document.getElementById(id);
 const preview = readPreview();
@@ -32,6 +33,13 @@ const search = $("search");
 history.scrollRestoration = "manual";
 let displayCase;
 let origin = "";
+let galleryReady = false;
+let currentRank = null;
+let releaseReview = null;
+let saveTimer = 0;
+let routeVersion = 0;
+let routeAddress = "";
+const collectionTitle = document.title;
 
 function feature() {
   if (preview !== null) {
@@ -74,7 +82,7 @@ function feature() {
         <span class="swipe-label" aria-hidden="true">Swipe to explore</span>
         <button type="button" data-step="1" aria-label="Next cigar"><i class="chevron" aria-hidden="true"></i></button>
       </div>
-      <a class="discover" data-read>Read review <span class="action-arrow" aria-hidden="true"><i class="chevron"></i></span></a>
+      <a class="discover" id="readReview" data-read>Read review <span class="action-arrow" aria-hidden="true"><i class="chevron"></i></span></a>
     </div><span class="sr" role="status" aria-live="polite" aria-atomic="true"></span></div>`;
 }
 
@@ -83,87 +91,20 @@ function row(c) {
   const width = Math.min(100, Math.max(66, ((c.len || 6) / 7.5) * 100)).toFixed(1);
   const bandDetail =
     archive && c.rank <= 3 ? `;--band-detail:url('${bandPhoto(c.rank)}');--band-cut:${bandMask(c.rank)}` : "";
-  return `<li class="entry" id="cigar-${c.rank}" value="${c.rank}" style="--entry-light:${studioColor(c.rank)}${bandDetail}">
-    <h3><button type="button" class="rank-toggle row-grid" id="toggle-${c.rank}" aria-expanded="false" aria-controls="review-${c.rank}" aria-label="Review of No. ${c.rank}, ${name}, score ${c.score}">
+  return `<li class="entry" id="rank-${c.rank}" value="${c.rank}" style="--entry-light:${studioColor(c.rank)}${bandDetail}">
+    <h3><a class="rank-link row-grid" id="rank-link-${c.rank}" href="#cigar-${c.rank}" aria-label="Read the review of No. ${c.rank}, ${name}, score ${c.score}">
       <span class="rank">${pad(c.rank)}</span><span class="photo-cell"><img src="${photo(c.rank)}" alt="" width="1400" height="350" loading="lazy" decoding="async" style="--length:${width}%"></span>
-      <span class="identity"><strong>${name}</strong></span><span class="origin">${esc(c.country)}<span class="detail-strength">${c.strength ? " · " + esc(c.strength) : ""}</span></span>
-      <span class="row-score">${c.score}</span><span class="expand" aria-hidden="true"><span class="close-word">Close review</span></span>
-    </button></h3>
-    <a class="back-gallery" href="#top"><i class="chevron prev" aria-hidden="true"></i> Gallery</a>
-    <div class="drawer" id="review-${c.rank}" inert aria-hidden="true"><div class="drawer-inner"></div></div>
-  </li>`;
-}
-
-function review(c) {
-  const paragraphs = c.note
-    .flatMap((p) => p.split(/\n\s*\n/))
-    .map((p) => p.trim())
-    .filter(Boolean);
-  const facts = [
-    ["Origin", c.country],
-    ["Strength", c.strength],
-    ["Length", c.len && c.len + " in."],
-    ["Ring gauge", c.ring],
-    ["Wrapper", c.wrapper],
-    ["Binder", c.binder],
-    ["Filler", c.filler],
-    ["Made by", c.maker],
-    ["2025 price", c.price == null ? null : (c.cur || "$") + Number(c.price).toFixed(2)]
-  ];
-  return `<article class="review" aria-label="${esc(c.name)} review">
-    <div class="reading"><h4>The review</h4>
-      ${c.flavors?.length ? `<div class="flavors"><b>Tasting notes</b><ul>${c.flavors.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></div>` : ""}
-      <div class="story">${paragraphs.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
-    </div>
-    <aside class="spec" aria-label="Cigar specifications">
-      <figure class="band-portrait"><img src="${bandPhoto(c.rank)}" alt="Detail of the ${esc(c.name)} band" style="clip-path:${bandMask(c.rank)}" width="520" height="520" loading="lazy"></figure>
-      <dl class="facts">${facts
-        .filter(([, v]) => v != null && v !== "")
-        .map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`)
-        .join("")}</dl>
-    </aside>
-  </article>`;
-}
-
-function setOpen(rank, open) {
-  const item = entries.get(rank);
-  if (!item || item.classList.contains("open") === open) return;
-  const drawer = item.querySelector(".drawer");
-  const inner = drawer.firstElementChild;
-  if (open && !inner.firstElementChild) inner.innerHTML = review(records.get(rank));
-  item.classList.toggle("open", open);
-  const toggle = item.querySelector("button");
-  toggle.setAttribute("aria-expanded", String(open));
-  const c = records.get(rank);
-  toggle.setAttribute(
-    "aria-label",
-    `${open ? "Close review" : "Review"} of No. ${rank}, ${c.name}, score ${c.score}`
-  );
-  drawer.inert = !open;
-  drawer.setAttribute("aria-hidden", String(!open));
-  if (rank <= 3) arrangeLeadingRanks();
+      <span class="identity"><strong>${name}</strong></span><span class="origin">${esc(c.country)}</span>
+      <span class="row-score">${c.score}</span><span class="row-arrow" aria-hidden="true"><i class="chevron"></i></span>
+    </a></h3></li>`;
 }
 
 function arrangeLeadingRanks() {
-  if (!archive) return;
+  if (!archive || !galleryReady) return;
   const limit = wideRankings.matches ? 3 : 1;
-  const candidates = [1, 2, 3].map((rank) => entries.get(rank));
-  const show =
-    !origin &&
-    !search.value.trim() &&
-    !candidates.slice(0, limit).some((item) => item.classList.contains("open"));
+  const show = !origin && !search.value.trim();
   $("rankings").classList.toggle("with-features", show);
-  candidates.forEach((item, i) => item.classList.toggle("featured-rank", show && i < limit));
-}
-
-// When navigating to a review, measure its full reading layout before the
-// browser chooses a scroll destination. Opening a row in the list still animates.
-function layOutReviews(update) {
-  const list = $("list");
-  list.classList.add("restoring");
-  update();
-  list.getBoundingClientRect();
-  list.classList.remove("restoring");
+  for (const rank of [1, 2, 3]) entries.get(rank)?.classList.toggle("featured-rank", show && rank <= limit);
 }
 
 const fold = (s) =>
@@ -195,78 +136,201 @@ function filter() {
   arrangeLeadingRanks();
 }
 
-function snapshot() {
-  return {
-    expanded: ranks.filter((rank) => entries.get(rank).classList.contains("open")),
-    query: search.value,
-    cover: displayCase?.rank(),
-    origin,
-    top: window.scrollY,
-    focus: document.activeElement?.id
-  };
-}
-function saveLocation() {
-  history.replaceState({ collection: snapshot() }, "");
-}
-function goToEntry(rank, behavior) {
-  const item = entries.get(rank);
-  item.querySelector("button").focus({ preventScroll: true });
-  item.scrollIntoView({ block: "start", behavior });
-}
-function goToSection(section, behavior) {
-  if (section === "top") {
-    document.querySelector(".brand").focus({ preventScroll: true });
-    window.scrollTo({ top: 0, behavior });
-  } else {
-    $("ranksTitle").focus({ preventScroll: true });
-    $("rankings").scrollIntoView({ block: "start", behavior });
+function ensureGallery() {
+  if (galleryReady) return;
+  galleryReady = true;
+  $("spotlight").innerHTML = feature();
+  $("list").innerHTML = ranks.map((rank) => row(records.get(rank))).join("");
+  for (const rank of ranks) entries.set(rank, $("rank-" + rank));
+  if (featured) {
+    displayCase = mountDisplayCase($("spotlight").firstElementChild, ranks, featured, photo, (country) => {
+      origin = country;
+      filter();
+    });
   }
-}
-function changeReview(rank, fromCover = false) {
-  const item = entries.get(rank);
-  if (!item) return;
-  saveLocation();
-  if (fromCover && item.hidden) {
-    search.value = "";
-    filter();
-  }
-  $("routeMessage").hidden = true;
-  const open = fromCover || !item.classList.contains("open");
-  if (fromCover) layOutReviews(() => setOpen(rank, true));
-  else setOpen(rank, open);
-  const state = snapshot();
-  if (fromCover) state.destination = rank;
-  const selected = open ? rank : state.expanded.filter((n) => !entries.get(n).hidden).at(-1);
-  const hash = selected ? "#cigar-" + selected : "#rankings";
-  if (location.hash !== hash) history.pushState({ collection: state }, "", hash);
-  else history.replaceState({ collection: state }, "");
-  if (fromCover) goToEntry(rank, scrollEffect());
+  filter();
 }
 
-function followAddress() {
+function snapshot(focus = document.activeElement?.id) {
+  if (currentRank !== null) {
+    const state = history.state?.collection;
+    return {
+      returnSection: state?.returnSection,
+      backSteps: state?.backSteps || 0,
+      top: scrollY,
+      focus
+    };
+  }
+  return { query: search.value, cover: displayCase?.rank(), origin, top: scrollY, focus };
+}
+
+function remember(focus) {
+  clearTimeout(saveTimer);
+  if (routeAddress === location.href) history.replaceState({ collection: snapshot(focus) }, "");
+}
+
+function restorePosition(top, focus) {
+  if (focus) $(focus)?.focus({ preventScroll: true });
+  window.scrollTo({ top, behavior: "instant" });
+  // Some browsers finish a native history scroll after dispatching popstate.
+  const version = routeVersion;
+  requestAnimationFrame(() => {
+    if (version === routeVersion && Math.abs(scrollY - top) > 1)
+      window.scrollTo({ top, behavior: "instant" });
+  });
+}
+
+function goToSection(section, behavior, focus = true) {
+  if (section === "rankings") {
+    if (focus) $("ranksTitle").focus({ preventScroll: true });
+    $("rankings").scrollIntoView({ block: "start", behavior });
+  } else {
+    if (focus) $("loungeLink").focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior });
+  }
+}
+
+function route(state = {}, { initial = false, smooth = false } = {}) {
+  clearTimeout(saveTimer);
+  const wasReading = currentRank !== null;
   const match = location.hash.match(/^#cigar-(\d+)$/);
-  if (!match) return;
-  const rank = Number(match[1]);
-  if (!entries.has(rank)) {
+  const rank = match ? Number(match[1]) : null;
+  routeVersion++;
+  routeAddress = location.href;
+  if (week.open) week.close();
+
+  if (rank !== null && ranks.includes(rank)) {
+    document.documentElement.dataset.view = "review";
+    $("collectionView").hidden = true;
+    $("readerView").hidden = false;
+    if (rank !== currentRank) {
+      releaseReview?.();
+      currentRank = rank;
+      const cigar = records.get(rank);
+      document.title = `${cigar.name} · No. ${rank} · Cigar Aficionado Top 25`;
+      const next = records.get(ranks[ranks.indexOf(rank) + 1]);
+      releaseReview = mountReview(
+        $("readerMain"),
+        cigar,
+        next,
+        photo(rank),
+        bandPhoto(rank),
+        studioColor(rank)
+      );
+    }
+    const back = $("readerBack");
+    back.setAttribute("href", state.returnSection === "top" ? "#top" : "#rankings");
+    back.lastElementChild.textContent = state.backSteps
+      ? state.returnSection === "top"
+        ? "Back to gallery"
+        : "Back to rankings"
+      : "All rankings";
+    restorePosition(state.top ?? 0, state.focus || "readerTitle");
+    return;
+  }
+
+  if (releaseReview) {
+    releaseReview();
+    releaseReview = null;
+    $("readerMain").replaceChildren();
+  }
+  currentRank = null;
+  document.title = collectionTitle;
+  document.documentElement.dataset.view = "collection";
+  $("readerView").hidden = true;
+  $("collectionView").hidden = false;
+  ensureGallery();
+  if ("query" in state || "cover" in state) {
+    search.value = state.query || "";
+    displayCase?.restore(state.origin || "", state.cover);
+    filter();
+  }
+  $("routeMessage").hidden = rank === null;
+  if (rank !== null) {
     const day = days[dayOf(rank)];
     $("routeMessage").textContent = day
       ? `No. ${rank} opens ${day.name}, December ${day.date}.`
       : "This rank is outside the Top 25.";
-    $("routeMessage").hidden = false;
-    history.replaceState(null, "", "#rankings");
-    $("rankings").scrollIntoView({ behavior: "instant" });
-    return;
+    history.replaceState({ collection: { section: "rankings" } }, "", "#rankings");
+    routeAddress = location.href;
   }
-  if (entries.get(rank).hidden) {
-    search.value = "";
-    if (origin && records.get(rank).country !== origin) displayCase?.setOrigin("");
-    filter();
-  }
-  layOutReviews(() => setOpen(rank, true));
-  goToEntry(rank, "instant");
+  if (state.top != null && rank === null) restorePosition(state.top, state.focus);
+  else
+    goToSection(
+      location.hash === "#rankings" ? "rankings" : "top",
+      smooth && !wasReading ? scrollEffect() : "instant",
+      !initial || Boolean(location.hash)
+    );
 }
 
-$("spotlight").innerHTML = feature();
+function visit(hash, state, focus, smooth = false) {
+  remember(focus);
+  if (hash !== location.hash) history.pushState({ collection: state }, "", hash);
+  else history.replaceState({ collection: state }, "", hash);
+  route(state, { smooth });
+}
+
+document.addEventListener("click", (event) => {
+  if (
+    event.defaultPrevented ||
+    event.button ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.altKey ||
+    event.shiftKey
+  )
+    return;
+  if (event.target.closest("[data-week]")) {
+    event.preventDefault();
+    week.showModal();
+    return;
+  }
+  const link = event.target.closest('a[href^="#"]');
+  if (!link) return;
+  if (link.hasAttribute("data-skip-review")) {
+    event.preventDefault();
+    $("reviewText").focus({ preventScroll: true });
+    $("reviewText").scrollIntoView({ behavior: "instant" });
+    return;
+  }
+  if (link.id === "readerBack" && history.state?.collection?.backSteps) {
+    event.preventDefault();
+    remember();
+    history.go(-history.state.collection.backSteps);
+    return;
+  }
+  if (/^#cigar-\d+$/.test(link.hash)) {
+    event.preventDefault();
+    const previous = history.state?.collection;
+    const fromGallery = currentRank === null;
+    const returnSection = fromGallery
+      ? link.closest("#list")
+        ? "rankings"
+        : "top"
+      : previous?.returnSection;
+    const backSteps = fromGallery ? 1 : previous?.backSteps ? previous.backSteps + 1 : 0;
+    visit(link.hash, { returnSection, backSteps, top: 0 }, link.id || "featureLink");
+    return;
+  }
+  if (link.hash !== "#top" && link.hash !== "#rankings") return;
+  event.preventDefault();
+  const browsing = currentRank === null;
+  const state = browsing ? snapshot() : { query: "", origin: "", cover: currentRank };
+  delete state.top;
+  delete state.focus;
+  visit(link.hash, state, link.id, browsing && !link.classList.contains("skip"));
+});
+
+search.addEventListener("input", () => {
+  $("routeMessage").hidden = true;
+  filter();
+});
+$("clearOrigin").addEventListener("click", () => {
+  displayCase?.setOrigin("");
+  search.focus({ preventScroll: true });
+});
+wideRankings.addEventListener("change", arrangeLeadingRanks);
+
 function updateMotionPreference() {
   const fluid = !reduced.matches && !navigator.connection?.saveData;
   document.body.classList.toggle("fluid", fluid);
@@ -276,8 +340,7 @@ updateMotionPreference();
 if (document.body.classList.contains("fluid") && !location.hash) document.body.classList.add("arriving");
 reduced.addEventListener("change", updateMotionPreference);
 navigator.connection?.addEventListener("change", updateMotionPreference);
-$("list").innerHTML = ranks.map((rank) => row(records.get(rank))).join("");
-for (const rank of ranks) entries.set(rank, $("cigar-" + rank));
+
 $("weekDays").innerHTML = days
   .map(
     (
@@ -288,52 +351,6 @@ $("weekDays").innerHTML = days
   <span class="ranks">${day.range.replace(/^Nos\. /, "")}</span><span class="arrow diagonal" aria-hidden="true"></span></a></li>`
   )
   .join("");
-
-search.addEventListener("input", () => {
-  $("routeMessage").hidden = true;
-  filter();
-});
-$("list").addEventListener("click", (event) => {
-  const button = event.target.closest(".rank-toggle");
-  if (button) {
-    const item = button.closest("li");
-    changeReview(item.value, item.classList.contains("featured-rank"));
-  }
-});
-wideRankings.addEventListener("change", arrangeLeadingRanks);
-if (featured) {
-  displayCase = mountDisplayCase(
-    $("spotlight").firstElementChild,
-    ranks,
-    featured,
-    photo,
-    (rank) => changeReview(rank, true),
-    (country) => {
-      origin = country;
-      filter();
-    }
-  );
-}
-$("clearOrigin").addEventListener("click", () => {
-  displayCase?.setOrigin("");
-  search.focus({ preventScroll: true });
-});
-document.addEventListener("click", (event) => {
-  if (event.target.closest("[data-week]")) {
-    event.preventDefault();
-    week.showModal();
-    return;
-  }
-  const link = event.target.closest('a[href="#rankings"], a[href="#top"]');
-  if (!link || event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-  event.preventDefault();
-  saveLocation();
-  const section = link.hash.slice(1);
-  const state = { collection: { ...snapshot(), section } };
-  if (location.hash === link.hash) history.replaceState(state, "", link.hash);
-  else history.pushState(state, "", link.hash);
-  goToSection(section, link.classList.contains("skip") ? "instant" : scrollEffect());
-});
 week.addEventListener("click", (event) => {
   if (event.target !== week) return;
   const r = week.getBoundingClientRect();
@@ -341,32 +358,17 @@ week.addEventListener("click", (event) => {
     week.close();
 });
 
-window.addEventListener("popstate", (event) => {
-  const state = event.state?.collection;
-  $("routeMessage").hidden = true;
-  if (!state) {
-    followAddress();
-    return;
-  }
-  layOutReviews(() => {
-    displayCase?.restore(state.origin || "", state.cover);
-    for (const rank of ranks) setOpen(rank, state.expanded.includes(rank));
-    search.value = state.query;
-    filter();
-  });
-  if (state.destination && entries.has(state.destination)) goToEntry(state.destination, "instant");
-  else if (state.section) goToSection(state.section, "instant");
-  else {
-    document.getElementById(state.focus)?.focus({ preventScroll: true });
-    window.scrollTo({ top: state.top, behavior: "instant" });
-  }
-  // A traversal can apply a pending native scroll after the popstate handler.
-  const top = scrollY;
-  const address = location.href;
-  requestAnimationFrame(() => {
-    if (location.href === address && Math.abs(scrollY - top) > 1)
-      window.scrollTo({ top, behavior: "instant" });
-  });
+window.addEventListener("popstate", (event) => route(event.state?.collection));
+window.addEventListener("hashchange", () => {
+  if (routeAddress !== location.href) route(history.state?.collection);
 });
-filter();
-followAddress();
+window.addEventListener(
+  "scroll",
+  () => {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => remember(), 120);
+  },
+  { passive: true }
+);
+window.addEventListener("pagehide", () => remember());
+route(history.state?.collection, { initial: true });

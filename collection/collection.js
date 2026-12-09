@@ -11,7 +11,7 @@ import {
 } from "../passage/catalog.js";
 import { esc } from "../passage/html.js";
 import { bandMask } from "../edition/band-mask.js";
-import { bandLight, mountDisplayCase } from "./display.js";
+import { studioColor, mountDisplayCase } from "./display.js";
 
 const $ = (id) => document.getElementById(id);
 const preview = readPreview();
@@ -24,6 +24,7 @@ const root = new URL("../", import.meta.url);
 const photo = (rank) => new URL(profile(rank), root).href;
 const bandPhoto = (rank) => new URL(band(rank), root).href;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const wideRankings = matchMedia("(min-width: 800px)");
 const scrollEffect = () => (reduced.matches || navigator.connection?.saveData ? "instant" : "smooth");
 const entries = new Map();
 const week = $("week");
@@ -55,7 +56,8 @@ function feature() {
   ) => `<button type="button" class="case-piece nearby" data-offset="${offset}" tabindex="-1" hidden>
     <span class="specimen"><span class="photo-pose"><img alt="" width="1400" height="350" decoding="async" draggable="false"></span></span></button>`;
   return `<div class="plate display-case" role="region" aria-roledescription="carousel" aria-label="Released cigars on display">
-    <div class="case-bar"><div class="case-filters" role="group" aria-label="Filter by origin"></div>
+    <div class="case-bar"><label class="origin-filter"><span class="origin-value" aria-hidden="true">All origins</span><i class="chevron" aria-hidden="true"></i>
+      <select id="originSelect" aria-label="Filter by origin"></select></label>
       <span class="case-position" aria-hidden="true"></span></div>
     <div class="studio"><span class="field-word" aria-hidden="true"></span>
       <div class="photo-track">${[-2, -1, 1, 2].map(neighbor).join("")}
@@ -64,21 +66,24 @@ function feature() {
         </a></div>
     </div>
     <div class="case-foot">
-      <a class="plate-caption" data-read tabindex="-1"><span class="caption-name"><strong></strong></span>
-        <span class="caption-meta"><span class="plate-number">No. <b></b></span><span class="caption-origin"></span><span class="rating">Score <b class="feature-score"></b></span></span></a>
+      <a class="plate-caption" data-read tabindex="-1"><span class="plate-number"><small>No.</small><b></b></span>
+        <span class="caption-name"><strong></strong></span>
+        <span class="caption-meta"><span class="caption-origin"></span><span class="rating"><span>Score</span> <b class="feature-score"></b></span></span></a>
       <div class="case-controls" role="group" aria-label="Browse the display">
         <button type="button" data-step="-1" aria-label="Previous cigar"><i class="chevron prev" aria-hidden="true"></i></button>
         <span class="swipe-label" aria-hidden="true">Swipe to explore</span>
         <button type="button" data-step="1" aria-label="Next cigar"><i class="chevron" aria-hidden="true"></i></button>
       </div>
-      <a class="discover" data-read>Read review <i class="chevron" aria-hidden="true"></i></a>
+      <a class="discover" data-read>Read review <span class="action-arrow" aria-hidden="true"><i class="chevron"></i></span></a>
     </div><span class="sr" role="status" aria-live="polite" aria-atomic="true"></span></div>`;
 }
 
 function row(c) {
   const name = esc(c.name);
   const width = Math.min(100, Math.max(66, ((c.len || 6) / 7.5) * 100)).toFixed(1);
-  return `<li class="entry" id="cigar-${c.rank}" value="${c.rank}" style="--entry-light:${bandLight(c.rank)}">
+  const bandDetail =
+    archive && c.rank <= 3 ? `;--band-detail:url('${bandPhoto(c.rank)}');--band-cut:${bandMask(c.rank)}` : "";
+  return `<li class="entry" id="cigar-${c.rank}" value="${c.rank}" style="--entry-light:${studioColor(c.rank)}${bandDetail}">
     <h3><button type="button" class="rank-toggle row-grid" id="toggle-${c.rank}" aria-expanded="false" aria-controls="review-${c.rank}" aria-label="Review of No. ${c.rank}, ${name}, score ${c.score}">
       <span class="rank">${pad(c.rank)}</span><span class="photo-cell"><img src="${photo(c.rank)}" alt="" width="1400" height="350" loading="lazy" decoding="async" style="--length:${width}%"></span>
       <span class="identity"><strong>${name}</strong></span><span class="origin">${esc(c.country)}<span class="detail-strength">${c.strength ? " · " + esc(c.strength) : ""}</span></span>
@@ -136,6 +141,19 @@ function setOpen(rank, open) {
   );
   drawer.inert = !open;
   drawer.setAttribute("aria-hidden", String(!open));
+  if (rank <= 3) arrangeLeadingRanks();
+}
+
+function arrangeLeadingRanks() {
+  if (!archive) return;
+  const limit = wideRankings.matches ? 3 : 1;
+  const candidates = [1, 2, 3].map((rank) => entries.get(rank));
+  const show =
+    !origin &&
+    !search.value.trim() &&
+    !candidates.slice(0, limit).some((item) => item.classList.contains("open"));
+  $("rankings").classList.toggle("with-features", show);
+  candidates.forEach((item, i) => item.classList.toggle("featured-rank", show && i < limit));
 }
 
 // When navigating to a review, measure its full reading layout before the
@@ -174,6 +192,7 @@ function filter() {
     ? "No released cigars match your search."
     : "The first three rankings open Monday, December 21.";
   $("resultsStatus").textContent = term ? `${count} ${count === 1 ? "cigar" : "cigars"} found.` : "";
+  arrangeLeadingRanks();
 }
 
 function snapshot() {
@@ -276,8 +295,12 @@ search.addEventListener("input", () => {
 });
 $("list").addEventListener("click", (event) => {
   const button = event.target.closest(".rank-toggle");
-  if (button) changeReview(Number(button.closest("li").value));
+  if (button) {
+    const item = button.closest("li");
+    changeReview(item.value, item.classList.contains("featured-rank"));
+  }
 });
+wideRankings.addEventListener("change", arrangeLeadingRanks);
 if (featured) {
   displayCase = mountDisplayCase(
     $("spotlight").firstElementChild,

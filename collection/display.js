@@ -1,36 +1,42 @@
 import { records, pad } from "../passage/catalog.js";
 import { lightPhotograph } from "./motion.js";
 
-// Studio lighting for each published cigar, in rank order.
-const bandLights = [
-  "#8b8099",
-  "#caa735",
-  "#737e89",
-  "#b64830",
-  "#846477",
-  "#48ab93",
-  "#a2a16d",
-  "#cb5149",
-  "#a04d44",
-  "#a29b61",
-  "#c08e87",
-  "#bc9d49",
-  "#a64464",
-  "#469b98",
-  "#9aa9ad",
-  "#5886aa",
-  "#9a9ba1",
-  "#bd7940",
-  "#8e6d51",
-  "#9a896e",
-  "#789398",
-  "#a08759",
-  "#bd7253",
-  "#c49a67",
-  "#b6b453"
+// A small palette of woods, leather, brass and humidor felt keeps the editions visually related.
+const finishes = {
+  cedar: "#a07958",
+  walnut: "#857362",
+  oxblood: "#89574b",
+  felt: "#727d62",
+  brass: "#a38e62"
+};
+const studioFinishes = [
+  "oxblood",
+  "brass",
+  "felt",
+  "cedar",
+  "walnut",
+  "walnut",
+  "felt",
+  "cedar",
+  "oxblood",
+  "brass",
+  "walnut",
+  "brass",
+  "oxblood",
+  "felt",
+  "cedar",
+  "walnut",
+  "felt",
+  "cedar",
+  "walnut",
+  "brass",
+  "felt",
+  "walnut",
+  "oxblood",
+  "cedar",
+  "brass"
 ];
-
-export const bandLight = (rank) => bandLights[rank - 1] || "#84746a";
+export const studioColor = (rank) => finishes[studioFinishes[rank - 1]] || finishes.walnut;
 
 const multiwordBrands = [
   "Fuente Fuente OpusX",
@@ -59,7 +65,8 @@ export function mountDisplayCase(root, ranks, featured, photo, read, onOrigin) {
   const cover = root.closest(".lead");
   const word = root.querySelector(".field-word");
   const textMeasure = document.createElement("canvas").getContext("2d");
-  const filters = root.querySelector(".case-filters");
+  const originSelect = root.querySelector("#originSelect");
+  const originValue = root.querySelector(".origin-value");
   const stepper = root.querySelector(".case-controls");
   const showModel = lightPhotograph(
     root,
@@ -76,15 +83,8 @@ export function mountDisplayCase(root, ranks, featured, photo, read, onOrigin) {
   }
   const origins = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   for (const [country, count] of [["", ranks.length], ...origins]) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.dataset.origin = country;
-    button.append(country || "All");
-    const total = document.createElement("span");
-    total.textContent = count;
-    button.append(total);
-    button.setAttribute("aria-label", `${country || "All released cigars"}, ${count}`);
-    filters.append(button);
+    const option = new Option(`${country || "All origins"} (${count})`, country);
+    originSelect.add(option);
   }
   let group = "",
     pool = ranks,
@@ -152,7 +152,8 @@ export function mountDisplayCase(root, ranks, featured, photo, read, onOrigin) {
     caption.querySelector(".caption-origin").textContent = cigar.country;
     caption.querySelector(".feature-score").textContent = cigar.score;
     position.textContent = pad(index + 1) + " / " + pad(pool.length);
-    cover.style.setProperty("--case-light", bandLight(cigar.rank));
+    position.style.setProperty("--progress", (((index + 1) * 100) / pool.length).toFixed(2) + "%");
+    cover.style.setProperty("--case-light", studioColor(cigar.rank));
     stepper.hidden = pool.length < 2;
     showModel(cigar.rank);
     if (direction)
@@ -195,20 +196,16 @@ export function mountDisplayCase(root, ranks, featured, photo, read, onOrigin) {
   function setOrigin(country, rank = pool[index], direction = 0) {
     group = counts.has(country) ? country : "";
     pool = group ? ranks.filter((n) => records.get(n).country === group) : ranks;
-    for (const button of filters.children)
-      button.setAttribute("aria-pressed", String(button.dataset.origin === group));
+    originSelect.value = group;
+    originValue.textContent = group || "All origins";
     paint(Math.max(0, pool.indexOf(rank)), direction);
     onOrigin(group);
   }
   function step(direction) {
     if (pool.length > 1) paint((index + direction + pool.length) % pool.length, Math.sign(direction));
   }
+  originSelect.addEventListener("change", () => setOrigin(originSelect.value, pool[index], 1));
   root.addEventListener("click", (event) => {
-    const filter = event.target.closest("[data-origin]");
-    if (filter) {
-      if (group !== filter.dataset.origin) setOrigin(filter.dataset.origin, pool[index], 1);
-      return;
-    }
     const button = event.target.closest("[data-step], [data-offset]");
     if (button) {
       step(Number(button.dataset.step || button.dataset.offset));
@@ -235,7 +232,7 @@ export function mountDisplayCase(root, ranks, featured, photo, read, onOrigin) {
       document.querySelector("dialog[open]")
     )
       return;
-    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    if (event.target === originSelect || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
     if (
       !root.contains(event.target) &&
       (event.target !== document.body || root.getBoundingClientRect().bottom < innerHeight / 2)

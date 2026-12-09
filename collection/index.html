@@ -19,11 +19,13 @@
   <main>
     <section class="lead" aria-labelledby="pageTitle">
       <header class="mast">
-        <a class="brand" id="loungeLink" href="../" aria-label="Cigar Aficionado, open the lounge" title="Open the lounge"><img src="../assets/ca-logo.png" width="560" height="112" alt="Cigar Aficionado"></a>
-        <h1 id="pageTitle">Top 25<span class="sr"> Cigars of </span><span class="edition-year">2025</span></h1>
+        <div class="publication">
+          <a class="brand" id="loungeLink" href="../" aria-label="Cigar Aficionado, open the lounge"><img src="../assets/ca-logo.png" width="560" height="112" alt="Cigar Aficionado"></a>
+          <h1 id="pageTitle">Top 25<span class="sr"> Cigars of </span><span class="edition-year">2025</span></h1>
+        </div>
         <nav aria-label="Collection navigation">
-          <a class="nav-icon" id="explore" href="#rankings" aria-label="View the rankings" data-tip="Rankings"><span class="grid-icon" aria-hidden="true"></span></a>
-          <button type="button" class="nav-icon week-link" data-week aria-label="Release week" data-tip="Release week"><span class="calendar-icon" aria-hidden="true"></span></button>
+          <a class="nav-link" id="explore" href="#rankings">Rankings</a>
+          <button type="button" class="nav-link week-link" data-week>Schedule</button>
         </nav>
       </header>
       <p id="leadText" class="sr">Our editors tasted the year’s highest-scoring cigars blind to choose the final 25.</p>
@@ -37,8 +39,8 @@
       </header>
       <p id="routeMessage" class="message" hidden role="status"></p>
       <p id="resultsStatus" class="sr" role="status" aria-live="polite"></p>
-      <div class="columns row-grid" id="columns" aria-hidden="true"><span>Rank</span><span class="col-name">Cigar</span><span class="col-origin">Origin</span><span class="col-score">Score</span></div>
-      <ol class="list" id="list" aria-label="Cigar rankings"></ol>
+      <div class="columns row-grid" id="columns" aria-hidden="true"><span>Rank</span><span class="col-name">Cigar</span><span class="col-score">Score</span></div>
+      <ol class="list" id="list" role="list" aria-label="Cigar rankings"></ol>
       <p id="empty" class="message" hidden></p>
     </section>
   </main>

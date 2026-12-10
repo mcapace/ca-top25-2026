@@ -1,4 +1,4 @@
-import { profile } from "./collection.js";
+import { profile } from "./catalog.js";
 
 // Load the photo relief only when a reader opens the interactive view.
 let viewer, loading, box, drag;

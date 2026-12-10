@@ -1,4 +1,7 @@
-import { live, year } from "./catalog.js";
+import {
+  live, year, days, records, dayOf, pad, byRank, released,
+  rankRange, cabinetHash, cabinetLabel, normalizeArchiveLink
+} from "./catalog.js";
 import { sponsor } from "./partners.js";
 import { films, screeningRoom, mountFilm } from "./films.js";
 import { enableFlexAds } from "./flex-ads.js";
@@ -8,23 +11,8 @@ import { lightGlass } from "./glass.js";
 import { enableCaustics, selectionLens } from "./optics.js";
 import { enableTasting } from "./tasting-view.js";
 import {
-  days,
-  completed,
-  orderedDays,
-  rangeOf,
-  doorPlate,
-  winnerReveal,
-  records,
-  pad,
-  dayOf,
-  released,
-  readPreview,
-  createCabinet,
-  fillTray,
-  gallery,
-  galleryResults,
-  releaseWeek,
-  tasting
+  orderedDays, doorPlate, winnerReveal, createCabinet,
+  fillTray, gallery, galleryResults, releaseWeek, tasting
 } from "./collection.js";
 
 const $ = (id) => document.getElementById(id);
@@ -43,16 +31,15 @@ function ease(a, b, value) {
   return t * t * (3 - 2 * t);
 }
 const lastStop = days.length + 1;
-let journey = orderedDays(null);
+const journey = orderedDays();
 const dayAt = (stop) => days[journey[stop - 2]];
 const stopForDay = (index) => journey.indexOf(index) + 2;
-const stopHash = (index) => (index < 1 ? "#lounge" : index === 1 ? "#humidor" : "#room/" + dayAt(index).id);
+const stopHash = (index) => (index < 1 ? "#lounge" : index === 1 ? "#humidor" : cabinetHash(dayAt(index)));
 // Centers of the five glass doors in the wall photograph, from left to right.
 const doorU = [0.283, 0.422, 0.577, 0.746, 0.917];
 const stageHash = () => location.hash || "#lounge";
 
-let preview,
-  articles = [],
+let articles = [],
   trays = Array(5).fill(0),
   stride = 1,
   active = -1,
@@ -79,16 +66,13 @@ let photoOrigin = null,
 history.scrollRestoration = "manual";
 
 function buildCabinets() {
-  preview = readPreview();
-  journey = orderedDays(preview);
-  trays = days.map(() => 0);
-  articles = days.map((day, i) => createCabinet(day, i, preview));
+  articles = days.map((day, index) => createCabinet(day, index));
   $("cabinets").replaceChildren(...articles);
   stopRail?.dispose();
   $("stops").innerHTML = [
     "Lounge",
     "Humidor",
-    ...journey.map((index) => (completed(preview) ? rangeOf(days[index]) : days[index].name.slice(0, 3)))
+    ...journey.map((index) => (byRank ? rankRange(days[index]) : days[index].name.slice(0, 3)))
   ]
     .map(
       (label, i) =>
@@ -96,7 +80,7 @@ function buildCabinets() {
         stopHash(i) +
         '" aria-label="' +
         (i > 1
-          ? dayAt(i).name + "’s cabinet, " + (completed(preview) ? rangeOf(dayAt(i)) : dayAt(i).range)
+          ? cabinetLabel(dayAt(i))
           : label) +
         '">' +
         label +
@@ -107,26 +91,21 @@ function buildCabinets() {
   $("doorPins").innerHTML = journey
     .map((index, position) => {
       const day = days[index],
-        open = released(index, preview);
-      const label =
-        day.name +
-        "’s cabinet, " +
-        day.range +
-        (preview === null ? "" : ", December " + day.date + (open ? ", open" : ", sealed"));
-      return `<a class="door-pin" href="${stopHash(position + 2)}" aria-label="${label}">${doorPlate(day, preview, open)}</a>`;
+        open = released(index);
+      const label = cabinetLabel(day) + (byRank ? "" : ", December " + day.date + (open ? ", open" : ", sealed"));
+      return `<a class="door-pin" href="${stopHash(position + 2)}" aria-label="${label}">${doorPlate(day, open)}</a>`;
     })
     .join("");
   $("introPartner").innerHTML = sponsor();
-  const showFilms = films(preview).length > 0;
+  const showFilms = films().length > 0;
   $("introFilm").hidden = !showFilms;
   if ($("introOfficial")) $("introOfficial").hidden = showFilms;
   document.title = "Top 25 Cigar Lounge · " + year + " · Cigar Aficionado";
-  let welcome = preview === null ? "Explore the 2025 collection, one humidor cabinet at a time."
-    : "Preview the December 14–18 rollout with the published 2025 collection.";
+  let welcome = "Explore the 2025 collection, from the Cigar of the Year to No. 25.";
   if (live) {
     welcome = "Explore the 2026 beta. The countdown begins December 14 with Nos. 10, 9 and 8.";
     if (records.size) welcome = "The 2026 beta countdown is underway. " + records.size + " of 25 cigars revealed.";
-    if (completed(preview)) welcome = "Explore all 25 cigars in the 2026 beta, from the Cigar of the Year to No. 25.";
+    if (byRank) welcome = "Explore all 25 cigars in the 2026 beta, from the Cigar of the Year to No. 25.";
     if (window.CA_EDITION_UNAVAILABLE) welcome = "The latest reviews couldn’t load. Visit the official rankings for the current release.";
   }
   $("welcomeCopy").textContent = welcome;
@@ -176,15 +155,10 @@ function updateStop(index) {
   $("position").textContent = index < 2 ? (index === 0 ? "Lounge" : "Humidor") : pad(index - 1) + " / 05";
   $("previous").disabled = index === 0;
   $("next").disabled = index === lastStop;
-  const stopName = (i) => (i === 0 ? "the lounge" : i === 1 ? "the humidor" : dayAt(i).name + "’s cabinet");
-  if (index > 0) $("previous").setAttribute("aria-label", "Back to " + stopName(index - 1));
-  if (index < lastStop) $("next").setAttribute("aria-label", "Enter " + stopName(index + 1));
-  $("stopAnnouncement").textContent =
-    index < 2
-      ? stopName(index)
-      : dayAt(index).name +
-        "’s cabinet, " +
-        (completed(preview) ? rangeOf(dayAt(index)) : dayAt(index).range);
+  const stopName = (i) => (i === 0 ? "the lounge" : i === 1 ? "the humidor" : cabinetLabel(dayAt(i)));
+  if (index > 0) $("previous").setAttribute("aria-label", "Previous · " + stopName(index - 1));
+  if (index < lastStop) $("next").setAttribute("aria-label", "Next · " + stopName(index + 1));
+  $("stopAnnouncement").textContent = stopName(index);
   $("travelHint").textContent = motion.matches
     ? index === 1
       ? "Choose a cabinet"
@@ -338,7 +312,7 @@ function draw() {
       -drift * 2.8 +
       "deg)";
     const door = article.querySelector(".door"),
-      open = released(i, preview) ? 1 - ease(0.12, 0.64, distance) : 0;
+      open = released(i) ? 1 - ease(0.12, 0.64, distance) : 0;
     if (door) {
       door.style.setProperty("--glazing", (open * -35).toFixed(1) + "%");
       door.style.transform = "perspective(1000px) rotateY(" + -105 * open + "deg)";
@@ -490,12 +464,12 @@ function openPanel(kind, rank) {
   leaveInspection();
   currentPanel = id;
   syncViewSwitch(kind === "gallery");
-  if (kind === "films") body.innerHTML = screeningRoom(preview, rank);
-  if (kind === "week") body.innerHTML = releaseWeek(preview);
+  if (kind === "films") body.innerHTML = screeningRoom(rank);
+  if (kind === "week") body.innerHTML = releaseWeek();
   if (kind === "gallery") {
-    body.innerHTML = gallery(preview);
+    body.innerHTML = gallery();
     $("search").value = query;
-    $("results").innerHTML = galleryResults(preview, query);
+    $("results").innerHTML = galleryResults(query);
   }
   if (kind === "reveal") {
     body.innerHTML = winnerReveal();
@@ -566,24 +540,18 @@ function closePanel() {
   requestDraw();
 }
 function route(smooth = false) {
-  if (readPreview() !== preview) {
-    buildCabinets();
-    query = "";
-    galleryTop = 0;
-    galleryFocus = null;
-    currentPanel = "";
-  }
+  normalizeArchiveLink("#humidor");
   const [mode, key, place, detail] = location.hash.slice(1).split("/");
   if (["gallery", "index", "list"].includes(mode)) {
     openPanel("gallery");
     return;
   }
   if (mode === "films") {
-    const list = films(preview);
+    const list = films();
     openPanel("films", list.find((c) => c.rank === Number(key))?.rank || list[0]?.rank);
     return;
   }
-  if (mode === "week") {
+  if (live && mode === "week") {
     openPanel("week");
     return;
   }
@@ -598,11 +566,11 @@ function route(smooth = false) {
     index = rank ? dayOf(rank) : -1;
     if (index >= 0) cabinet = stopForDay(index);
   } else if (mode === "room") {
-    index = days.findIndex((day) => day.id === key);
+    index = days.findIndex((day) => cabinetHash(day) === "#room/" + key);
     cabinet = index >= 0 ? stopForDay(index) : 1;
     if (index >= 0 && days[index].ranks.includes(Number(place))) rank = Number(place);
   }
-  if (rank && index >= 0 && released(index, preview) && records.has(rank)) {
+  if (rank && index >= 0 && released(index) && records.has(rank)) {
     trays[index] = Math.floor(days[index].ranks.indexOf(rank) / 3);
     fillTray(articles[index], index, trays[index]);
     if (mode === "review" || mode === "feature" || mode === "reveal" || detail === "review") {
@@ -618,8 +586,7 @@ function route(smooth = false) {
 function navigate(href, smooth = true) {
   const url = new URL(href, location.href);
   if (url.href !== location.href) {
-    // Local file previews can change a fragment in place. Some browsers
-    // require a navigation when a rehearsal also changes the query string.
+    // Some browsers restrict pushState in the downloadable edition.
     try {
       history.pushState({ loungeLink: true, previous: location.href }, "", url);
     } catch {
@@ -652,7 +619,7 @@ body.addEventListener("input", (event) => {
   query = event.target.value;
   galleryFocus = null;
   galleryTop = 0;
-  $("results").innerHTML = galleryResults(preview, query);
+  $("results").innerHTML = galleryResults(query);
 });
 document.addEventListener("click", (event) => {
   if (

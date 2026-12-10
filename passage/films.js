@@ -1,13 +1,13 @@
 import { mediaURL } from "./media.js";
 import { esc } from "./html.js";
-import { dayOf, pad, records, released, year } from "./catalog.js";
+import { live, pad, records, year } from "./catalog.js";
 
 export function hasFilm(cigar) {
   return cigar && cigar.rank <= 10 && /^[\w]{8}$/.test(cigar.video || "") &&
     /^[\w]{8}$/.test(cigar.player || "lzLQn5xD");
 }
-export function films(preview) {
-  return [...records.values()].filter((c) => hasFilm(c) && released(dayOf(c.rank), preview)).sort((a, b) => a.rank - b.rank);
+export function films() {
+  return [...records.values()].filter(hasFilm).sort((a, b) => a.rank - b.rank);
 }
 function runtime(c) {
   if (!c.duration) return "";
@@ -41,12 +41,13 @@ export function filmSource(c) {
   return `<a class="film-source" href="https://www.cigaraficionado.com/video/${c.video}" target="_blank" rel="noopener">Watch on Cigar Aficionado <span aria-hidden="true">↗</span></a>`;
 }
 
-export function screeningRoom(preview, rank) {
-  const list = films(preview);
+export function screeningRoom(rank) {
+  const list = films();
   const current = list.find((c) => c.rank === rank) || list[0];
   const seats = list.map((c) => `<li><a href="#films/${c.rank}" ${c === current ? 'aria-current="true"' : ""}><span class="film-number">${pad(c.rank)}</span><span>${esc(c.name)}</span><span class="film-time">${runtime(c) || "▷"}</span></a></li>`).join("");
   return `<section class="screening-room panel-wrap"><div class="cinema-head"><h2 class="panel-title" id="panelTitle">Top 10 films</h2><span>${year} collection</span></div>
     ${current ? `<div class="cinema-layout"><div class="cinema-feature">${screen(current)}<div class="film-caption"><div><span>No. ${pad(current.rank)}</span><h3>${esc(current.name)}</h3></div><a href="#review/${current.rank}">Read the review ↗</a></div>${filmSource(current)}</div>
     <nav aria-label="Choose a Top 10 film"><ol class="film-list">${seats}</ol></nav></div>` :
-    '<p class="panel-text">The films arrive with the Top 10 reviews, beginning Monday, December 14.</p><a class="text-link" href="#week">View release week ↗</a>'}</section>`;
+    live ? '<p class="panel-text">The films arrive with the Top 10 reviews, beginning Monday, December 14.</p><a class="text-link" href="#week">View release week ↗</a>' :
+    '<p class="panel-text">The archive films are unavailable.</p><a class="text-link" href="#gallery">Browse the rankings ↗</a>'}</section>`;
 }

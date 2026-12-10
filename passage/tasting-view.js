@@ -1,4 +1,4 @@
-import { year, records, dayOf, released, readPreview } from "./catalog.js";
+import { year, records, cabinetHash } from "./catalog.js";
 import { screen, hasFilm, filmSource } from "./films.js";
 import { sponsor, retailerLink } from "./partners.js";
 import { adSlot } from "./flex-ads.js";
@@ -90,7 +90,7 @@ export function renderTasting(c, day, profileURL, bandURL, mask, opening = "") {
     <button type="button" data-chapter="specsTitle">Cigar details</button></nav>`;
   const clip = movie ? `<section class="review-cinema" aria-labelledby="filmTitle"><div class="film-heading"><h3 id="filmTitle" tabindex="-1">The film</h3><a href="#films/${c.rank}">All Top 10 films ↗</a></div>
     ${screen(c)}<div class="film-caption"><p>No. ${String(c.rank).padStart(2, "0")} · ${esc(c.name)}</p>${filmSource(c)}</div></section>` : "";
-  const order = [...records.values()].filter((item) => released(dayOf(item.rank), readPreview())).sort((a,b) => a.rank - b.rank);
+  const order = [...records.values()].sort((a,b) => a.rank - b.rank);
   const next = order[(order.findIndex((item) => item.rank === c.rank) + 1) % order.length];
   return `<article class="review${opening ? " winner-feature" : ""}" aria-label="${esc(c.name)} review">
     ${opening ? `<div class="winner-theater">${hero}<div class="feature-reading">${chapters}${spread}</div></div>` : hero}
@@ -112,7 +112,7 @@ export function renderTasting(c, day, profileURL, bandURL, mask, opening = "") {
       ${opening ? `<section class="reveal-inspection" aria-label="Inspect ${esc(c.name)}">${inspector}</section>` : ""}
       ${adSlot("review", "sidebox_3")}
       <div class="review-partner">${sponsor(false)}${retailerLink(c)}</div>
-      <footer class="reader-footer"><a href="#room/${day.id}/${c.rank}">View this cabinet <i class="ui-arrow" aria-hidden="true"></i></a>
+      <footer class="reader-footer"><a href="${cabinetHash(day)}/${c.rank}">View this cabinet <i class="ui-arrow" aria-hidden="true"></i></a>
         <a href="https://www.cigaraficionado.com/top25cigar/${encodeURIComponent(c.slug)}" target="_blank" rel="noopener">Original review ↗</a>
         ${next && next.rank !== c.rank ? `<a href="#review/${next.rank}">Next review · No. ${next.rank} →</a>` : ""}</footer>
     </div></div></article>`;

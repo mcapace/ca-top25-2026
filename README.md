@@ -18,17 +18,17 @@ The live release calendar is at `/#week`. Open `/2025/#reveal/1` for the full-sc
 
 Run `python tools/cutouts.py` with Pillow, NumPy and SciPy to rebuild all 25 transparent profiles and the two high-resolution versions. The matte follows the visible leaf, paper and band edges, including where the archive crops a foot at the image boundary.
 
-The gallery at `/collection/` centers each released cigar in a full-screen studio with its brand in the background and the original 2025 photography. Swipe, use the arrow buttons or keys, or select a neighboring cigar to bring it forward. The photographs slide and change scale at a fixed angle. The backgrounds draw on cedar, walnut, oxblood leather, brass and humidor felt. One origin selector filters both the gallery and the searchable rankings. The complete edition highlights the top three with their original band photographs, with the winner featured on smaller screens. Select a cigar or **Read review** to open a full-page editorial review. The original cigar photograph, score and tasting notes lead into the complete published text, a close-up of the band and blend specifications. Readers can return to their place in the collection or continue directly to the next released review. The masthead links directly to the rankings and release schedule. Direct links such as `/collection/#cigar-1` and release previews such as `/collection/?day=mon` work here too. The locally served Fahkwang display font license is in `collection/media/Fahkwang-OFL.txt`.
+The gallery at `/collection/` centers each released cigar in a full-screen studio with its brand in the background and the original 2025 photography. Swipe, use the arrow buttons or keys, or select a neighboring cigar to bring it forward. The photographs slide and change scale at a fixed angle. The backgrounds draw on cedar, walnut, oxblood leather, brass and humidor felt. One origin selector filters both the gallery and the searchable rankings. The complete edition highlights the top three with their original band photographs, with the winner featured on smaller screens. Select a cigar or **Read review** to open a full-page editorial review. The original cigar photograph, score and tasting notes lead into the complete published text, a close-up of the band and blend specifications. Readers can return to their place in the collection or continue directly to the next released review. The masthead links to the rankings and the 2025 Top 10 films. Each review has a direct link such as `/collection/#cigar-1`. The locally served Fahkwang display font license is in `collection/media/Fahkwang-OFL.txt`.
 
-| Cabinet | Ranks | Preview |
+| 2026 release | Ranks | Live cabinet |
 | --- | --- | --- |
-| Monday, December 14 | 10, 9, 8 | `/2025/?day=mon#room/mon` |
-| Tuesday, December 15 | 7, 6, 5 | `/2025/?day=tue#room/tue` |
-| Wednesday, December 16 | 4, 3, 2 | `/2025/?day=wed#room/wed` |
-| Thursday, December 17 | 1 | `/2025/?day=thu#room/thu` |
-| Friday, December 18 | 11–25, three per tray | `/2025/?day=fri#room/fri` |
+| Monday, December 14 | 10, 9, 8 | `/#room/mon` |
+| Tuesday, December 15 | 7, 6, 5 | `/#room/tue` |
+| Wednesday, December 16 | 4, 3, 2 | `/#room/wed` |
+| Thursday, December 17 | 1 | `/#room/thu` |
+| Friday, December 18 | 11–25, three per tray | `/#room/fri` |
 
-Use `/2025/?day=before` for the closed cabinets. Each day in the rehearsal includes all earlier reveals. The live edition ignores rehearsal parameters. Only its own imported records open cabinets.
+The 2025 cabinet wall at `/2025/#humidor` opens every group in rank order. For example, `/2025/#room/2-4` opens Nos. 2–4. Old weekday cabinet and rehearsal links resolve to the corresponding archive view. The live 2026 cabinets open as their own reviews are imported.
 
 ## Navigation and rendering
 

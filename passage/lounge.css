@@ -1477,7 +1477,14 @@ body:has(#panel[open]) {
   font-size: clamp(13px, 1vw, 16px);
   font-weight: 545;
 }
+.door-pin .rank-plate {
+  display: grid;
+  align-content: center;
+  min-height: 44px;
+  padding-block: 12px;
+}
 .archive-ranks {
+  justify-content: center;
   gap: 2px;
 }
 .archive-ranks > span {

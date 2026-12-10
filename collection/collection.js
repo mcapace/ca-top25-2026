@@ -1,26 +1,12 @@
-import {
-  days,
-  records,
-  dayOf,
-  profile,
-  band,
-  completed,
-  released,
-  readPreview,
-  pad
-} from "../passage/catalog.js";
+import { records, profile, band, pad, normalizeArchiveLink } from "../passage/catalog.js";
 import { esc } from "../passage/html.js";
 import { bandMask } from "../edition/band-mask.js";
 import { studioColor, mountDisplayCase } from "./display.js";
 import { mountReview } from "./reader.js";
 
 const $ = (id) => document.getElementById(id);
-const preview = readPreview();
-const archive = completed(preview);
-const ranks = archive
-  ? [...records.keys()].sort((a, b) => a - b)
-  : days.filter((_, i) => released(i, preview)).flatMap((day) => day.ranks);
-const featured = archive ? ranks[0] : days[preview]?.ranks[0];
+const ranks = [...records.keys()].sort((a, b) => a - b);
+const featured = ranks[0];
 const root = new URL("../", import.meta.url);
 const photo = (rank) => new URL(profile(rank), root).href;
 const bandPhoto = (rank) => new URL(band(rank), root).href;
@@ -28,7 +14,6 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const wideRankings = matchMedia("(min-width: 800px)");
 const scrollEffect = () => (reduced.matches || navigator.connection?.saveData ? "instant" : "smooth");
 const entries = new Map();
-const week = $("week");
 const search = $("search");
 history.scrollRestoration = "manual";
 let displayCase;
@@ -42,28 +27,12 @@ let routeAddress = "";
 const collectionTitle = document.title;
 
 function feature() {
-  if (preview !== null) {
-    const release = days[preview];
-    $("leadText").textContent = release
-      ? `${release.name}’s release, December ${release.date}, 2026. Preview the countdown with our published 2025 cigars, scores and reviews.`
-      : "The countdown starts December 14, 2026. Preview the five release days with our published 2025 collection.";
-    $("loungeLink").href = "../?day=" + (release?.id || "before");
-    $("releaseStatus").hidden = false;
-    $("releaseStatus").textContent = `${ranks.length} of 25 released`;
-  }
-  if (!featured) {
-    return `<div class="plate sealed-plate">
-      <div class="studio"><span class="field-word" aria-hidden="true">Top 25</span>
-        <time class="sealed-date" datetime="2026-12-14">Dec 14</time></div>
-      <div class="case-foot"><div class="plate-caption"><strong class="sealed-name">Monday’s reveal</strong>
-        <span class="caption-meta">Nos. 10, 9 and 8 · December 2026</span></div>
-        <button type="button" class="discover" data-week>Release week <i class="chevron" aria-hidden="true"></i></button></div></div>`;
-  }
+  if (!featured) return "";
   const neighbor = (
     offset
   ) => `<button type="button" class="case-piece nearby" data-offset="${offset}" tabindex="-1" hidden>
     <span class="specimen"><span class="photo-pose"><img alt="" width="1400" height="350" decoding="async" draggable="false"></span></span></button>`;
-  return `<div class="plate display-case" role="region" aria-roledescription="carousel" aria-label="Released cigars on display">
+  return `<div class="plate display-case" role="region" aria-roledescription="carousel" aria-label="2025 ranked cigars">
     <div class="case-bar"><label class="origin-filter"><span class="origin-value" aria-hidden="true">All origins</span><i class="chevron" aria-hidden="true"></i>
       <select id="originSelect" aria-label="Filter by origin"></select></label>
       <span class="case-position" aria-hidden="true"></span></div>
@@ -90,7 +59,7 @@ function row(c) {
   const name = esc(c.name);
   const width = Math.min(100, Math.max(66, ((c.len || 6) / 7.5) * 100)).toFixed(1);
   const bandDetail =
-    archive && c.rank <= 3 ? `;--band-detail:url('${bandPhoto(c.rank)}');--band-cut:${bandMask(c.rank)}` : "";
+    c.rank <= 3 ? `;--band-detail:url('${bandPhoto(c.rank)}');--band-cut:${bandMask(c.rank)}` : "";
   return `<li class="entry" id="rank-${c.rank}" value="${c.rank}" style="--entry-light:${studioColor(c.rank)}${bandDetail}">
     <h3><a class="rank-link row-grid" id="rank-link-${c.rank}" href="#cigar-${c.rank}" aria-label="Read the review of No. ${c.rank}, ${name}, score ${c.score}">
       <span class="rank">${pad(c.rank)}</span><span class="photo-cell"><img src="${photo(c.rank)}" alt="" width="1400" height="350" loading="lazy" decoding="async" style="--length:${width}%"></span>
@@ -100,7 +69,7 @@ function row(c) {
 }
 
 function arrangeLeadingRanks() {
-  if (!archive || !galleryReady) return;
+  if (!galleryReady) return;
   const limit = wideRankings.matches ? 3 : 1;
   const show = !origin && !search.value.trim();
   $("rankings").classList.toggle("with-features", show);
@@ -129,9 +98,7 @@ function filter() {
   $("columns").hidden = !count;
   $("searchLabel").hidden = !ranks.length;
   $("empty").hidden = count > 0;
-  $("empty").textContent = ranks.length
-    ? "No released cigars match your search."
-    : "The first three rankings open Monday, December 14.";
+  $("empty").textContent = "No cigars match your search.";
   $("resultsStatus").textContent = term ? `${count} ${count === 1 ? "cigar" : "cigars"} found.` : "";
   arrangeLeadingRanks();
 }
@@ -191,13 +158,13 @@ function goToSection(section, behavior, focus = true) {
 }
 
 function route(state = {}, { initial = false, smooth = false } = {}) {
+  normalizeArchiveLink("#rankings");
   clearTimeout(saveTimer);
   const wasReading = currentRank !== null;
   const match = location.hash.match(/^#cigar-(\d+)$/);
   const rank = match ? Number(match[1]) : null;
   routeVersion++;
   routeAddress = location.href;
-  if (week.open) week.close();
 
   if (rank !== null && ranks.includes(rank)) {
     document.documentElement.dataset.view = "review";
@@ -247,10 +214,7 @@ function route(state = {}, { initial = false, smooth = false } = {}) {
   }
   $("routeMessage").hidden = rank === null;
   if (rank !== null) {
-    const day = days[dayOf(rank)];
-    $("routeMessage").textContent = day
-      ? `No. ${rank} opens ${day.name}, December ${day.date}.`
-      : "This rank is outside the Top 25.";
+    $("routeMessage").textContent = "This rank is outside the Top 25.";
     history.replaceState({ collection: { section: "rankings" } }, "", "#rankings");
     routeAddress = location.href;
   }
@@ -280,11 +244,6 @@ document.addEventListener("click", (event) => {
     event.shiftKey
   )
     return;
-  if (event.target.closest("[data-week]")) {
-    event.preventDefault();
-    week.showModal();
-    return;
-  }
   const link = event.target.closest('a[href^="#"]');
   if (!link) return;
   if (link.hasAttribute("data-skip-review")) {
@@ -340,23 +299,6 @@ updateMotionPreference();
 if (document.body.classList.contains("fluid") && !location.hash) document.body.classList.add("arriving");
 reduced.addEventListener("change", updateMotionPreference);
 navigator.connection?.addEventListener("change", updateMotionPreference);
-
-$("weekDays").innerHTML = days
-  .map(
-    (
-      day,
-      i
-    ) => `<li><a href="?day=${day.id}" aria-label="Preview ${day.name}, December ${day.date}, ${day.range}" ${i === preview ? 'aria-current="true"' : ""}>
-  <span><strong>${day.name}</strong><time datetime="2026-12-${day.date}">December ${day.date}</time></span>
-  <span class="ranks">${day.range.replace(/^Nos\. /, "")}</span><span class="arrow diagonal" aria-hidden="true"></span></a></li>`
-  )
-  .join("");
-week.addEventListener("click", (event) => {
-  if (event.target !== week) return;
-  const r = week.getBoundingClientRect();
-  if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom)
-    week.close();
-});
 
 window.addEventListener("popstate", (event) => route(event.state?.collection));
 window.addEventListener("hashchange", () => {

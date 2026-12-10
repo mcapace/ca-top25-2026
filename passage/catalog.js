@@ -54,8 +54,48 @@ if (window.CA_CALENDAR) {
   }
 }
 export const records = new Map(window.CA_TOP25.map((record) => [record.rank, record]));
+export const byRank = !live || records.size === 25;
 export const dayOf = (rank) => days.findIndex((day) => day.ranks.includes(rank));
 export const pad = (value) => String(value).padStart(2, "0");
+
+export function rankRange(cabinet, separator = "–") {
+  const first = Math.min(...cabinet.ranks);
+  const last = Math.max(...cabinet.ranks);
+  return first === last ? String(first) : first + separator + last;
+}
+
+export function cabinetHash(cabinet) {
+  return "#room/" + (live ? cabinet.id : rankRange(cabinet, "-"));
+}
+
+export function cabinetLabel(cabinet) {
+  if (!byRank) return cabinet.name + "’s cabinet, " + cabinet.range;
+  return cabinet.ranks.length === 1 ? "No. 1, Cigar of the Year" : "Cabinet for Nos. " + rankRange(cabinet);
+}
+
+// Keep shared rehearsal links working in the finished archive, including their tray and review.
+export function normalizeArchiveLink(weekTarget) {
+  if (live) return;
+  const url = new URL(location.href);
+  if (url.searchParams.has("day")) {
+    const cabinet = days.find((entry) => entry.id === url.searchParams.get("day"));
+    url.searchParams.delete("day");
+    if (!url.hash && cabinet) url.hash = weekTarget === "#humidor" ? cabinetHash(cabinet) : weekTarget;
+  }
+  if (url.hash === "#week") url.hash = weekTarget;
+  const [view, key, ...rest] = url.hash.slice(1).split("/");
+  if (view === "room") {
+    const cabinet = days.find((entry) => entry.id === key);
+    if (cabinet) url.hash = [cabinetHash(cabinet), ...rest].join("/");
+  }
+  if (url.href !== location.href) {
+    try {
+      history.replaceState(history.state, "", url);
+    } catch {
+      location.replace(url.href);
+    }
+  }
+}
 export function profile(rank) {
   if (live) {
     const path = records.get(rank).profile;
@@ -67,18 +107,6 @@ function archivePhoto(rank, kind) {
   return mediaURL("assets/" + (rank <= 2 ? "hi/" : "") + kind + rank + ".webp");
 }
 export const band = (rank) => live ? null : archivePhoto(rank, "b");
-export function released(index, preview) {
-  if (live) return days[index].ranks.some((rank) => records.has(rank));
-  return preview === null || index <= preview;
-}
-export function completed(preview) {
-  return live ? records.size === 25 : preview === null || preview === days.length - 1;
-}
-
-export function readPreview() {
-  if (live) return days.reduce((latest, day, index) => day.ranks.some((rank) => records.has(rank)) ? index : latest, -1);
-  const value = new URL(location.href).searchParams.get("day");
-  if (value === "before") return -1;
-  const index = days.findIndex((day) => day.id === value);
-  return index < 0 ? null : index;
+export function released(index) {
+  return days[index].ranks.some((rank) => records.has(rank));
 }

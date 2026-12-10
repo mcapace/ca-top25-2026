@@ -1411,7 +1411,7 @@ body:has(#panel[open]) {
   margin: 0 0 0.14em;
 }
 
-.wall-intro > p:last-child {
+.wall-intro > p {
   font-size: 15px;
   color: #f0e9da;
 }
@@ -1647,7 +1647,7 @@ html.entering-door::view-transition-new(root) {
   .wall-intro h2 {
     font-size: clamp(43px, 12.6vw, 75px);
   }
-  .wall-intro > p:last-child {
+  .wall-intro > p {
     font-size: 14px;
     max-width: 26ch;
   }

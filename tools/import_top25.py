@@ -19,6 +19,7 @@ from lxml import html
 from PIL import Image
 
 from cutouts import cut
+from neptune_link import product_url
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLISHER = "https://www.cigaraficionado.com"
@@ -90,6 +91,31 @@ def index_links(raw, year, eligible):
     return links
 
 
+def neptune_offer(doc):
+    # The legacy title, specifications and story share the review column. Its ad rail is outside.
+    columns = doc.xpath('//h1[contains(@class,"top25-detail-title")]/parent::*')
+    if not columns:
+        return {}
+    recognized = False
+    urls = set()
+    for anchor in columns[0].xpath('.//a'):
+        label = clean(anchor).rstrip(" ↗→").casefold()
+        if anchor.get("data-retailer") != "neptune" and label != "buy now at neptune cigars":
+            continue
+        recognized = True
+        try:
+            urls.add(product_url((anchor.get("href") or "").strip()))
+        except ValueError:
+            pass
+        # If the CMS puts the button in the rich text, keep it out of the review and byline.
+        anchor.drop_tree()
+    if not recognized:
+        return {}
+    if len(urls) > 1:
+        print("Conflicting Neptune product links on " + clean(columns[0].xpath(".//h1")[0]), file=sys.stderr)
+    return {"neptuneUrl": urls.pop() if len(urls) == 1 else None}
+
+
 def review(raw, year, source):
     doc = page(raw)
     def one(selector):
@@ -105,6 +131,7 @@ def review(raw, year, source):
     rank, score = int(fields["rank"]), int(fields["rating"])
     if not 1 <= rank <= 25 or not 1 <= score <= 100 or not name:
         raise ValueError("Missing or invalid rating identity")
+    offer = neptune_offer(doc) if year == 2026 else {}
     paras = [clean(n) for n in doc.xpath('//*[contains(@class,"top25-detail-body")]/p') if clean(n)]
     by = paras.pop().lstrip("—–- ").strip() if paras and re.match(r"^[—–-]\s*\S", paras[-1]) else None
     if not paras:
@@ -116,7 +143,7 @@ def review(raw, year, source):
             or any(x in image_url.path.lower() for x in ("silo-", "no-thumbnail", "placeholder"))):
         raise ValueError("Missing published cigar photograph")
     cigar = {"rank": rank, "slug": source.rsplit("/", 1)[1], "name": name, "score": score,
-             "note": paras, "by": by, "source": source, "imageSource": photo}
+             "note": paras, "by": by, "source": source, "imageSource": photo, **offer}
     for key, field in {"maker": "made by", "country": "factory location", "dimensions": "dimensions",
                        "filler": "filler", "binder": "binder", "wrapper": "wrapper", "strength": "strength",
                        "priceText": "price"}.items():
@@ -186,6 +213,10 @@ def synchronize(year, output, today, check=False):
                     collisions.add(rank)
                     raise ValueError(f"Two reviews claim rank {rank}")
                 seen[rank] = url
+                previous_cigar = records.get(rank, {})
+                if year == 2026 and previous_cigar.get("slug") == c["slug"] and "neptuneUrl" in previous_cigar:
+                    # Removing the button on a verified legacy page also withdraws the beta link.
+                    c.setdefault("neptuneUrl", None)
                 if c.get("video"):
                     if records.get(rank, {}).get("video") == c["video"] and records[rank].get("duration"):
                         c["duration"] = records[rank]["duration"]

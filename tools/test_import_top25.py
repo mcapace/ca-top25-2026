@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 import import_top25 as sync
-from neptune_link import product_url
+from neptune_link import product_url, set_link
 
 BASE = sync.PUBLISHER
 INDEX = BASE + "/top25/2026"
@@ -19,12 +19,12 @@ def listing(*ranks):
     return f"<h1>Top 25 Cigars of 2026</h1>{cards}".encode()
 
 
-def article(rank, score=95, year=2026, film=False):
+def article(rank, score=95, year=2026, film=False, retailer=""):
     player = '<div class="video-player-container"><script src="//content.jwplatform.com/players/ATPqLxY3-lzLQn5xD.js"></script></div>' if film else ""
     return f'''<h1 class="top25-detail-title">Cigar {rank}</h1><span class="top25-detail-year">{year}</span>
       <div class="top25-detail-attributes"><div><strong>Rank:</strong> {rank}</div><div><strong>Rating:</strong> {score}</div></div>
       <figure class="top25-detail-cigar"><img src="https://mshanken.imgix.net/current-rating.jpg"></figure>
-      <div class="top25-detail-body"><p>First <strong>complete</strong> paragraph.</p><p>Second.</p><p>—Writer</p><ul><li>Next review</li></ul></div>{player}'''.encode()
+      <div class="top25-detail-body"><p>First <strong>complete</strong> paragraph.</p><p>Second.</p><p>—Writer</p>{retailer}<ul><li>Next review</li></ul></div>{player}'''.encode()
 
 
 class ImportTests(unittest.TestCase):
@@ -56,15 +56,24 @@ class ImportTests(unittest.TestCase):
             def records(): return json.loads((dest / "manifest.json").read_text())["cigars"]
             self.assertEqual(run(), 1)
             self.assertEqual([r["rank"] for r in records()], [10])
-            responses[addr(10)] = article(10, score=96, film=True)
+            product = "https://www.neptunecigar.com/cigars/exact-product"
+            responses[addr(10)] = article(10, score=96, film=True, retailer=f'<p><a data-retailer="neptune" href="{product}">Buy now</a></p>')
             responses[addr(9)] = article(9)
             self.assertEqual(run(), 0)
             last = records()[-1]
             self.assertEqual((last["score"],last["by"],last["video"],last["note"]),
                              (96,"Writer","ATPqLxY3",["First complete paragraph.","Second."]))
+            self.assertEqual(last["neptuneUrl"], product)
             before = (dest / "manifest.json").stat().st_mtime_ns
             self.assertEqual(run(), 0)
             self.assertEqual(before, (dest / "manifest.json").stat().st_mtime_ns)
+            replacement = product + "-correct-size"
+            responses[addr(10)] = article(10, retailer=f'<p><a href="{replacement}">Buy now at Neptune Cigars ↗</a></p>')
+            self.assertEqual(run(), 0)
+            self.assertEqual(records()[-1]["neptuneUrl"], replacement)
+            responses[addr(10)] = article(10)
+            self.assertEqual(run(), 0)
+            self.assertIsNone(records()[-1]["neptuneUrl"])
             responses[INDEX] = listing()
             self.assertEqual(run(), 0)
             self.assertEqual(len(records()), 2)
@@ -76,6 +85,20 @@ class ImportTests(unittest.TestCase):
                     "https://www.neptunecigar.com@other.example/cigars/foo"]:
             with self.assertRaises(ValueError):
                 product_url(bad)
+
+    def test_retailer_requires_an_intentional_2026_review_button(self):
+        product = "https://www.neptunecigar.com/cigars/confirmed"
+        logo = '<a href="https://www.neptunecigar.com/">Presented by Neptune Cigars</a>'
+        marked = f'<a data-retailer="neptune" href="{product}">Buy now</a>'
+        source = BASE + "/top25cigar/example-2026"
+        separate_ad = b"<main><article>" + article(10) + b"</article><aside>" + marked.encode() + b"</aside></main>"
+        self.assertNotIn("neptuneUrl", sync.review(separate_ad, 2026, source))
+        self.assertNotIn("neptuneUrl", sync.review(article(10, retailer=logo), 2026, source))
+        self.assertNotIn("neptuneUrl", sync.review(article(10, year=2025, retailer=marked), 2025, source))
+        for markup in [marked + marked.replace(product, product+"-other"), marked.replace(product, BASE)]:
+            self.assertIsNone(sync.review(article(10, retailer=markup), 2026, source)["neptuneUrl"])
+        with self.assertRaisesRegex(ValueError, "only to the 2026 edition"):
+            set_link(2025, 10, product)
 
 
 if __name__ == "__main__":

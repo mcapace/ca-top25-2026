@@ -49,9 +49,13 @@ The **Sync public Top 25** workflow polls every 20 minutes from 7:11 a.m. throug
 
 ### Neptune Cigars
 
-The light and dark logo artwork comes from Neptune’s official site (`/heritage/logo.png` and `/heritage/logo-dark.png`). Both lounge editions display “Presented by” alongside the Neptune Cigars logo. Editorial ratings and sponsor links have separate placements.
+Neptune Cigars is the 2026 presenting sponsor. The lounge entrance, humidor wall, gallery, release calendar, Top 10 screening room and review details use its official light or dark logo. The 2025 archive and its downloadable edition carry no Neptune attribution or store links.
 
-After Neptune confirms it carries the exact cigar, open **Actions → Sync public Top 25 → Run workflow** on GitHub. Enter the rank and exact product URL to publish the link. The same form can remove a link. From a checkout, run the command below and commit `partners/neptune.json` to main. The link is keyed by edition and published cigar slug. Use `--remove` in place of `--url` to withdraw it. Missing entries show only the presenting credit.
+The legacy 2026 landing page and review template should display “Presented by Neptune Cigars.” Add an optional Neptune product URL field to each legacy review. After the cigar is public, confirm the exact cigar and size with Neptune. Render its “Buy now at Neptune Cigars” button beside the specifications only when a confirmed URL is present. Use a direct HTTPS Neptune `/cigars/` product page and mark the anchor `data-retailer="neptune"` and `rel="sponsored noopener"`. The marked anchor belongs in the review column with the headline and specifications. The importer also recognizes the full button label there.
+
+The next successful import copies the URL with the review. It picks up link corrections and withdrawals on later passes. Missing, conflicting or invalid purchase links leave the 2026 sponsor credit visible and the review readable. The generic sponsor logo links to Neptune’s homepage.
+
+Before a review has used the legacy button, Digital can provide a confirmed fallback in **Actions → Sync public Top 25 → Run workflow**. The same form removes a fallback. From a checkout, run the command below and commit `partners/neptune.json`. Use `--remove` to clear it. Once a legacy review supplies a button, manage that review’s product URL in the legacy CMS.
 
 ```sh
 python tools/neptune_link.py --year 2026 --rank 10 --url "$CONFIRMED_NEPTUNE_PRODUCT_URL"

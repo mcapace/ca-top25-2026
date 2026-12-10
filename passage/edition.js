@@ -13,9 +13,6 @@ async function readJSON(path) {
   }
 }
 // The same-origin mirror follows main even when a bot commit skips a Vercel build.
-const partners = window.CA_ASSETS ? Promise.resolve({}) :
-  (hosted ? readJSON("/published/neptune.json").catch(() => readJSON("/partners/neptune.json")) :
-    readJSON("/partners/neptune.json")).catch(() => ({}));
 async function published() {
   if (hosted) {
     try {
@@ -28,6 +25,8 @@ async function published() {
   return readJSON("/editions/2026/manifest.json");
 }
 if (year === 2026) {
+  const partners = (hosted ? readJSON("/published/neptune.json").catch(() => readJSON("/partners/neptune.json")) :
+    readJSON("/partners/neptune.json")).catch(() => ({}));
   try {
     const [calendar, manifest] = await Promise.all([readJSON("/editions/2026/calendar.json"), published()]);
     if (manifest.year !== year || calendar.year !== year || !Array.isArray(manifest.cigars)) throw new Error("Edition mismatch");
@@ -37,6 +36,6 @@ if (year === 2026) {
     window.CA_EDITION_UNAVAILABLE = true;
     window.CA_TOP25 = [];
   }
+  window.CA_NEPTUNE = (await partners)[year] || {};
 }
-window.CA_NEPTUNE = (await partners)[year] || {};
 await import("./lounge.js");

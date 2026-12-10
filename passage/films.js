@@ -1,4 +1,5 @@
 import { mediaURL } from "./media.js";
+import { sponsor } from "./partners.js";
 import { esc } from "./html.js";
 import { live, pad, records, year } from "./catalog.js";
 
@@ -45,7 +46,7 @@ export function screeningRoom(rank) {
   const list = films();
   const current = list.find((c) => c.rank === rank) || list[0];
   const seats = list.map((c) => `<li><a href="#films/${c.rank}" ${c === current ? 'aria-current="true"' : ""}><span class="film-number">${pad(c.rank)}</span><span>${esc(c.name)}</span><span class="film-time">${runtime(c) || "▷"}</span></a></li>`).join("");
-  return `<section class="screening-room panel-wrap"><div class="cinema-head"><h2 class="panel-title" id="panelTitle">Top 10 films</h2><span>${year} collection</span></div>
+  return `<section class="screening-room panel-wrap"><div class="cinema-head"><h2 class="panel-title" id="panelTitle">Top 10 films</h2><div class="cinema-credit"><span>${year} collection</span>${sponsor()}</div></div>
     ${current ? `<div class="cinema-layout"><div class="cinema-feature">${screen(current)}<div class="film-caption"><div><span>No. ${pad(current.rank)}</span><h3>${esc(current.name)}</h3></div><a href="#review/${current.rank}">Read the review ↗</a></div>${filmSource(current)}</div>
     <nav aria-label="Choose a Top 10 film"><ol class="film-list">${seats}</ol></nav></div>` :
     live ? '<p class="panel-text">The films arrive with the Top 10 reviews, beginning Monday, December 14.</p><a class="text-link" href="#week">View release week ↗</a>' :

@@ -96,7 +96,10 @@ function buildCabinets() {
       return `<a class="door-pin" href="${stopHash(position + 2)}" aria-label="${label}">${doorPlate(day, open)}</a>`;
     })
     .join("");
-  $("introPartner").innerHTML = sponsor();
+  if (live) {
+    $("introPartner").innerHTML = sponsor();
+    $("wallPartner").innerHTML = sponsor();
+  }
   const showFilms = films().length > 0;
   $("introFilm").hidden = !showFilms;
   if ($("introOfficial")) $("introOfficial").hidden = showFilms;

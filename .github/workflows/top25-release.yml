@@ -3,13 +3,13 @@ on:
   workflow_dispatch:
     inputs:
       neptune_rank:
-        description: Optional published rank for a confirmed 2026 Neptune product
+        description: Optional published rank for a confirmed 2026 Neptune fallback link
         type: string
       neptune_url:
         description: Exact product URL supplied by Neptune
         type: string
       remove_link:
-        description: Remove the product link for this rank
+        description: Remove the manual fallback link for this rank
         type: boolean
         default: false
   schedule:

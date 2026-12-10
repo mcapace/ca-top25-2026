@@ -109,9 +109,9 @@ export function renderTasting(c, day, profileURL, bandURL, mask, opening = "") {
           ["Made by", c.maker],
           ["Price in " + year, price]
         ])}</div></section>
+      ${year === 2026 ? `<aside class="review-partner" aria-label="2026 presenting sponsor">${sponsor(false)}${retailerLink(c)}</aside>` : ""}
       ${opening ? `<section class="reveal-inspection" aria-label="Inspect ${esc(c.name)}">${inspector}</section>` : ""}
       ${adSlot("review", "sidebox_3")}
-      <div class="review-partner">${sponsor(false)}${retailerLink(c)}</div>
       <footer class="reader-footer"><a href="${cabinetHash(day)}/${c.rank}">View this cabinet <i class="ui-arrow" aria-hidden="true"></i></a>
         <a href="https://www.cigaraficionado.com/top25cigar/${encodeURIComponent(c.slug)}" target="_blank" rel="noopener">Original review ↗</a>
         ${next && next.rank !== c.rank ? `<a href="#review/${next.rank}">Next review · No. ${next.rank} →</a>` : ""}</footer>

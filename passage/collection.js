@@ -120,7 +120,7 @@ export function gallery() {
   return `<section class="panel-wrap gallery-page"><div class="panel-intro"><div><h2 id="panelTitle" class="panel-title">Top 25 gallery</h2>
     <p class="panel-text">${description}</p></div>
     <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Find a cigar, country or rank" aria-label="Find a cigar, country or rank"></label></div>
-    <div class="gallery-tools">${live ? '<a class="text-link" href="#week">Release calendar ↗</a>' : '<a class="text-link" href="#humidor">Browse the cabinets ↗</a>'}${films().length ? '<a class="text-link" href="#films">Top 10 films ▷</a>' : ""}</div>
+    <div class="gallery-tools">${live ? '<a class="text-link" href="#week">Release calendar ↗</a>' : '<a class="text-link" href="#humidor">Browse the cabinets ↗</a>'}${films().length ? '<a class="text-link" href="#films">Top 10 films ▷</a>' : ""}${sponsor()}</div>
     ${adSlot("index", "billboard_1")}<div id="results"></div>${adSlot("index", "leaderboard_3")}${editionLinks()}</section>`;
 }
 export function galleryResults(query) {
@@ -165,14 +165,14 @@ export function galleryResults(query) {
   );
 }
 export function editionLinks() {
-  return `<footer class="edition-links">${sponsor()}<nav aria-label="Editions"><a href="${live ? "/2025/" : "/"}">${live ? "Explore the 2025 archive" : "Visit the 2026 beta"} ↗</a><a href="https://www.cigaraficionado.com/top25/${year}" target="_blank" rel="noopener">Official ${year} rankings ↗</a></nav></footer>`;
+  return `<footer class="edition-links"><nav aria-label="Editions"><a href="${live ? "/2025/" : "/"}">${live ? "Explore the 2025 archive" : "Visit the 2026 beta"} ↗</a><a href="https://www.cigaraficionado.com/top25/${year}" target="_blank" rel="noopener">Official ${year} rankings ↗</a></nav></footer>`;
 }
 export function releaseWeek() {
   const state = window.CA_EDITION_UNAVAILABLE ? "Visit the official edition for the latest published reviews."
     : records.size + " of 25 cigars published";
   return `<section class="panel-wrap release-page"><div class="week-layout"><div><h2 class="panel-title" id="panelTitle">Release week</h2>
     <p class="panel-text">December 14–18, 2026. Count down to the Cigar of the Year on Thursday. The remaining fifteen follow on Friday.</p>
-    <p class="week-state">${state}</p><div class="week-controls"><a href="/2025/" class="text-link">Explore last year’s cabinets ↗</a></div></div>
+    <p class="week-state">${state}</p><div class="week-controls"><a href="/2025/" class="text-link">Explore last year’s cabinets ↗</a></div><div class="week-partner">${sponsor()}</div></div>
     <ol class="week-list">${days.map((day, index) => {
       const open = released(index);
       return `<li><a href="${cabinetHash(day)}"><time class="date-num" datetime="2026-12-${day.date}"><small>Dec</small> ${day.date}</time>

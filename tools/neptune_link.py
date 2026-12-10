@@ -1,4 +1,4 @@
-"""Set or remove an editor-confirmed Neptune product link on a published review."""
+"""Manage a confirmed fallback Neptune product link for a published 2026 review."""
 import argparse
 import json
 from pathlib import Path
@@ -18,14 +18,14 @@ def product_url(address):
 
 
 def set_link(year, rank, address):
-    if year == 2026:
-        cigars = json.loads((ROOT / "editions/2026/manifest.json").read_text())["cigars"]
-    else:
-        source = (ROOT / "data.js").read_text()
-        cigars = json.JSONDecoder().raw_decode(source.split("window.CA_TOP25 = ", 1)[1])[0]
+    if year != 2026:
+        raise ValueError("Neptune’s presenting sponsorship applies only to the 2026 edition")
+    cigars = json.loads((ROOT / "editions/2026/manifest.json").read_text())["cigars"]
     record = next((c for c in cigars if c["rank"] == rank), None)
     if record is None:
         raise ValueError(f"No published {year} review at rank {rank}")
+    if address and "neptuneUrl" in record:
+        raise ValueError("Update the Neptune product URL on this cigar’s legacy review")
     links = json.loads(CONFIG.read_text())
     products = links.setdefault(str(year), {})
     if address:
@@ -38,7 +38,7 @@ def set_link(year, rank, address):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--year", type=int, choices=[2025, 2026], default=2026)
+    parser.add_argument("--year", type=int, choices=[2026], default=2026)
     parser.add_argument("--rank", type=int, required=True, choices=range(1, 26), metavar="1…25")
     choice = parser.add_mutually_exclusive_group(required=True)
     choice.add_argument("--url")

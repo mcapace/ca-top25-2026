@@ -116,18 +116,20 @@ function buildCabinets() {
       return `<a class="door-pin" href="${stopHash(position + 2)}" aria-label="${label}">${doorPlate(day, preview, open)}</a>`;
     })
     .join("");
-  const archived = preview === null;
   $("introPartner").innerHTML = sponsor();
-  $("introFilm").hidden = !films(preview).length;
+  const showFilms = films(preview).length > 0;
+  $("introFilm").hidden = !showFilms;
+  if ($("introOfficial")) $("introOfficial").hidden = showFilms;
   document.title = "Top 25 Cigar Lounge · " + year + " · Cigar Aficionado";
-  $("welcomeCopy").textContent = live
-    ? (window.CA_EDITION_UNAVAILABLE ? "The latest rankings couldn’t load. Visit Release week for the official edition." :
-      completed(preview) ? "The Top 25 Cigars of 2026, from the Cigar of the Year to No. 25." :
-      records.size ? "The 2026 countdown is underway. " + records.size + " of 25 cigars revealed." :
-      "The 2026 countdown begins December 14. Five days, five humidor cabinets.")
-    : archived
-    ? "Explore the 2025 collection, one humidor cabinet at a time."
+  let welcome = preview === null ? "Explore the 2025 collection, one humidor cabinet at a time."
     : "Preview the December 14–18 rollout with the published 2025 collection.";
+  if (live) {
+    welcome = "Explore the 2026 beta. The countdown begins December 14 with Nos. 10, 9 and 8.";
+    if (records.size) welcome = "The 2026 beta countdown is underway. " + records.size + " of 25 cigars revealed.";
+    if (completed(preview)) welcome = "Explore all 25 cigars in the 2026 beta, from the Cigar of the Year to No. 25.";
+    if (window.CA_EDITION_UNAVAILABLE) welcome = "The latest reviews couldn’t load. Visit the official rankings for the current release.";
+  }
+  $("welcomeCopy").textContent = welcome;
   active = -1;
 }
 

@@ -89,7 +89,7 @@ export function winnerReveal() {
     <header class="feature-intro"><div class="feature-intro-copy">
       <h2 id="panelTitle">${name}</h2>
       <div class="winner-credit"><span class="winner-score" role="img" aria-label="Score ${c.score}">${c.score}</span>
-        <div><p>${year} Cigar of the Year</p><p>${esc(c.country)} · ${esc(c.strength)}</p></div></div>
+        <div><p>${year} Cigar of the Year</p><p>${[c.country, c.strength].filter(Boolean).map(esc).join(" · ")}</p></div></div>
       <a class="story-cue" href="#review/1" data-read-winner><span aria-hidden="true">↓</span> Scroll to the review</a>
     </div></header>`;
   return tasting(1, opening);
@@ -142,7 +142,7 @@ export function galleryResults(preview, query) {
     if (!c) return false;
     if (!term) return true;
     if (/^#?\d+$/.test(term)) return Number(term.replace("#", "")) === rank;
-    return clean(c.name + " " + c.country).includes(term);
+    return clean(c.name + " " + (c.country || "")).includes(term);
   };
   const grid = (ranks) =>
     '<div class="gallery-grid">' +
@@ -150,7 +150,7 @@ export function galleryResults(preview, query) {
       .map((rank) => {
         const c = records.get(rank);
         return `<a class="gallery-tile" data-day="${days[dayOf(rank)].id}" href="#review/${rank}"><img src="${profile(rank)}" loading="lazy" alt="" width="1400" height="350">
-      <span class="gallery-line"><span class="tile-identity"><strong>${esc(c.name)}</strong><small>No. ${rank} · ${esc(c.country)}</small></span>${scorePlate(c.score)}</span></a>`;
+      <span class="gallery-line"><span class="tile-identity"><strong>${esc(c.name)}</strong><small>No. ${rank}${c.country ? " · " + esc(c.country) : ""}</small></span>${scorePlate(c.score)}</span></a>`;
       })
       .join("") +
     "</div>";

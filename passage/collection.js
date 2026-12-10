@@ -1,7 +1,10 @@
 import { esc } from "./html.js";
-import { days, records, dayOf, pad, profile, band, released, completed } from "./catalog.js";
+import { days, records, dayOf, pad, profile, band, released, completed, year, live } from "./catalog.js";
 export { days, records, dayOf, pad, profile, released, completed, readPreview } from "./catalog.js";
 import { bandMask } from "../edition/band-mask.js";
+import { sponsor } from "./partners.js";
+import { adSlot } from "./flex-ads.js";
+import { films } from "./films.js";
 import { renderTasting } from "./tasting-view.js";
 
 export function rangeOf(day) {
@@ -10,7 +13,7 @@ export function rangeOf(day) {
   return low === high ? "No. " + low : low + "–" + high;
 }
 export function doorPlate(day, preview, open) {
-  const archive = preview === null;
+  const archive = preview === null || (live && completed(preview));
   const first = day.ranks[0],
     last = day.ranks.at(-1);
   const ranks = first === last ? String(first) : completed(preview) ? rangeOf(day) : first + "–" + last;
@@ -43,7 +46,8 @@ export function createCabinet(day, index, preview) {
     return article;
   }
   let description = day.description || "Select a cigar for its rating and tasting notes.";
-  if (preview !== null) description = open ? "Rehearsing this release with the 2025 cigars." : "";
+  if (preview !== null && !open) description = "Opens with the official December " + day.date + " release.";
+  if (!live && preview !== null && open) description = "Release preview with the published 2025 cigars.";
   const heading = completed(preview) ? "Nos. " + rangeOf(day) : day.name + "’s<br> cabinet";
   const subhead = completed(preview) ? day.name + "’s cabinet" : day.range;
   article.innerHTML = `<div class="cab-copy"><h2>${heading}</h2><p class="range">${subhead}</p>
@@ -60,7 +64,7 @@ function winnerObject(interior, latch, plate = "") {
 }
 function buildWinner(article, day, available, preview) {
   article.classList.add("winner-cabinet");
-  const edition = preview === null ? "2025 Cigar of the Year" : "Thursday · No. 1";
+  const edition = available ? year + " Cigar of the Year" : "Thursday · No. 1";
   const link = "#reveal/" + day.ranks[0];
   const seal = '<span class="winner-latch" aria-hidden="true">1</span>';
   const latch = available
@@ -85,7 +89,7 @@ export function winnerReveal() {
     <header class="feature-intro"><div class="feature-intro-copy">
       <h2 id="panelTitle">${name}</h2>
       <div class="winner-credit"><span class="winner-score" role="img" aria-label="Score ${c.score}">${c.score}</span>
-        <div><p>2025 Cigar of the Year</p><p>${esc(c.country)} · ${esc(c.strength)}</p></div></div>
+        <div><p>${year} Cigar of the Year</p><p>${esc(c.country)} · ${esc(c.strength)}</p></div></div>
       <a class="story-cue" href="#review/1" data-read-winner><span aria-hidden="true">↓</span> Scroll to the review</a>
     </div></header>`;
   return tasting(1, opening);
@@ -100,6 +104,7 @@ export function fillTray(article, index, tray) {
     .slice(tray * 3, tray * 3 + 3)
     .map((rank) => {
       const c = records.get(rank);
+      if (!c) return `<div class="specimen pending-specimen"><span>No. ${pad(rank)} · Awaiting publication</span></div>`;
       return `<a class="specimen" href="#review/${rank}" aria-label="Open tasting, No. ${rank}, ${esc(c.name)}, ${c.score} points">
       <img src="${profile(rank)}" alt="" width="1400" height="350" decoding="async" draggable="false">
       <span class="spec-label"><b>No. ${pad(rank)}</b><strong>${esc(c.name)}</strong>${scorePlate(c.score)}<i aria-hidden="true">↗</i></span></a>`;
@@ -112,10 +117,18 @@ export function fillTray(article, index, tray) {
     <span class="tray-status">Tray ${tray + 1} / 5</span><button type="button" data-tray="1" aria-label="Next tray" ${tray === 4 ? "disabled" : ""}>→</button>`;
 }
 export function gallery(preview) {
+  let description = "The 2026 rollout, illustrated with published 2025 photographs.";
+  if (completed(preview)) description = "The complete " + year + " rankings, from No. 1 to No. 25.";
+  else if (live) {
+    description = records.size ? records.size + " of 25 reviews published."
+      : "The countdown begins December 14. Each cabinet opens as its reviews are published.";
+    if (window.CA_EDITION_UNAVAILABLE) description = "The latest reviews could not be loaded. See the official edition below.";
+  }
   return `<section class="panel-wrap gallery-page"><div class="panel-intro"><div><h2 id="panelTitle" class="panel-title">Top 25 gallery</h2>
-    <p class="panel-text">${completed(preview) ? "The complete 2025 rankings, from No. 1 to No. 25." : "Published 2025 photographs, shown on the 2026 release schedule."}</p></div>
+    <p class="panel-text">${description}</p></div>
     <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Find a cigar, country or rank" aria-label="Find a cigar, country or rank"></label></div>
-    <div id="results"></div></section>`;
+    <div class="gallery-tools"><a class="text-link" href="#week">Release calendar ↗</a>${films(preview).length ? '<a class="text-link" href="#films">Top 10 films ▷</a>' : ""}</div>
+    ${adSlot("index", "billboard_1")}<div id="results"></div>${adSlot("index", "leaderboard_3")}${editionLinks()}</section>`;
 }
 export function galleryResults(preview, query) {
   const clean = (value) =>
@@ -125,9 +138,9 @@ export function galleryResults(preview, query) {
       .toLowerCase();
   const term = clean(query).trim();
   const match = (rank) => {
-    if (!term) return true;
     const c = records.get(rank);
     if (!c) return false;
+    if (!term) return true;
     if (/^#?\d+$/.test(term)) return Number(term.replace("#", "")) === rank;
     return clean(c.name + " " + c.country).includes(term);
   };
@@ -152,27 +165,30 @@ export function galleryResults(preview, query) {
         const open = released(index, preview);
         if (!open && term) return "";
         const ranks = day.ranks.filter(match);
-        if (!ranks.length) return "";
+        if (!ranks.length && (term || open)) return "";
         return `<section class="gallery-group" data-day="${day.id}"><h3>${day.name}’s cabinet</h3>${open ? grid(ranks) : `<p class="locked-row">${day.range} · Opens December ${day.date}</p>`}</section>`;
       })
       .join("") || empty
   );
 }
+export function editionLinks() {
+  return `<footer class="edition-links">${sponsor()}<nav aria-label="Editions"><a href="${live ? "/2025/" : "/"}">${live ? "Explore the 2025 archive" : "Visit the 2026 beta"} ↗</a><a href="https://www.cigaraficionado.com/top25/${year}" target="_blank" rel="noopener">Official ${year} rankings ↗</a></nav></footer>`;
+}
 export function releaseWeek(preview) {
-  const base = location.pathname;
-  return `<section class="panel-wrap week-layout"><div><h2 class="panel-title" id="panelTitle">Release week</h2>
-    <p class="panel-text">A cabinet opens each day from December 21 to 25, 2026. Rehearse the releases with the published 2025 cigars.</p>
-    <p class="week-state">${preview === null ? "Viewing the complete 2025 archive" : preview < 0 ? "Rehearsing before the first release" : "Rehearsing " + days[preview].name + "’s release"}</p>
-    <div class="week-controls"><a href="${base}#lounge" class="text-link">Complete 2025 archive</a><a href="?day=before#lounge" class="text-link">Before launch</a></div></div>
-    <ol class="week-list">${days
-      .map(
-        (
-          day,
-          i
-        ) => `<li><a href="?day=${day.id}#room/${day.id}" aria-label="Preview ${day.name}, December ${day.date}, ${day.range}"><span class="date-num">${day.date}</span>
-      <span><strong class="week-day">${day.name}</strong><span class="week-ranks">${day.range}${i === 3 ? " · Cigar of the Year" : ""}</span></span><span class="go" aria-hidden="true">↗</span></a></li>`
-      )
-      .join("")}</ol></section>`;
+  const archive = !live && preview === null;
+  const state = window.CA_EDITION_UNAVAILABLE ? "Visit the official edition for the latest published reviews." : live
+    ? records.size + " of 25 cigars published"
+    : archive ? "You’re viewing the complete 2025 collection." : "Previewing the 2026 release order with the 2025 cigars.";
+  return `<section class="panel-wrap release-page"><div class="week-layout"><div><h2 class="panel-title" id="panelTitle">Release week</h2>
+    <p class="panel-text">December 14–18, 2026. Count down to the Cigar of the Year on Thursday. The remaining fifteen follow on Friday.</p>
+    <p class="week-state">${state}</p><div class="week-controls">${live ? '<a href="/2025/" class="text-link">Explore last year’s cabinets ↗</a>' : '<a href="/#week" class="text-link">See the live 2026 schedule ↗</a>'}</div></div>
+    <ol class="week-list">${days.map((day, index) => {
+      const open = released(index, preview);
+      const link = live ? "#room/" + day.id : "?day=" + day.id + "#room/" + day.id;
+      return `<li><a href="${link}"><time class="date-num" datetime="2026-12-${day.date}"><small>Dec</small> ${day.date}</time>
+        <span><strong class="week-day">${day.name}</strong><span class="week-ranks">${day.range}${index === 3 ? " · Cigar of the Year" : ""}</span></span>
+        <span class="week-status">${live ? (open ? "Open" : "Sealed") : "Preview"}</span></a></li>`;
+    }).join("")}</ol></div>${editionLinks()}</section>`;
 }
 export function tasting(rank, opening = "") {
   return renderTasting(

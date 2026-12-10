@@ -12,9 +12,9 @@ Open `http://localhost:8080/`. To create an offline copy, run `python3 build-sta
 
 ## Editions and release week
 
-The default edition uses the complete published 2025 Top 25. The lounge interiors, cedar drawers and presentation humidor are generated scenery. The cigar profiles, band images, reviews, scores and masthead are the supplied Cigar Aficionado archive assets.
+The default edition is the 2026 beta. The complete 2025 cabinet collection is at `/2025/`. Only the archive loads the 2025 records. The lounge interiors, cedar drawers and presentation humidor are generated scenery. The cigar profiles, band images, reviews, scores and masthead are the supplied Cigar Aficionado archive assets.
 
-The full-screen winner reveal is at `/#reveal/1`. The release calendar at `/#week` rehearses December 21–25, 2026 using the same public material.
+The live release calendar is at `/#week`. Open `/2025/#reveal/1` for the full-screen winner and `/2025/#films` for the ten published films. Each Top 10 review also plays its film inline. The 2026 edition uses the corresponding routes as the reviews arrive.
 
 Run `python tools/cutouts.py` with Pillow, NumPy and SciPy to rebuild all 25 transparent profiles and the two high-resolution versions. The matte follows the visible leaf, paper and band edges, including where the archive crops a foot at the image boundary.
 
@@ -22,13 +22,13 @@ The gallery at `/collection/` centers each released cigar in a full-screen studi
 
 | Cabinet | Ranks | Preview |
 | --- | --- | --- |
-| Monday, December 21 | 10, 9, 8 | `/?day=mon#room/mon` |
-| Tuesday, December 22 | 7, 6, 5 | `/?day=tue#room/tue` |
-| Wednesday, December 23 | 4, 3, 2 | `/?day=wed#room/wed` |
-| Thursday, December 24 | 1 | `/?day=thu#room/thu` |
-| Friday, December 25 | 11–25, three per tray | `/?day=fri#room/fri` |
+| Monday, December 14 | 10, 9, 8 | `/2025/?day=mon#room/mon` |
+| Tuesday, December 15 | 7, 6, 5 | `/2025/?day=tue#room/tue` |
+| Wednesday, December 16 | 4, 3, 2 | `/2025/?day=wed#room/wed` |
+| Thursday, December 17 | 1 | `/2025/?day=thu#room/thu` |
+| Friday, December 18 | 11–25, three per tray | `/2025/?day=fri#room/fri` |
 
-Use `/?day=before` for the closed cabinets. Each day in the rehearsal includes all earlier reveals. Production release times and server-side embargo controls are still to be configured before adding unpublished 2026 material.
+Use `/2025/?day=before` for the closed cabinets. Each day in the rehearsal includes all earlier reveals. The live edition ignores rehearsal parameters. Only its own imported records open cabinets.
 
 ## Navigation and rendering
 
@@ -38,3 +38,35 @@ Use `/?day=before` for the closed cabinets. Each day in the rehearsal includes a
 - The lounge uses the locally served upright variable font Zalando Sans. Its width changes with the approach to a cabinet. The font license is in `passage/OFL.txt`.
 
 Previous studies are preserved at `/editorial.html`, `/edition/newspaper.html` and `/dark.html`. Their earlier design notes are in `docs/UPGRADE-NOTES.md`.
+
+## Operating the 2026 beta
+
+The legacy editorial site is the source of record. Install the import dependencies with `python -m pip install -r tools/import-requirements.txt`. Run `python tools/import_top25.py` to sync 2026, or append `--check` to validate the pages and photographs without writing an edition. For a rehearsal against all 25 published 2025 pages, use `python tools/import_top25.py --year 2025 --check --output /tmp/top25-rehearsal`.
+
+The importer starts at the published year index, follows its review links, verifies the edition and ranking and applies the New York calendar in `editions/2026/calendar.json`. It stores the complete editorial paragraphs and credit, score, price and currency as published, blend and size, source URLs, photographs and the publisher’s Top 10 player when present. A later run picks up corrections and late videos. A missing page or an unreadable image retains the last good review. Images are content-addressed and the manifest is replaced after its files are ready. A review can open independently of other cigars in its cabinet.
+
+The **Sync public Top 25** workflow polls every 20 minutes from 7:11 a.m. through 3:51 p.m. Eastern, December 14–18, with a 6:17 p.m. follow-up and 10:17 a.m. weekend catch-ups. It also supports manual dispatch. On a partial failure it commits verified entries and flags the run. The Vercel paths under `/published/` mirror the public files on main, so routine editorial changes reach the beta even if a bot commit skips a build. During a mirror outage the page can use its deployed snapshot.
+
+### Neptune Cigars
+
+The light and dark logo artwork comes from Neptune’s official site (`/heritage/logo.png` and `/heritage/logo-dark.png`). The 2026 lounge credits Neptune as presenting sponsor. The archive labels the placement as a beta sponsor preview. Editorial ratings and sponsor links have separate placements.
+
+After Neptune confirms it carries the exact cigar, run the command below with its product URL, then commit `partners/neptune.json` to main. The link is keyed by edition and published cigar slug. Use `--remove` in place of `--url` to withdraw it. Missing entries show only the presenting credit.
+
+```sh
+python tools/neptune_link.py --year 2026 --rank 10 --url "$CONFIRMED_NEPTUNE_PRODUCT_URL"
+```
+
+### Flex inventory
+
+The legacy tags use Google Ad Manager network **4054**. The inventory and capitalization were verified against the 2025 index and review templates and the publisher’s tag implementation. The beta gives each position one responsive mount. The cabinet panorama and the review film player have uninterrupted space.
+
+| Page | Ad unit beneath /4054/ | Position and tile | Beta placement |
+| --- | --- | --- | --- |
+| Rankings | CigarAficionado.Top25.NEW/Top25.Homepage.New | billboard_1 / 1 | After gallery tools |
+| Rankings | Same as above | leaderboard_3 / 4 | After the rankings |
+| Review | CigarAficionado.Top25.New | billboard_1 / 1 | Between review sections |
+| Review | Same as above | sidebox_1 / 8 | Desktop tasting-note rail |
+| Review | Same as above | sidebox_3 / 10 | Below cigar details |
+
+Open `/2025/?ads=preview#review/10` or `/2025/?ads=preview#gallery` for labeled, container-sized placement proofs. Proof mode generates no display-ad requests. Public beta delivery is initially off. For paid delivery, Ad Ops adds the final hostname to the publisher’s Cookiebot domain group, confirms the inventory and fills in the group ID and delivery switch in `passage/flex-ads.js`. Live mode uses the publisher’s consent gate (including limited ads and GPC), sets its existing pos/tile/rb targeting, and destroys slots on navigation. Empty slots collapse.

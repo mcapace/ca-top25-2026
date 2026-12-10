@@ -1,0 +1,81 @@
+/* The light and dark lockups are the sponsor's two original marks. */
+.intro-partner { margin-top: clamp(17px, 3svh, 36px); }
+.sponsor-lockup { display: inline-flex; align-items: center; gap: 13px; width: fit-content; color: inherit; text-decoration: none; }
+.sponsor-lockup span { font-size: 12px; font-weight: 500; }
+.sponsor-lockup img { width: auto; height: 43px; object-fit: contain; }
+.intro-partner .sponsor-lockup { color: #f1eadd; text-shadow: 0 1px 4px #000; }
+.intro-partner .sponsor-lockup img { filter: drop-shadow(0 1px 3px #14160e); }
+.release-page .week-layout { padding: 0; }
+.release-page .date-num { white-space: nowrap; }
+.date-num small { display: block; color: #dacfb8; font-size: 13px; letter-spacing: .025em; }
+.release-page .week-list a { grid-template-columns: 62px 1fr auto; }
+.week-status { color: #d7caa8; font-size: 13px; }
+.edition-links,.review-partner { display: flex; align-items: center; justify-content: space-between; gap: 15px 30px; flex-wrap: wrap; }
+.edition-links { margin-top: 54px; border-top: 1px solid #604f38; padding-top: 22px; }
+.edition-links nav,.gallery-tools { display: flex; gap: 10px 24px; flex-wrap: wrap; }
+.edition-links nav a,.gallery-tools a { display: inline-flex; align-items: center; min-height: 44px; color: #eee1c7; font-size: 15px; }
+.gallery-tools { margin: -12px 0 28px; }
+.pending-specimen { display: grid; place-items: center; color: #e2d5b8; font-size: 13px; }
+.story-chapters { display: flex; flex-wrap: wrap; gap: 8px 26px; align-items: center; padding: 10px 0; border-bottom: 1px solid #b5b9a8; }
+.story-chapters button { background: none; border: 0; padding: 0 2px; min-height: 40px; color: #284532; font: inherit; font-size: 14px; font-weight: 590; cursor: pointer; }
+.story-chapters button:hover,.film-heading a:hover,.cinema-feature a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.feature-reading .story-chapters { margin-inline: var(--reader-pad); }
+.story-credit { margin: -4px 0 1.8rem; color: #4e644e; font-size: 15px; }
+.story-credit i { font-style: normal; padding: 0 5px; color: #8b916d; }
+#filmTitle,#storyTitle,#specsTitle { scroll-margin-top: calc(var(--header, 70px) + 18px); }
+.review-cinema { margin: 10px 0 clamp(38px, 6vw, 86px); padding: clamp(17px, 4.2vw, 64px); background: radial-gradient(ellipse at top right,#37483b,#17231e 63%); color: #fff8e9; }
+.review-cinema h3,.cinema-feature h3 { margin: 0; font-weight: 535; letter-spacing: -.045em; line-height: 1.06; }
+.review-cinema h3 { font-size: clamp(35px, 4vw, 70px); }
+.film-heading,.film-caption,.cinema-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px 20px; }
+.film-heading { margin-bottom: 18px; }
+.film-heading a,.film-caption a,.film-source { color: #efd6a2; font-size: 14px; display: inline-flex; align-items: center; min-height: 44px; }
+.film-screen { position: relative; background: #141912; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; }
+.film-screen button,.film-screen iframe { width: 100%; height: 100%; padding: 0; border: 0; display: grid; place-items: center; position: absolute; inset: 0; background: #101610; color: #2b2316; cursor: pointer; }
+.film-screen button::before { content: ""; background: linear-gradient(0deg,#0a110b59,transparent 60%); position: absolute; inset: 0; z-index: 1; }
+.film-screen img { width: 100%; height: 100%; object-fit: cover; position: absolute; }
+.film-play { z-index: 2; display: grid; place-items: center; padding-left: 4px; border-radius: 50%; width: clamp(52px,6vw,83px); aspect-ratio: 1; background: #f4e6c9f2; box-shadow: 0 4px 36px #0007; font-size: 21px; }
+@media (prefers-reduced-motion: no-preference) {
+  .film-play,.film-screen img { transition: transform .45s ease; }
+  .film-screen button:hover img { transform: scale(1.018); }
+  .film-screen button:hover .film-play { transform: scale(1.08); }
+}
+.film-caption { margin-top: 12px; }
+.film-caption p { font-size: 15px; align-self: center; }
+.film-caption>div>span,.cinema-head>span { color: #d1b480; }
+.cinema-head { border-bottom: 1px solid #6b5c43; padding-bottom: 22px; margin-bottom: 30px; }
+.cinema-layout { display: grid; grid-template-columns:minmax(0,1.75fr) minmax(240px,.85fr); gap: clamp(26px,4vw,74px); }
+.cinema-feature { min-width: 0; }
+.cinema-feature h3 { font-size: clamp(27px,3vw,48px); margin-top: 7px; }
+.film-list { list-style: none; padding: 0; margin: 0; }
+.film-list a { display: grid; grid-template-columns: 2ch 1fr auto; align-items: center; gap: 12px; min-height: 48px; padding: 9px 8px; border-bottom: 1px solid #5d5849; font-size: 15px; line-height: 1.25; }
+.film-list [aria-current] { background: #354234; color: #fff1cc; }
+.film-number { color: #d0b17a; font-variant-numeric: tabular-nums; }
+.review-partner { border-top: 1px solid var(--rule); padding-block: 22px; color: #314834; }
+.retailer-link { border: 1px solid #52684e; padding: 12px 18px; border-radius: 2px; font-size: 15px; font-weight: 560; color: #243f31; }
+.flex-ad { width: 100%; min-height: 1px; text-align: center; overflow: hidden; }
+.flex-ad:not(.filled)>small { display: none; }
+.flex-ad.filled { margin: 18px 0 32px; }
+.flex-ad small { display: block; font: 11px/1.6 system-ui,sans-serif; color: inherit; opacity: .8; }
+.ad-target { margin: 0 auto; display: grid; justify-content: center; }
+.ad-proof .ad-target { width: min(100%,var(--ad-width)); height: var(--ad-height); align-content: center; border: 1px dashed #9b9988; color: inherit; background: #87857212; font: 13px/1.6 system-ui,sans-serif; }
+.flex-ad[hidden] { display:none; }
+@media (max-width: 850px) { .cinema-layout { grid-template-columns: 1fr; } }
+@media (max-width: 700px) {
+  .intro-partner { margin-top: 12px; }
+  .sponsor-lockup img { height: 34px; }
+  .edition-links { margin-top: 34px; }
+  .story-chapters { column-gap: 15px; }
+  .story-chapters button { font-size: 13px; }
+  .release-page .week-list a { grid-template-columns: 47px 1fr auto; }
+  .review-cinema { margin-inline: calc(-1 * var(--reader-pad)); }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .intro-partner { display: inline-block; vertical-align: middle; margin: 12px 0 0 12px; }
+  .intro-partner .sponsor-lockup img { height: 30px; }
+}
+
+.intro-film { display: inline-flex; align-items: center; gap: 8px; margin-left: 18px; padding: 0 3px; min-height: 44px; color: #fff5e2; font-size: 14px; font-weight: 550; text-shadow: 0 1px 5px #000; }
+.intro-film[hidden] { display: none; }
+.intro-film:hover { text-decoration: underline; text-underline-offset: 4px; }
+.film-play::after { content: ""; width: 0; height: 0; border-top: 7px solid transparent; border-bottom: 7px solid transparent; border-left: 12px solid #413621; }
+@media (max-width: 400px) { .intro-film { margin-left: 8px; font-size: 13px; } }

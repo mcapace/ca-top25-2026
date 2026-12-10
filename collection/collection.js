@@ -46,7 +46,7 @@ function feature() {
     const release = days[preview];
     $("leadText").textContent = release
       ? `${release.name}’s release, December ${release.date}, 2026. Preview the countdown with our published 2025 cigars, scores and reviews.`
-      : "The countdown starts December 21, 2026. Preview the five release days with our published 2025 collection.";
+      : "The countdown starts December 14, 2026. Preview the five release days with our published 2025 collection.";
     $("loungeLink").href = "../?day=" + (release?.id || "before");
     $("releaseStatus").hidden = false;
     $("releaseStatus").textContent = `${ranks.length} of 25 released`;
@@ -54,7 +54,7 @@ function feature() {
   if (!featured) {
     return `<div class="plate sealed-plate">
       <div class="studio"><span class="field-word" aria-hidden="true">Top 25</span>
-        <time class="sealed-date" datetime="2026-12-21">Dec 21</time></div>
+        <time class="sealed-date" datetime="2026-12-14">Dec 14</time></div>
       <div class="case-foot"><div class="plate-caption"><strong class="sealed-name">Monday’s reveal</strong>
         <span class="caption-meta">Nos. 10, 9 and 8 · December 2026</span></div>
         <button type="button" class="discover" data-week>Release week <i class="chevron" aria-hidden="true"></i></button></div></div>`;
@@ -131,7 +131,7 @@ function filter() {
   $("empty").hidden = count > 0;
   $("empty").textContent = ranks.length
     ? "No released cigars match your search."
-    : "The first three rankings open Monday, December 21.";
+    : "The first three rankings open Monday, December 14.";
   $("resultsStatus").textContent = term ? `${count} ${count === 1 ? "cigar" : "cigars"} found.` : "";
   arrangeLeadingRanks();
 }

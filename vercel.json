@@ -3,9 +3,25 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
-        { "key": "X-Content-Type-Options", "value": "nosniff" }
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
       ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/published/2026/:path*",
+      "destination": "https://raw.githubusercontent.com/mcapace/ca-top25-2026/main/editions/2026/:path*"
+    },
+    {
+      "source": "/published/neptune.json",
+      "destination": "https://raw.githubusercontent.com/mcapace/ca-top25-2026/main/partners/neptune.json"
     }
   ]
 }

@@ -1,3 +1,4 @@
 top25-standalone.html
 .vercel
 .DS_Store
+__pycache__/

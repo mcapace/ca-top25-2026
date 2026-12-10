@@ -27,6 +27,7 @@ export function enableWinnerDepth(panel, sequence, reduced) {
   let yaw = 0,
     pitch = 0;
 
+  const canTilt = window.CA_TOP25.find((c) => c.rank === 1)?.relief !== false;
   function releaseModel() {
     generation++;
     flight.classList.remove("has-model");
@@ -135,7 +136,7 @@ export function enableWinnerDepth(panel, sequence, reduced) {
     yaw = -0.045 * lift + 0.25 * arc + 0.24 * story;
     pitch = 0.04 - 0.12 * lift + 0.2 * story;
     model?.setViewPose(yaw, pitch);
-    if (progress > 0.035 && !modelStarted) loadModel();
+    if (progress > 0.035 && !modelStarted && canTilt) loadModel();
   }
   function queue() {
     if (!dead && !still() && !frame) frame = requestAnimationFrame(paint);

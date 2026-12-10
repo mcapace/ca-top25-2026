@@ -1,4 +1,4 @@
-// Placeholder content: the published Top 25 of 2025, standing in for the 2026 list.
+// Published 2025 archive. Only the archive and design studies load these reviews.
 window.CA_TOP25 = [
  {
   "rank": 1,
@@ -27,7 +27,8 @@ window.CA_TOP25 = [
    "The brand he created more than six decades ago now stands, once again, on top of the cigar world. Today, his descendants, led by his son Jorge, run the company. And as the 60th anniversary of the brand approached, Jorge and his team set out to make a commemorative cigar. It’s superb.",
    "The Padrón 60th Anniversary Perfecto is only the second perfecto shape the Padróns have ever commercially released. Perfectos are not easy to roll, tapering at both the head and the foot. This particular one is a delight to the eye, graceful in its curvature, with a chocolate brown wrapper. When you light one up, you might become wide-eyed at the intensity of flavor that immediately hits your palate. It’s a rich smoke, stronger than many Padróns. Once you work your way through the narrow foot, the draw opens up and the flavor parade truly begins. Here comes malted milk. Next, the creamy coffee like a café au lait, then the chocolate. It’s one of those tremendous cigars that reveals a bit more of itself as it slowly burns, inch by inch, and just keeps getting better. It’s considerably hard to put one down."
   ],
-  "by": null,
+  "by": "David Savona",
+  "duration": 125,
   "video": "vTK1aGlp",
   "prof": [
    [0.0,0.1929,0.79],
@@ -110,7 +111,8 @@ window.CA_TOP25 = [
   "note": [
    "Cuba has been cultivating an aura of mystique and luxury around Cohiba that was first set aglow in the 1960s when the brand was only available as a diplomatic gift from Fidel Castro himself. It’s now perhaps the most recognizable cigar brand in the world—even those who don’t smoke cigars know what a Cohiba is—and has been commercially available since the 1980s. According to Habanos S.A., which owns and distributes all Cuban cigars globally, Cohiba is special for two primary reasons. Firstly, the tobacco comes from Cuba’s top five farms, dubbed “the selection of the selection.” Secondly, some of the filler is put through an additional fermentation in barrels, a step that most other Cuban tobacco does not undergo. \n     \nReleased in 2024, Ambar (box date: March 2025) is one of the newest Cohibas to come out of Cuba and it stunned us with its body, balance and resonance. The unique 53 ring gauge ended up being a very effective thickness to communicate all that the Cohiba blend has to offer: a bold core of oak and caramel surrounded by creamy, precise almond notes and an elegant fruit finish. The pigtail cap is a nod to the Lancero, the very first cigar to ever bear the Cohiba name."
   ],
-  "by": null,
+  "by": "Gregory Mottola",
+  "duration": 96,
   "video": "XzpH5Lj6",
   "prof": [
    [0.0436,0.3986,0.6329],
@@ -197,7 +199,8 @@ window.CA_TOP25 = [
    "This is not a big cigar (it’s skinny, only a 38 ring gauge) but it has enormous flavor. Sweet in spots (you might think of s’mores around a campfire) and tannic in others (heavy on the oak), it may leave you wondering how such a small smoke can deliver so much flavor.",
    "Tatuajes have been on our Top 25 list again and again, but this is the first time one has ranked so high."
   ],
-  "by": null,
+  "by": "David Savona",
+  "duration": 90,
   "video": "9lCK9wUG",
   "prof": [
    [0.0,0.2671,0.69],
@@ -280,7 +283,8 @@ window.CA_TOP25 = [
   "note": [
    "Legend has it that the Cuesta-Rey brand was once the official cigar of the King of Spain. That was in the late 1800s, back when it was made with Cuban tobacco. The brand eventually ended up in the hands of J.C. Newman Cigar Co., Tampa’s oldest cigarmaker, and today it’s produced in the Dominican Republic by Arturo Fuente. It wasn’t until 2002 that J.C. Newman created the Centro Fino Sungrown line, looking to add a bolder blend to the Cuesta-Rey portfolio. \n     \nThe name references the Sumatra-seed wrapper from Ecuador. “Sungrown” refers to the tobacco grown out in the open sunlight, which makes the leaf stronger and darker. “Centro Fino” is the middle of the tobacco plant from where the tobacco was culled. Too high on the stalk and the tobacco is too dark. Too low and the leaf is too light. J.C. Newman likens the central part of the plant to a center cut of beef—more even in shape, texture and overall consistency. We loved the Pyramid No. 9 for its ability to convey rich, nutty layers with every puff, all accented by notes of honey, nougat, chocolate and a big, buttery cashew finish."
   ],
-  "by": null,
+  "by": "Gregory Mottola",
+  "duration": 86,
   "video": "T5KA5ga0",
   "prof": [
    [0.0,0.2014,0.7671],
@@ -364,7 +368,8 @@ window.CA_TOP25 = [
    "The Cuban Trinidad brand has been positioned internationally as a prestigious luxury cigar. In the United States, the brand has been a bit of a sleeper—that is, until recent years. The trademark for U.S. sale and distribution is owned by Altadis U.S.A., and the company has made some very smart decisions in its effort to bolster Trinidad’s image. In charge of the task was Rafael Nodal, vice president of product capability for Altadis U.S.A.’s parent company, Tabacalera USA. He brought some excitement to the brand by jazzing up the packaging and turning the line into a series, each one made with a different wrapper. The Espíritu Series No. 3 features Mexican San Andrés cover leaf.",
    "To make it all work, Nodal turned to A.J. Fernandez in Nicaragua, who not only grows the tobacco in the country’s fertile regions, but produces the cigars as well. Mexican wrapper leaf and Nicaraguan tobacco tend to blend well together, and you see the combination in many premium cigars. This was especially true for the Trinidad Espíritu Series No. 3 Belicoso, a harmonious assemblage of leaf that produces a dense and hearty smoke beautifully balanced by sweet aspects of toasted vanilla, nougat, brown sugar and toffee."
   ],
-  "by": null,
+  "by": "Gregory Mottola",
+  "duration": 90,
   "video": "orFohPum",
   "prof": [
    [0.0,0.2386,0.7271],
@@ -451,7 +456,8 @@ window.CA_TOP25 = [
    "While most cigars have one binder leaf, this one has two of them, one from Mexico and the other Nicaraguan. The filler is a mix of Honduran and Nicaraguan tobacco, and it’s all held together by an Ecuadoran wrapper. The result is lots of ground coffee, leather and hickory notes, with just a touch of spicy black pepper.",
    "Price is not taken into consideration when we rate cigars (the reviewers don’t know the price, producer, blend or any other potentially prejudicial detail) but with cigar prices trending ever higher, seeing one that performs this well for less than $12 is considerably appealing."
   ],
-  "by": null,
+  "by": "David Savona",
+  "duration": 78,
   "video": "K8YTw7oL",
   "prof": [
    [0.0179,0.3786,0.6157],
@@ -535,7 +541,8 @@ window.CA_TOP25 = [
    "When you think of cigars and the tobacco-growing countries they come from, it’s unlikely that Haiti comes to mind, and yet, this island nation is at the center of Nasser The Goat By A.J. Fernandez. The cigar started as a retailer exclusive for Nasser’s Cigar Lounge in Pétion-Ville outside of Haiti’s capital city. Word eventually got out and A.J. Fernandez started offering The Goat to the U.S. market. We’re certainly glad he did. With the exception of the Mexican San Andrés wrapper, all the tobacco in The Goat was grown in Nicaragua by Fernandez.",
    "His farms in Estelí tend to produce some pretty powerful leaves, but this cigar leans more toward sweetness than strength—not that this is a mild smoke. Far from it, but there is plenty of finesse and harmony here. The thoughtful blend from Estelí, Condega and Jalapa combines with the Mexican wrapper for a delightfully complex profile of chocolate-covered almonds, vanilla, earth and coffee. It builds to a fancy finish of raisin and coconut rum cake. Fernandez makes cigars for other companies, many of which appear frequently on the Top 25 list, but this is the first year that an A.J. Fernandez-branded cigar has made it to the Top 10."
   ],
-  "by": null,
+  "by": "Gregory Mottola",
+  "duration": 80,
   "video": "umy7HccI",
   "prof": [
    [0.0,0.21,0.7557],
@@ -620,7 +627,8 @@ window.CA_TOP25 = [
    "We usually don’t consider Regional Editions for our Top 25 because their distribution is so limited. But this Diplomaticos Genios (which has a retail price of $29 and a box date of September 2024) is made for Phoenicia Trading A.A. in Cyprus, which is one of the world’s largest Cuban cigar distributors. The company’s reach is massive, spanning many countries, making this limited edition not quite as limited as others.",
    "Light one up and you’re instantly rewarded with big flavor, starting with a bit of sweetness (caramel, peaches, autumn apples) complemented by the tannins of tea, cigar box and earth. It comes in numbered cabinets of 50 (4,000 were produced), and when you have one, you’ll want to reach into that big box again and again."
   ],
-  "by": null,
+  "by": "David Savona",
+  "duration": 99,
   "video": "I3UIV9vD",
   "prof": [
    [0.0214,0.31,0.6329],
@@ -703,7 +711,8 @@ window.CA_TOP25 = [
   "note": [
    "The story of Fuente’s OpusX line is now cigar legend. It was the cigar that everyone said couldn’t be done. It was a cigar of defiance and determination. And now, 30 years after its release, the cigar is as relevant today as it was when it first came onto the scene. What makes it unusual is the Dominican wrapper. The Dominican Republic had never been known for producing wrapper-quality tobacco, but Carlos “Carlito” Fuente Jr. set out to change that when a Parisian retailer dismissed him as being a mere “assembler of tobaccos” and not a cigarmaker producing true blends of origin. He eventually found the right seeds and the right plot of land, now dubbed Chateau de La Fuente. While OpusX is a strong cigar full of leather and spice, Angel’s Share is a milder version. The wrappers are lighter in color, as they were taken from the middle of the tobacco plant rather than the top, resulting in a leaf that isn’t as strong or as dark due to less sun exposure. This blend puts sweet notes of licorice, wood and baking spices in the spotlight, along with touches of leather and a charming intonation of honey flecked with red pepper flakes—a subtle, spicy reminder that we’re still smoking an OpusX."
   ],
-  "by": null,
+  "by": "Gregory Mottola",
+  "duration": 95,
   "video": "6xWO7fee",
   "prof": [
    [0.0,0.2471,0.7271],
@@ -787,7 +796,8 @@ window.CA_TOP25 = [
    "The Ferio Tego brand is relatively new in the cigar world. The market is filled with brands that have been around for decades (some even more than a century), but Ferio Tego didn’t appear until 2021. It’s a passion project, born of a partnership between Michael Herklots and Brendon Scott, who previously worked together at Nat Sherman International. Nat Sherman was a venerable New York City cigar shop dating back to 1930. Herklots was brought on to invigorate and rework the company’s cigar blends, which he did in 2011. But Nat Sherman was sold in 2017 to a cigarette giant, and in September 2020, the company folded the cigar operations and closed the iconic Nat Sherman Townhouse in midtown Manhattan. Herklots and Scott (formerly the CFO of Nat Sherman) decided to bring those cigar brands back under a new name called Ferio Tego.",
    "Timeless was one of the former Nat Sherman cigars that became part of the new Ferio Tego umbrella. This particular cigar, made by the Plasencia family in Nicaragua, is one of its newest sizes, a toro shape added in the fall of 2024. Beautiful in appearance, and made entirely from Nicaraguan tobacco leaves, the smoke is strong, resonant and memorable. Notes of rich toffee, cocoa powder and toasty marshmallow come together in harmony, with a big and nutty finish."
   ],
-  "by": null,
+  "by": "David Savona",
+  "duration": 84,
   "video": "ATPqLxY3",
   "prof": [
    [0.0,0.2357,0.75],
@@ -870,7 +880,7 @@ window.CA_TOP25 = [
   "note": [
    "Drew Estate was once only known for “infused” cigars but that changed in 2007 with Liga Privada No. 9, Spanish for “private blend.” Prized for its power, Liga Privada was expanded in 2009 with the T52 line, which retains No. 9’s internal tobacco blend but swaps the Connecticut broadleaf wrapper for dark Connecticut Habano that has been stalk-cut—meaning the entire plant is chopped, then speared and hung in a barn. Liga Privada’s signature power is condensed in this slim Corona Viva, densely layered with notes of earth and caramel and enlivened by baking spices such as cinnamon and clove before a finish of malt and stewed white raisin."
   ],
-  "by": null,
+  "by": "Thomas Pappalardo",
   "video": null,
   "prof": [
    [0.0,0.2329,0.7357],
@@ -953,7 +963,7 @@ window.CA_TOP25 = [
   "note": [
    "General Cigar Co. has diversified its Macanudo portfolio far beyond the popular, yet mild, Macanudo Café line, which is often synonymous with the brand. Take Macanudo Emissary France, released in 2025 as a follow-up to Macanudo Emissary España. Like the España, Emissary France is made from a blend defined by uncommon tobacco: filler leaf from southwestern France. The remaining fillers are a combination of Connecticut broadleaf, Dominican Piloto and Brazilian Arapiraca, held together by a broadleaf binder and an Ecuador Habano wrapper. The unique blend shines in this Churchill, a dark cigar that marries bold notes of leather and black pepper with sweeter impressions of coffee bean and cocoa."
   ],
-  "by": null,
+  "by": "Garrett Rutledge",
   "video": null,
   "prof": [
    [0.0,0.2157,0.7329],
@@ -1036,7 +1046,7 @@ window.CA_TOP25 = [
   "note": [
    "In 1994, Litto Gomez and Ines Lorenzo-Gomez opened a cigar factory in Santiago, Dominican Republic. It was a new venture for them, and their first cigars were very mild. Three decades after, the couple is still in the cigar business, and they have built a reputation for making full-bodied blends. The company grows its own tobacco, hearty Dominican leaf strengthened and tested by the dry, hot and windy climate of La Canela. That powerful tobacco is an ingredient in this chisel-shaped figurado, along with some aged binder leaf from Cotuí, Dominican Republic, and a wrapper of Ecuadoran Sumatra. The result is rich, opulent smoke layered in leather, coffee and coconut, with some clove that scents the long finish."
   ],
-  "by": null,
+  "by": "David Savona",
   "video": null,
   "prof": [
    [0.0,0.1614,0.8129],
@@ -1119,7 +1129,7 @@ window.CA_TOP25 = [
   "note": [
    "Rafael Nodal and A.J. Fernandez have a knack for making magic together. The duo has collaborated on many high-performing smokes, including 2019’s Cigar of the Year. Nodal, brand owner of Aging Room, joined forces with the Nicaraguan cigarmaker once again to craft the Concerto line, the third blend in the Aging Room Quattro Nicaragua series. The box-pressed, double-tapered Impromptu is wrapped in a hybrid leaf of Criollo ’98 tobacco, and shows a peppery core with notes of cinnamon, nutmeg and orange peel before the spicy finish."
   ],
-  "by": null,
+  "by": "Garrett Rutledge",
   "video": null,
   "prof": [
    [0.0,0.2643,0.7243],
@@ -1202,7 +1212,7 @@ window.CA_TOP25 = [
   "note": [
    "To kickstart the new millennium, Davidoff of Geneva released a one-off series of commemorative Millennium perfectos. In 2001, Davidoff followed up with the Millennium Blend Series and the brand continues to impress more than two decades later. According to Davidoff, the company blenders smoked 300 different versions before settling on the final cigar. The star here is the wrapper, a proprietary hybrid leaf grown in Ecuador that Davidoff refers to as “151.” Cigars from the Millennium Blend Series are darker than typical Davidoffs, and stronger too, especially the Piramides, which offers a richly layered array of maple candy, coffee bean and dark chocolate tones. Hints of oak and mocha beautifully frame the baking spice finish."
   ],
-  "by": null,
+  "by": "Thomas Pappalardo",
   "video": null,
   "prof": [
    [0.0,0.2014,0.7529],
@@ -1285,7 +1295,7 @@ window.CA_TOP25 = [
   "note": [
    "Since Kyle Gellis started Warped Cigars, his smokes have frequently placed on our Top 25 list, most recently taking the No. 23 spot last year. In 2024, the cigarmaker expanded his operation, creating a new company that bears his family name, known as Gellis Family Cigars. The family label started with two brands, and one excelled in our blind tastings. Called Saunter, the single-size line consists of a robusto with a Connecticut-seed wrapper from Ecuador, Ecuadoran binder and filler from Nicaragua and the Dominican Republic, where the cigar is produced. Saunter delivers a balanced, hearty profile with a nutty core that’s supplemented by some woody undercurrents and a reverberating sweetness."
   ],
-  "by": null,
+  "by": "Garrett Rutledge",
   "video": null,
   "prof": [
    [0.0429,0.3471,0.6643],
@@ -1368,7 +1378,7 @@ window.CA_TOP25 = [
   "note": [
    "Birthday celebrations in the cigar world are not uncommon, but they normally fall on even-numbered years. Viaje wanted to do something different. Its Fifteen Plus Two and a Half Anniversary Silver not only celebrates an odd anniversary in the company’s history (17 years in business), but was also the best Viaje we’ve smoked in recent history. This box-pressed toro is produced by Aganorsa Leaf in Nicaragua and covered in a Nicaraguan Criollo wrapper. The cigar is as festive in flavor as it is in theme, as this is a nutty smoke with notes of gingerbread, caramel and Christmas cake. Touches of candied orange peel and nutmeg precede the buttercream finish."
   ],
-  "by": null,
+  "by": "Gregory Mottola",
   "video": null,
   "prof": [
    [0.0,0.2014,0.7871],
@@ -1451,7 +1461,7 @@ window.CA_TOP25 = [
   "note": [
    "When Oliva Cigar Co. released Serie V in 2007, the brand was not only the company’s most full-bodied offering to date, but it showcased the complexity of Nicaraguan tobacco. The V stands for vigoroso, or “strong” in Spanish. Serie V evolved in 2012 with the Melanio line, an elegantly blended cigar in an Ecuadoran Sumatra wrapper. The box-pressed Maduro line takes Melanio into darker territory with a Mexican wrapper. It gives the cigar an alternative yet equally polished character that’s clearly rendered in the Robusto size, which shows a core of dark chocolate, raisin and caramel underscored by a mineral quality from first puff to last."
   ],
-  "by": null,
+  "by": "Thomas Pappalardo",
   "video": null,
   "prof": [
    [0.095,0.3071,0.6557],
@@ -1534,7 +1544,7 @@ window.CA_TOP25 = [
   "note": [
    "While Cuban brands such as Cohiba or Montecristo are quite well-known to even novices in the cigar world, Sancho Panza might be new for some. It’s understandable as it’s not only a very small brand in the Habanos portfolio but it comes in only one regular-production size, the Belicoso. Despite this small share of the marketplace, its approachable price point and assertive strength have cemented its place in the hearts of aficionados. Every puff of this small belicoso (box date: April 2025) is powerful, yet intensely dessert-like, carrying decadently sandwiched layers of chocolate, honey-roasted peanut and toffee, sprinkled with assorted dried fruits such as cherry, raisin and fig."
   ],
-  "by": null,
+  "by": "Thomas Pappalardo",
   "video": null,
   "prof": [
    [0.0193,0.3557,0.65],
@@ -1617,7 +1627,7 @@ window.CA_TOP25 = [
   "note": [
    "A cult cigar of the early aughts, OneOff disappeared for a while, making a brief, rather undignified act as a catalog brand. In 2018, OneOff was purchased and restored (one could even say rescued) by Dion Giolito of Illusione Cigars. He’s done a splendid job, especially with the OneOff Black Toro, a size that was released last summer. The brand used to be called Black & Tan but was recently shortened to simply Black. Giolito says OneOff Black is made with a tobacco type practically uncultivated in Nicaragua, but says no more. Less of a secret is the cigar’s brilliant, sweet-and-spicy array of marzipan, white pepper, leather and hearty grains."
   ],
-  "by": null,
+  "by": "Gregory Mottola",
   "video": null,
   "prof": [
    [0.0,0.2186,0.7586],
@@ -1700,7 +1710,7 @@ window.CA_TOP25 = [
   "note": [
    "Christian Eiroa started C.L.E. in 2012, four years after he and his family sold the Camacho brand to Davidoff. Eiroa recently revamped his flagship C.L.E. brand, paring down the cigar lines to be named after their wrappers. He also introduced a new line called C.L.E. Maduro, which debuted in late spring of 2025. It retains the same core blend as the other flagship cigars, with Honduran binder and filler tobaccos from Colombia and Honduras. But unlike its counterparts, it’s finished with a dark Mexican San Andrés wrapper. The 50x5 is a full-bodied smoke with a spicy core of red pepper, cinnamon and ginger that’s supplemented by hints of leather and hearty wood."
   ],
-  "by": null,
+  "by": "Garrett Rutledge",
   "video": null,
   "prof": [
    [0.0871,0.2271,0.75],
@@ -1783,7 +1793,7 @@ window.CA_TOP25 = [
   "note": [
    "Nick Melillo has a passion for history, which is evident across the brands in his Foundation Cigar Co. portfolio. Take his Olmec line, which honors the ancient Olmec civilization of Mesoamerica, which once ruled over Mexico’s San Andrés region, nowadays known for superb maduro wrapper. Olmec debuted in 2022 and is made by A.J. Fernandez in Nicaragua, with a Claro and Maduro variety, the latter made with wrapper from San Andrés. The Olmec Maduro Grande caught the attention of our tasting panel this year. This strong and complex cigar delivers rich layers of earth, spice and coffee bean that harmonize before a black cherry finish."
   ],
-  "by": null,
+  "by": "Garrett Rutledge",
   "video": null,
   "prof": [
    [0.0,0.1757,0.8129],
@@ -1866,7 +1876,7 @@ window.CA_TOP25 = [
   "note": [
    "Since its launch in 2003, Ashton Distributor’s La Aroma de Cuba brand has expanded over the years with multiple offshoots for all different tastes and styles but sometimes you just can’t beat the original. Made in Nicaragua by My Father Cigars, this Robusto from the core line is composed of a Connecticut broadleaf wrapper draped over Nicaraguan binders and fillers. The smoke is as strong as it is complex with its ample draw and burn delivering opulent notes of roasted peanut and toasted chestnut, along with some intriguing hints of licorice and minerals adding further dimension. Plus, with a price tag of only $7.25 apiece, it’s an absolute steal."
   ],
-  "by": null,
+  "by": "Thomas Pappalardo",
   "video": null,
   "prof": [
    [0.0386,0.3157,0.5414],
@@ -1949,7 +1959,7 @@ window.CA_TOP25 = [
   "note": [
    "When you’ve been in the cigar business for more than 120 years, it’s a delicate process balancing tradition with modernity. One of La Aurora’s newest creations is Fuerte Sol, the first of the four-part Family Creed Series, which intends to appeal to the modern smoker but honor the company’s storied past. The name Fuerte Sol (“strong sun”) is inspired by the motto of the León family that runs the company: “We are a proud family of rural origin, forged with persistent work under a strong sun.” That hard work certainly paid off in the Robusto, which offers an assortment of oak, nuts and leather that crescendos with a delicious note of caramel on the finish."
   ],
-  "by": null,
+  "by": "Thomas Pappalardo",
   "video": null,
   "prof": [
    [0.0914,0.2586,0.5929],
@@ -2032,7 +2042,7 @@ window.CA_TOP25 = [
   "note": [
    "Aladino is a smaller cigar brand that has been on the market for nearly 10 years. It was created by industry veteran Julio Eiroa, who’s known for bringing Cuban Corojo-seed tobacco to the Jamastran Valley in Honduras. The brand’s 85th Aniversario line—named for Eiroa’s 85th birthday, not the age of the brand—debuted earlier this year with a Robusto and Toro size. The line was originally meant to celebrate his 80th birthday, but the company waited until Eiroa felt the blend was right, and it appears to be a wise decision. The Toro, a Honduran puro, is a comforting smoke, with notes of almond paste and baking spices before a long finish reminiscent of a freshly baked cookie."
   ],
-  "by": null,
+  "by": "Garrett Rutledge",
   "video": null,
   "prof": [
    [0.0,0.2129,0.75],

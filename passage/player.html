@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Cigar Aficionado film</title>
+  <style>
+    html,body { margin:0; height:100%; color:#eee6d5; background:#121813; font:16px/1.5 system-ui,sans-serif; }
+    main { height:100%; } main>.jwplayer { width:100% !important; height:100% !important; }
+    p { padding:18px; } a { color:inherit; }
+  </style>
+</head>
+<body><main><p role="status">Loading the film…</p></main>
+<script>
+  // This frame is created only by an explicit press on a film's play button.
+  const identity = /^#([a-zA-Z0-9]{8})-([a-zA-Z0-9]{8})$/.exec(location.hash || "#" + window.name);
+  const host = document.querySelector("main");
+  if (identity) {
+    const [, media, player] = identity;
+    const slot = document.createElement("div");
+    slot.id = "botr_" + media + "_" + player + "_div";
+    host.append(slot);
+    const tag = document.createElement("script");
+    tag.src = "https://cdn.jwplayer.com/players/" + media + "-" + player + ".js";
+    const status = host.querySelector("p");
+    function fallback() {
+      const link = document.createElement("a");
+      link.href = "https://www.cigaraficionado.com/video/" + media;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = "Watch this film on Cigar Aficionado ↗";
+      status.replaceChildren(link);
+    }
+    tag.onerror = fallback;
+    tag.onload = () => {
+      let attempts = 0;
+      function connect() {
+        const jw = window.jwplayer?.(slot.id);
+        if (jw && typeof jw.once === "function" && typeof jw.play === "function") {
+          const start = () => { status.hidden = true; jw.play(); };
+          if (jw.getState?.()) start();
+          else jw.once("ready", start);
+          jw.on("setupError", fallback);
+        } else if (++attempts < 100) setTimeout(connect, 100);
+        else fallback();
+      }
+      connect();
+    };
+    host.append(tag);
+  } else host.textContent = "Choose a film from the Top 10.";
+</script>
+</body>
+</html>

@@ -1,3 +1,7 @@
+import { live, year } from "./catalog.js";
+import { sponsor } from "./partners.js";
+import { films, screeningRoom, mountFilm } from "./films.js";
+import { enableFlexAds } from "./flex-ads.js";
 import { inspect, leaveInspection } from "./inspection.js";
 import { cameraPose, screenPoint, distanceAt } from "./space.js";
 import { lightGlass } from "./glass.js";
@@ -70,6 +74,7 @@ let photoOrigin = null,
   panelTransition = null,
   photoRail = null,
   stopRail = null,
+  disposeAds = null,
   disposeReader = null;
 history.scrollRestoration = "manual";
 
@@ -112,11 +117,17 @@ function buildCabinets() {
     })
     .join("");
   const archived = preview === null;
-  const year = archived ? 2025 : 2026;
+  $("introPartner").innerHTML = sponsor();
+  $("introFilm").hidden = !films(preview).length;
   document.title = "Top 25 Cigar Lounge · " + year + " · Cigar Aficionado";
-  $("welcomeCopy").textContent = archived
+  $("welcomeCopy").textContent = live
+    ? (window.CA_EDITION_UNAVAILABLE ? "The latest rankings couldn’t load. Visit Release week for the official edition." :
+      completed(preview) ? "The Top 25 Cigars of 2026, from the Cigar of the Year to No. 25." :
+      records.size ? "The 2026 countdown is underway. " + records.size + " of 25 cigars revealed." :
+      "The 2026 countdown begins December 14. Five days, five humidor cabinets.")
+    : archived
     ? "Explore the 2025 collection, one humidor cabinet at a time."
-    : "Enter the Top 25 of 2026. Preview the December 21–25 releases with the published 2025 cigars.";
+    : "Preview the December 14–18 rollout with the published 2025 collection.";
   active = -1;
 }
 
@@ -429,7 +440,7 @@ function photoFlight(origin) {
 function syncModelButton() {
   const model = body.querySelector('[data-photo="model"]');
   if (!model) return;
-  model.hidden = !camera || motion.matches;
+  model.hidden = !camera || motion.matches || records.get(Number(model.closest(".review-photo").dataset.rank))?.relief === false;
   if (model.hidden && model.getAttribute("aria-pressed") === "true")
     body.querySelector('[data-photo="profile"]').click();
   photoRail?.align(false);
@@ -470,11 +481,14 @@ function openPanel(kind, rank) {
   panelTransition?.cancel();
   photoRail?.dispose();
   photoRail = null;
+  disposeAds?.();
+  disposeAds = null;
   disposeReader?.();
   disposeReader = null;
   leaveInspection();
   currentPanel = id;
   syncViewSwitch(kind === "gallery");
+  if (kind === "films") body.innerHTML = screeningRoom(preview, rank);
   if (kind === "week") body.innerHTML = releaseWeek(preview);
   if (kind === "gallery") {
     body.innerHTML = gallery(preview);
@@ -510,6 +524,7 @@ function openPanel(kind, rank) {
     history.replaceState({ ...history.state, humidorOpen: true }, "");
   }
   if (kind === "review") body.innerHTML = tasting(rank);
+  disposeAds = enableFlexAds(body, panel);
   panel.scrollTop = kind === "gallery" ? galleryTop : 0;
   if (kind === "review" || kind === "reveal") {
     disposeReader = enableTasting(panel);
@@ -531,6 +546,8 @@ function closePanel() {
   panelTransition?.cancel();
   photoRail?.dispose();
   photoRail = null;
+  disposeAds?.();
+  disposeAds = null;
   disposeReader?.();
   disposeReader = null;
   if (currentPanel === "gallery") {
@@ -557,6 +574,11 @@ function route(smooth = false) {
   const [mode, key, place, detail] = location.hash.slice(1).split("/");
   if (["gallery", "index", "list"].includes(mode)) {
     openPanel("gallery");
+    return;
+  }
+  if (mode === "films") {
+    const list = films(preview);
+    openPanel("films", list.find((c) => c.rank === Number(key))?.rank || list[0]?.rank);
     return;
   }
   if (mode === "week") {
@@ -640,6 +662,8 @@ document.addEventListener("click", (event) => {
     event.altKey
   )
     return;
+  const play = event.target.closest("[data-play]");
+  if (play) { mountFilm(play); return; }
   const a = event.target.closest("a");
   if (a && !a.target && a.origin === location.origin && a.pathname === location.pathname) {
     event.preventDefault();
@@ -710,11 +734,11 @@ document.addEventListener("click", (event) => {
     const mode = button.dataset.photo,
       box = button.closest(".review-photo");
     const macro = box.querySelector(".band-view"),
-      img = macro.querySelector("img");
+      img = macro?.querySelector("img");
     if (mode === "band" && !img.getAttribute("src")) img.src = img.dataset.src;
     const photo = box.querySelector(".profile-shot");
     photo.hidden = mode === "band";
-    macro.hidden = mode !== "band";
+    if (macro) macro.hidden = mode !== "band";
     box.querySelector(".turn-view").hidden = mode !== "model";
     box.querySelectorAll("[data-photo]").forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
     photoRail?.align();

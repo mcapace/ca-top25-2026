@@ -44,9 +44,9 @@ function photos(c, profileURL, bandURL, mask) {
     <img class="profile-shot" src="${profileURL}" alt="Full profile of ${name}" width="1400" height="350">
     <div class="band-view" hidden><img data-src="${bandURL}" style="clip-path:${mask}" alt="Close-up of the original ${name} band" width="520" height="520"></div>
     <div class="turn-view" hidden><div class="model-stage"></div>
-      <label class="turn-control">Turn <input type="range" min="-48" max="48" value="0" step="1" aria-label="Rotate the cigar in 3D"></label></div>
+      <label class="turn-control">Tilt <input type="range" min="-16" max="16" value="0" step="1" aria-label="Tilt the photographed cigar in 3D"></label></div>
     <div class="photo-tools"><div class="photo-switch" role="group" aria-label="Inspect the cigar">
-      <button type="button" data-photo="profile" aria-pressed="true">Full cigar</button><button type="button" data-photo="model" aria-pressed="false" hidden>Turn in 3D</button><button type="button" data-photo="band" aria-pressed="false">Band detail</button>
+      <button type="button" data-photo="profile" aria-pressed="true">Full cigar</button><button type="button" data-photo="model" aria-pressed="false" hidden>Tilt in 3D</button><button type="button" data-photo="band" aria-pressed="false">Band detail</button>
     </div></div></div>`;
 }
 

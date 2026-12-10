@@ -178,6 +178,9 @@
 .review-photo .photo-switch button {
   min-height: 44px;
 }
+.review-photo .model-stage {
+  bottom: 101px;
+}
 .review-photo .turn-control {
   bottom: 63px;
 }
@@ -469,6 +472,9 @@
   .review-photo .band-view {
     top: 36%;
     width: 55%;
+  }
+  .review-photo .model-stage {
+    bottom: 85px;
   }
   .review-photo .turn-control {
     bottom: 51px;

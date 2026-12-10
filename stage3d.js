@@ -1,115 +1,279 @@
-/* The 3D viewer in the detail panel ("Turn it in 3D").
-
-   Used for manual inspection and the scroll-driven No. 1 reveal. Each cigar is built from its one side
-   photograph: the silhouette in data.js (`prof`, see tools/profiles.py) becomes
-   a body of revolution and the photo is projected back onto it. Nothing is
-   drawn or invented, but the far side is a mirror image, so rotation is
-   limited to the photographed side. */
+// The archive supplies one side photograph. Its alpha channel defines the outline
+// at every angle. Only the inside of the photographed wrapper has relief.
 import * as T from "./vendor/three.module.min.js";
 
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const radians = Math.PI / 180;
+const yawLimit = 16 * radians;
+const pitchLimit = 8 * radians;
+const clamp = T.MathUtils.clamp;
+
+function surface(image) {
+  const width = 256;
+  const aspect = image.height / image.width;
+  const height = Math.max(1, Math.round(width * aspect));
+  const sample = document.createElement("canvas");
+  sample.width = width;
+  sample.height = height;
+  const context = sample.getContext("2d", { willReadFrequently: true });
+  context.drawImage(image, 0, 0, width, height);
+  const pixels = context.getImageData(0, 0, width, height).data;
+  const top = new Int16Array(width).fill(height);
+  const bottom = new Int16Array(width).fill(-1);
+  let left = width,
+    right = -1;
+  for (let x = 0; x < width; x++) {
+    for (let y = 0; y < height; y++) {
+      if (pixels[(y * width + x) * 4 + 3] < 128) continue;
+      top[x] = Math.min(top[x], y);
+      bottom[x] = y;
+    }
+    if (bottom[x] >= 0) {
+      left = Math.min(left, x);
+      right = x;
+    }
+  }
+  const geometry = new T.PlaneGeometry(1, aspect, 128, Math.max(16, Math.ceil(height / 2)));
+  const uv = geometry.attributes.uv;
+  const position = geometry.attributes.position;
+  for (let i = 0; i < uv.count; i++) {
+    const x = uv.getX(i) * (width - 1);
+    const column = Math.round(x);
+    const y = (1 - uv.getY(i)) * (height - 1);
+    const thickness = bottom[column] - top[column];
+    const inset = Math.min(y - top[column], bottom[column] - y);
+    if (inset <= 2 || thickness <= 0) continue;
+    // The cap, foot and outer contour all stay on the original image plane.
+    const along = Math.min(x - left, right - x) / Math.max(1, right - left);
+    const endGuard = T.MathUtils.smoothstep(along, 0.075, 0.2);
+    const rim = T.MathUtils.smoothstep(inset, 2, 6);
+    const cross = (2 * y - bottom[column] - top[column]) / thickness;
+    position.setZ(i, ((0.4 * thickness) / width) * (1 - cross * cross) * endGuard * rim);
+  }
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+const vertexShader = `
+  varying vec2 photoUV;
+  varying vec3 reliefNormal;
+  void main() {
+    photoUV = uv;
+    reliefNormal = normal;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }`;
+
+const fragmentShader = `
+  uniform sampler2D photograph;
+  uniform vec2 lightOffset;
+  varying vec2 photoUV;
+  varying vec3 reliefNormal;
+  void main() {
+    vec4 ink = texture2D(photograph, photoUV);
+    vec3 normal = normalize(reliefNormal);
+    vec3 source = vec3((0.5 - photoUV.x) * 0.6, 0.5, 1.0);
+    float rest = max(0.0, dot(normal, normalize(source)));
+    float light = max(0.0, dot(normal, normalize(source + vec3(lightOffset, 0.0))));
+    gl_FragColor = vec4(ink.rgb * (1.0 + 0.38 * (light - rest)), ink.a);
+    #include <colorspace_fragment>
+  }`;
 
 export function createStage({
   cigars,
   reduced,
-  textureForRank = (rank) => `assets/c${rank}.webp`,
+  textureForRank = (rank) => `assets/k${rank}.webp`,
   onTextureReady,
+  onTextureError,
   resolutionScale = 1
 }) {
-  let disposed = false;
+  const ranks = new Set(cigars.map((cigar) => cigar.rank));
   const weak = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
   const renderer = new T.WebGLRenderer({ alpha: true, antialias: !weak });
-  renderer.setPixelRatio(Math.min(weak ? 1.5 : 2, (devicePixelRatio || 1) * resolutionScale));
-  const el = renderer.domElement; el.className = "stage-canvas"; el.setAttribute("aria-hidden", "true");
-  const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 0.1, 80);
-  scene.add(new T.HemisphereLight(0xffffff, 0x8a8a86, 2.2));
-  const key = new T.DirectionalLight(0xffffff, 1.6); key.position.set(2, 4, 6); scene.add(key);
-  const pivot = new T.Group(), orient = new T.Group(); orient.rotation.z = -Math.PI / 2; pivot.add(orient); scene.add(pivot);
+  renderer.setPixelRatio(Math.min(weak ? 1.5 : 2, devicePixelRatio * resolutionScale));
+  const canvas = renderer.domElement;
+  canvas.className = "stage-canvas";
+  canvas.setAttribute("aria-hidden", "true");
+  const camera = new T.OrthographicCamera(-0.5, 0.5, 0.5, -0.5, 0.1, 10);
+  camera.position.z = 2;
+  const scene = new T.Scene();
+  const uniforms = { photograph: { value: null }, lightOffset: { value: new T.Vector2() } };
+  const material = new T.ShaderMaterial({
+    uniforms,
+    vertexShader,
+    fragmentShader,
+    transparent: true,
+    depthWrite: false
+  });
+  const loader = new T.TextureLoader();
+  const cache = new Map();
+  const textureBudget = weak ? 3 : 6;
+  let disposed = false,
+    host = null,
+    active = null,
+    rank = 0,
+    paintedRank = 0;
+  let yaw = 0,
+    pitch = 0,
+    lightX = 0,
+    lightY = 0,
+    raf = 0,
+    margin = 1;
+  let width = 0,
+    height = 0;
 
-  const cache = new Map(), loader = new T.TextureLoader();
-  function model(rank) {
-    if (cache.has(rank)) return cache.get(rank);
-    const c = cigars.find((x) => x.rank === rank), P = c.prof, S = 48, n = P.length;
-    const span = P[n - 1][0] - P[0][0], len = c.len * 0.66, toR = len / (4 * span), mid = (P[0][0] + P[n - 1][0]) / 2;
-    // Smooth thickness along the body so a band's edge does not read as a dent; leave the tapered ends alone.
-    const sm = (k, i) => { if (i < 3 || i > n - 7) return P[i][k]; let a = 0; for (let d = -3; d <= 3; d++) a += P[i + d][k]; return a / 7; };
-    const rings = P.map(([x], i) => { const t = sm(1, i), b = sm(2, i); return { y: ((x - mid) / span) * len, r: ((b - t) / 2) * toR, u: x, c: (t + b) / 2, rf: (b - t) / 2 }; });
-    const last = rings[n - 1];
-    for (let k = 1; k <= 5; k++) { const a = (k / 5) * 1.5708; rings.push({ y: last.y + Math.sin(a) * last.r * 0.7, r: last.r * Math.cos(a), u: P[n - 3][0], c: last.c, rf: last.rf * Math.cos(a) * 0.6 }); }
-    const pos = [], uv = [], idx = [];
-    rings.forEach((g) => { for (let j = 0; j <= S; j++) { const a = (j / S) * 6.2832, cx = Math.cos(a); pos.push(g.r * cx, g.y, g.r * Math.sin(a)); uv.push(g.u, 1 - (g.c + g.rf * 0.975 * cx)); } });
-    for (let i = 0; i < rings.length - 1; i++) for (let j = 0; j < S; j++) { const a = i * (S + 1) + j, b = a + S + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
-    const geo = new T.BufferGeometry(); geo.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); geo.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
-    const mat = new T.MeshStandardMaterial({ color: 0x6a4a34, roughness: 0.8 });
-    const m = { group: new T.Group(), len };
-    m.group.add(new T.Mesh(geo, mat));
-    loader.load(textureForRank(rank), (tex) => {
-      if (disposed) {
-        tex.dispose();
+  function queue() {
+    if (!disposed && !raf && host && rank && !document.hidden) raf = requestAnimationFrame(paint);
+  }
+  function free(entry) {
+    entry.mesh.geometry.dispose();
+    entry.texture.dispose();
+  }
+  function trimCache() {
+    for (const [key, entry] of cache) {
+      if (cache.size <= textureBudget) break;
+      if (entry && entry !== active && key !== rank) {
+        cache.delete(key);
+        free(entry);
+      }
+    }
+  }
+  function load(key) {
+    // Leave the DOM photograph visible while the WebGL texture is in flight.
+    cache.set(key, null);
+    function fail() {
+      if (disposed) return;
+      cache.set(key, false);
+      onTextureError?.(key);
+    }
+    loader.load(
+      textureForRank(key),
+      (texture) => {
+        if (disposed) return texture.dispose();
+        try {
+          const geometry = surface(texture.image);
+          texture.colorSpace = T.SRGBColorSpace;
+          texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+          cache.set(key, { mesh: new T.Mesh(geometry, material), texture });
+          trimCache();
+          queue();
+        } catch {
+          texture.dispose();
+          fail();
+        }
+      },
+      undefined,
+      fail
+    );
+  }
+  function paint(time) {
+    raf = 0;
+    if (!host?.isConnected || !rank) return;
+    if (!cache.has(rank)) load(rank);
+    const entry = cache.get(rank);
+    if (!entry) return;
+    if (active !== entry) {
+      if (active) scene.remove(active.mesh);
+      active = entry;
+      scene.add(entry.mesh);
+      // Mark a revisited photograph as recent, including a swipe back in the gallery.
+      cache.delete(rank);
+      cache.set(rank, entry);
+      trimCache();
+      uniforms.photograph.value = entry.texture;
+    }
+    const w = host.clientWidth,
+      h = host.clientHeight;
+    if (!w || !h) return;
+    if (w !== width || h !== height) {
+      renderer.setSize(w, h, false);
+      width = w;
+      height = h;
+    }
+    const aspect = w / h;
+    const photoAspect = entry.texture.image.width / entry.texture.image.height;
+    const halfWidth = (margin * Math.max(1, aspect / photoAspect)) / 2;
+    camera.right = halfWidth;
+    camera.left = -halfWidth;
+    camera.top = halfWidth / aspect;
+    camera.bottom = -camera.top;
+    camera.updateProjectionMatrix();
+    const turn = clamp(yaw + (reduced ? 0 : 0.02 * Math.sin(time / 1600)), -yawLimit, yawLimit);
+    entry.mesh.rotation.set(pitch, turn, turn * 0.12);
+    uniforms.lightOffset.value.set(
+      (0.68 * turn) / yawLimit + lightX * 0.52,
+      (0.28 * turn) / yawLimit + (0.4 * pitch) / pitchLimit + lightY * 0.42
+    );
+    renderer.render(scene, camera);
+    if (paintedRank !== rank) {
+      paintedRank = rank;
+      onTextureReady?.(rank);
+    }
+    if (!reduced) queue();
+  }
+  function visibility() {
+    if (document.hidden) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    } else queue();
+  }
+  const sizes = new ResizeObserver(queue);
+  document.addEventListener("visibilitychange", visibility);
+  return {
+    setHost(name, node) {
+      sizes.disconnect();
+      host?.classList.remove("live");
+      host = node || null;
+      paintedRank = 0;
+      if (!host) {
+        canvas.remove();
         return;
       }
-      tex.colorSpace = T.SRGBColorSpace;
-      tex.anisotropy = 8;
-      mat.map = tex;
-      mat.color.set(0xffffff);
-      mat.needsUpdate = true;
-      onTextureReady?.(rank);
-      kick();
-    });
-    cache.set(rank, m); return m;
-  }
-
-  let host = null, rank = 0, yaw = -0.35, pitch = 0.12, vel = 0, raf = 0, size = [0, 0];
-  function kick() { if (!disposed && !raf && host && rank && !document.hidden) raf = requestAnimationFrame(frame); }
-  function visibility() { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else kick(); }
-  document.addEventListener("visibilitychange", visibility);
-  addEventListener("resize", kick);
-  function frame(ms) {
-    raf = 0;
-    if (!host || !rank || !host.isConnected) return;
-    const w = host.clientWidth, h = host.clientHeight;
-    if (w && h) {
-      if (w !== size[0] || h !== size[1]) { size = [w, h]; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
-      const m = model(rank);
-      if (orient.children[0] !== m.group) { orient.clear(); orient.add(m.group); }
-      cam.position.set(0, 0, (m.len * 1.12) / (2 * Math.tan((cam.fov * Math.PI) / 360) * cam.aspect));
-      yaw = clamp(yaw + vel, -1.05, 1.05); vel *= 0.9;
-      pivot.rotation.set(pitch, yaw + (reduced ? 0 : Math.sin(ms / 1400) * 0.05), 0);
-      renderer.render(scene, cam);
-    }
-    if (!reduced) kick();
-  }
-  return {
-    setHost(_name, node) { if (host) host.classList.remove("live"); host = node || null; size = [0, 0]; if (host) { host.appendChild(el); host.classList.add("live"); kick(); } else el.remove(); },
-    setViewer(r) { rank = r || 0; yaw = -0.35; vel = 0; kick(); },
-    setViewYaw(rad) { yaw = clamp(rad, -1.05, 1.05); vel = 0; kick(); },
-    setViewPose(turn, roll) {
-      yaw = clamp(turn, -1.05, 1.05);
-      pitch = clamp(roll, -0.65, 0.65);
-      vel = 0;
-      kick();
+      margin = name === "lounge" || name === "viewer" ? 1.06 : 1;
+      host.appendChild(canvas);
+      host.classList.add("live");
+      sizes.observe(host);
+      queue();
+    },
+    setViewer(next) {
+      rank = ranks.has(next) ? next : 0;
+      if (cache.get(rank) === false) cache.delete(rank);
+      yaw = pitch = 0;
+      paintedRank = 0;
+      queue();
+    },
+    setViewYaw(value) {
+      yaw = clamp(value, -yawLimit, yawLimit);
+      queue();
+    },
+    setViewPose(turn, tilt) {
+      yaw = clamp(turn, -yawLimit, yawLimit);
+      pitch = clamp(tilt, -pitchLimit, pitchLimit);
+      queue();
+    },
+    setLight(x, y) {
+      lightX = clamp(x, -1, 1);
+      lightY = clamp(y, -1, 1);
+      queue();
+    },
+    viewYaw: () => yaw,
+    nudge(_name, dx) {
+      yaw = clamp(yaw + dx * 0.0022, -yawLimit, yawLimit);
+      queue();
     },
     dispose() {
       disposed = true;
       cancelAnimationFrame(raf);
+      sizes.disconnect();
       document.removeEventListener("visibilitychange", visibility);
-      removeEventListener("resize", kick);
       host?.classList.remove("live");
       host = null;
-      el.remove();
-      for (const { group } of cache.values()) {
-        group.traverse((object) => {
-          if (!object.isMesh) return;
-          object.material.map?.dispose();
-          object.material.dispose();
-          object.geometry.dispose();
-        });
+      canvas.remove();
+      for (const entry of cache.values()) {
+        if (entry) free(entry);
       }
       cache.clear();
+      material.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
-    },
-    viewYaw: () => yaw,
-    nudge(_name, dx) { vel += dx * 0.0022; kick(); },
+    }
   };
 }

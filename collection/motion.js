@@ -1,5 +1,5 @@
-// Keep the photographed side facing the reader in both renderers. WebGL
-// lights the measured silhouette, while the gallery moves its position in depth.
+// Keep the photographed side facing the reader. Pointer and scroll move the light
+// across the wrapper while the gallery moves the photo through the studio.
 export function lightPhotograph(card, cigars, initialRank, photo) {
   const studio = card.querySelector(".studio");
   const product = studio.querySelector(".product");
@@ -19,22 +19,13 @@ export function lightPhotograph(card, cigars, initialRank, photo) {
     attempted = false,
     revision = 0;
   let activeRank = initialRank;
-  const textured = new Set();
 
   function release() {
     revision++;
-    textured.clear();
     product.classList.remove("in-3d");
     model?.dispose();
     model = null;
     attempted = false;
-  }
-  function showTexture(rank, version) {
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        if (version === revision && activeRank === rank && textured.has(rank)) product.classList.add("in-3d");
-      })
-    );
   }
   async function loadModel() {
     attempted = true;
@@ -51,14 +42,13 @@ export function lightPhotograph(card, cigars, initialRank, photo) {
         reduced: true,
         textureForRank: photo,
         onTextureReady(rank) {
-          if (version !== revision) return;
-          textured.add(rank);
-          if (activeRank === rank) showTexture(rank, version);
+          if (version === revision && activeRank === rank) product.classList.add("in-3d");
         }
       });
       model.setViewer(activeRank);
       model.setHost("collection", host);
       model.setViewPose(0, 0);
+      queue();
       host.querySelector("canvas").addEventListener(
         "webglcontextlost",
         () => {
@@ -86,6 +76,7 @@ export function lightPhotograph(card, cigars, initialRank, photo) {
     const set = (name, value, unit) => studio.style.setProperty(name, value.toFixed(3) + unit);
     set("--travel-x", x * 5, "px");
     set("--travel-y", y * 3 + walk * Math.min(50, box.height * 0.1), "px");
+    model?.setLight(x, y + walk * 0.65);
     if (interacted && !attempted) loadModel();
     if (Math.abs(targetX - x) + Math.abs(targetY - y) > 0.003) queue();
   }
@@ -148,7 +139,6 @@ export function lightPhotograph(card, cigars, initialRank, photo) {
     product.classList.remove("in-3d");
     model?.setViewer(rank);
     model?.setViewPose(0, 0);
-    if (textured.has(rank)) showTexture(rank, revision);
     interacted = true;
     queue();
   };

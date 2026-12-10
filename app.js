@@ -365,8 +365,8 @@
       </div>
       <div class="d-photo lit" id="dPhoto" style="--m:url(assets/k${c.rank}.webp)"><img src="assets/k${c.rank}.webp" alt="${esc(c.name)}" width="1400" height="350"></div>
       <div class="d-turn" id="dTurn" hidden>
-        <label for="turnRange">Rotate</label><input type="range" id="turnRange" min="-60" max="60" step="1" value="-20" aria-label="Rotate the cigar">
-        <small>Built from the one photograph, so the far side is a mirror image.</small>
+        <label for="turnRange">Rotate</label><input type="range" id="turnRange" min="-16" max="16" step="1" value="0" aria-label="Rotate the cigar">
+        <small>Drag to move the light across the photographed wrapper.</small>
       </div>
       <div class="d-acts">
         ${has3d || c.spin ? `<button class="pill" type="button" id="turnBtn" aria-pressed="false" aria-controls="dTurn"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 12c0-2.2 3.6-4 8-4s8 1.8 8 4-3.6 4-8 4m0 0 2.5-2.5M12 16l2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg> <span>${c.spin ? "Turn it" : "Turn it in 3D"}</span></button>` : ""}

@@ -1,9 +1,7 @@
 import { profile } from "./collection.js";
 
-// Reuse the measured profiles and photographed-side geometry from the original
-// viewer. Load Three.js only when a reader chooses to inspect a model.
+// Load the photo relief only when a reader opens the interactive view.
 let viewer, loading, box, drag;
-const textured = new Set();
 const radians = Math.PI / 180;
 
 export function leaveInspection() {
@@ -14,14 +12,20 @@ export function leaveInspection() {
 }
 
 function revealTexture(rank) {
-  textured.add(rank);
   if (box && Number(box.dataset.rank) === rank) box.classList.add("model-ready");
+}
+
+function lostContext() {
+  if (box) box.querySelector('[data-photo="profile"]').click();
+  viewer?.dispose();
+  viewer = loading = null;
 }
 
 function setAngle(degrees) {
   if (!box || !viewer) return;
-  const value = Math.round(Math.max(-48, Math.min(48, degrees)));
-  box.querySelector(".turn-control input").value = value;
+  const input = box.querySelector(".turn-control input");
+  const value = Math.round(Math.max(Number(input.min), Math.min(Number(input.max), degrees)));
+  input.value = value;
   viewer.setViewYaw(value * radians);
 }
 export async function inspect(node) {
@@ -34,7 +38,10 @@ export async function inspect(node) {
         cigars: window.CA_TOP25,
         reduced: true,
         textureForRank: profile,
-        onTextureReady: revealTexture
+        onTextureReady: revealTexture,
+        onTextureError(rank) {
+          if (box && Number(box.dataset.rank) === rank) box.querySelector('[data-photo="profile"]').click();
+        }
       })
     );
     viewer = await loading;
@@ -44,7 +51,6 @@ export async function inspect(node) {
     viewer.setViewer(rank);
     viewer.setHost("lounge", host);
     setAngle(0);
-    if (textured.has(rank)) node.classList.add("model-ready");
 
     // Range input is the keyboard and single-tap alternative to dragging.
     node.querySelector(".turn-control input").oninput = (event) => setAngle(Number(event.target.value));
@@ -71,17 +77,14 @@ export async function inspect(node) {
         drag.active = true;
         host.setPointerCapture(event.pointerId);
       }
-      setAngle(drag.angle + (dx * 100) / host.clientWidth);
+      const range = node.querySelector(".turn-control input");
+      setAngle(drag.angle + (dx * (range.max - range.min) * 1.5) / host.clientWidth);
     };
     host.onpointerup = host.onpointercancel = () => {
       drag = null;
     };
     const canvas = host.querySelector("canvas");
-    canvas.onwebglcontextlost = () => {
-      if (!box) return;
-      box.querySelector('[data-photo="model"]').hidden = true;
-      box.querySelector('[data-photo="profile"]').click();
-    };
+    canvas.addEventListener("webglcontextlost", lostContext, { once: true });
   } catch {
     if (box !== node) return;
     node.querySelector('[data-photo="model"]').hidden = true;

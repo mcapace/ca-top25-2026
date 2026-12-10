@@ -467,9 +467,7 @@ img {
 }
 .model {
   position: absolute;
-  inset: -4%;
-  width: 108%;
-  height: 108%;
+  inset: 0;
   opacity: 0;
   pointer-events: none;
 }

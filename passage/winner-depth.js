@@ -132,8 +132,8 @@ export function enableWinnerDepth(panel, sequence, reduced) {
     set("--lounge-y", px(-lift * 26));
     set("--velvet-y", (38 + lift * 3.5 + story * 4).toFixed(2) + "%");
     set("--viewport-cut", px(compact ? Math.min(scroll, m.height - m.strip) : 0));
-    yaw = -0.07 * lift + 0.44 * arc + 0.39 * story;
-    pitch = 0.1 - 0.26 * lift + 0.55 * story;
+    yaw = -0.045 * lift + 0.25 * arc + 0.24 * story;
+    pitch = 0.04 - 0.12 * lift + 0.2 * story;
     model?.setViewPose(yaw, pitch);
     if (progress > 0.035 && !modelStarted) loadModel();
   }

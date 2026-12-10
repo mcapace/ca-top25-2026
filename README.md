@@ -49,7 +49,7 @@ The **Sync public Top 25** workflow polls every 20 minutes from 7:11 a.m. throug
 
 ### Neptune Cigars
 
-The light and dark logo artwork comes from Neptune’s official site (`/heritage/logo.png` and `/heritage/logo-dark.png`). The 2026 lounge credits Neptune as presenting sponsor. The archive labels the placement as a beta sponsor preview. Editorial ratings and sponsor links have separate placements.
+The light and dark logo artwork comes from Neptune’s official site (`/heritage/logo.png` and `/heritage/logo-dark.png`). Both lounge editions display “Presented by” alongside the Neptune Cigars logo. Editorial ratings and sponsor links have separate placements.
 
 After Neptune confirms it carries the exact cigar, open **Actions → Sync public Top 25 → Run workflow** on GitHub. Enter the rank and exact product URL to publish the link. The same form can remove a link. From a checkout, run the command below and commit `partners/neptune.json` to main. The link is keyed by edition and published cigar slug. Use `--remove` in place of `--url` to withdraw it. Missing entries show only the presenting credit.
 

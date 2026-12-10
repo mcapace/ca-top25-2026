@@ -1,10 +1,9 @@
 import { esc } from "./html.js";
 import { mediaURL } from "./media.js";
-import { live } from "./catalog.js";
 
 export function sponsor(dark = true) {
   const logo = mediaURL("partners/neptune-logo" + (dark ? "-dark" : "") + ".png");
-  return `<a class="sponsor-lockup" href="https://www.neptunecigar.com/" target="_blank" rel="sponsored noopener"><span>${live ? "Presented by" : "Beta sponsor preview"}</span><img src="${logo}" width="388" height="201" alt="Neptune Cigars"></a>`;
+  return `<a class="sponsor-lockup" href="https://www.neptunecigar.com/" target="_blank" rel="sponsored noopener"><span>Presented by</span><img src="${logo}" width="388" height="201" alt="Neptune Cigars"></a>`;
 }
 
 export function retailerLink(record) {

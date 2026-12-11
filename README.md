@@ -42,6 +42,10 @@ Previous studies are preserved at `/editorial.html`, `/edition/newspaper.html` a
 
 ## Operating the 2026 beta
 
+### Analytics
+
+The hosted 2026 lounge, 2025 archive and alternate collection use Cigar Aficionado’s Google Tag Manager container, `GTM-TMBRMD`. Each sets the data-layer channel to `Top 25` before loading the container. GTM manages Cookiebot and the publisher’s Google Analytics tags. Tag Assistant can connect to `https://lounge.cigaraficionado.com/` to check the installation.
+
 ### Links between the two sites
 
 The production lounge hostname is `lounge.cigaraficionado.com`. Once it serves the lounge over HTTPS, the legacy 2026 landing page can place this same-tab link beside the rankings heading.
@@ -86,4 +90,4 @@ The legacy tags use Google Ad Manager network **4054**. The inventory and capita
 | Review | Same as above | sidebox_1 / 8 | Desktop tasting-note rail |
 | Review | Same as above | sidebox_3 / 10 | Below cigar details |
 
-Open `/2025/?ads=preview#review/10` or `/2025/?ads=preview#gallery` for labeled, container-sized placement proofs. Proof mode generates no display-ad requests. Public beta delivery is initially off. For paid delivery, Ad Ops adds the final hostname to the publisher’s Cookiebot domain group, confirms the inventory and fills in the group ID and delivery switch in `passage/flex-ads.js`. Live mode uses the publisher’s consent gate (including limited ads and GPC), sets its existing pos/tile/rb targeting, and destroys slots on navigation. Empty slots collapse.
+Open `/2025/?ads=preview#review/10` or `/2025/?ads=preview#gallery` for labeled, container-sized placement proofs. Proof mode generates no display-ad requests for these slots. Public beta delivery is initially off. For paid delivery, Ad Ops confirms the final hostname in the publisher’s Cookiebot domain group, confirms the inventory and switches on delivery in `passage/flex-ads.js`. Live mode uses the publisher’s consent gate (including limited ads and GPC), sets its existing pos/tile/rb targeting, and destroys slots on navigation. Empty slots collapse.

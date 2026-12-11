@@ -42,6 +42,9 @@ def stylesheet(path):
 
 def build():
     html = (ROOT / "2025/index.html").read_text(encoding="utf-8")
+    # The downloadable edition works offline and does not send analytics.
+    html = re.sub(r"^ *<!-- (Google Tag Manager(?: \(noscript\))?) -->.*?<!-- End \1 -->\n",
+                  "", html, flags=re.MULTILINE | re.DOTALL)
     # Inline assets need no preload or additional requests.
     html = re.sub(r'  <link rel="preload"[^>]*>\n', "", html)
     html = re.sub(r'<link rel="stylesheet" href="/?([^"]+)">',

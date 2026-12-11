@@ -1,5 +1,5 @@
-// Ad Ops can enable the publisher's existing gate once the beta origin is in its CMP domain group.
-const delivery = { enabled: false, cookiebotGroup: "" };
+// The publisher's GTM container supplies Cookiebot. Ad Ops enables paid delivery after domain setup.
+const delivery = { enabled: false };
 const paths = {
   index: "/4054/CigarAficionado.Top25.NEW/Top25.Homepage.New",
   review: "/4054/CigarAficionado.Top25.New"
@@ -20,7 +20,7 @@ function preview() {
   return new URLSearchParams(location.search).get("ads") === "preview";
 }
 function liveDelivery() {
-  return document.documentElement.dataset.edition === "2026" && delivery.enabled && delivery.cookiebotGroup;
+  return document.documentElement.dataset.edition === "2026" && delivery.enabled;
 }
 export function adSlot(section, position) {
   if (!preview() && !liveDelivery()) return "";
@@ -34,11 +34,6 @@ function startDelivery() {
   if (initialized) return;
   initialized = true;
   const gt = window.googletag = window.googletag || { cmd: [] };
-  const cmp = document.createElement("script");
-  cmp.src = "https://consent.cookiebot.com/uc.js";
-  cmp.id = "Cookiebot";
-  cmp.dataset.cbid = delivery.cookiebotGroup;
-  document.head.append(cmp);
   const gate = document.createElement("script");
   gate.src = "https://www.cigaraficionado.com/js/ad-consent-gate.js";
   document.head.append(gate);

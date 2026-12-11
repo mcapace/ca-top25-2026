@@ -46,7 +46,7 @@ Previous studies are preserved at `/editorial.html`, `/edition/newspaper.html` a
 The production lounge hostname is `lounge.cigaraficionado.com`. Once it serves the lounge over HTTPS, the legacy 2026 landing page can place this same-tab link beside the rankings heading.
 
 ```html
-<a href="https://lounge.cigaraficionado.com/">Try the Cigar Lounge (beta)</a>
+<a href="https://lounge.cigaraficionado.com/">Try the new Cigar Lounge (beta)</a>
 ```
 
 On a published review, use `https://lounge.cigaraficionado.com/#review/{rank}`, substituting its numeric rank once that review is available in the lounge. The lounge’s **Classic Top 25** link opens the matching publisher review from a tasting or winner reveal, and the year’s rankings from the room, gallery, films or calendar.

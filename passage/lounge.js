@@ -105,10 +105,11 @@ function buildCabinets() {
   document.title = "Top 25 Cigar Lounge · " + year + " · Cigar Aficionado";
   let welcome = "Explore the 2025 collection, from the Cigar of the Year to No. 25.";
   if (live) {
-    welcome = "Explore the 2026 beta. The countdown begins December 14 with Nos. 10, 9 and 8.";
-    if (records.size) welcome = "The 2026 beta countdown is underway. " + records.size + " of 25 cigars revealed.";
-    if (byRank) welcome = "Explore all 25 cigars in the 2026 beta, from the Cigar of the Year to No. 25.";
-    if (window.CA_EDITION_UNAVAILABLE) welcome = "The latest reviews couldn’t load. Visit Classic Top 25 for the current release.";
+    let release = "The first cabinet opens December 14 with Nos. 10, 9 and 8.";
+    if (records.size) release = "Open the humidor to explore the latest releases (" + records.size + " of 25).";
+    if (byRank) release = "Explore all 25 cigars, from the Cigar of the Year to No. 25.";
+    if (window.CA_EDITION_UNAVAILABLE) release = "The latest reviews couldn’t load. Visit Classic Top 25 for the current release.";
+    welcome = "Our new beta site runs alongside the classic Top 25. " + release;
   }
   $("welcomeCopy").textContent = welcome;
   active = -1;

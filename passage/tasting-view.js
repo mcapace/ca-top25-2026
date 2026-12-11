@@ -1,4 +1,4 @@
-import { year, records, cabinetHash } from "./catalog.js";
+import { year, records, cabinetHash, classicUrl } from "./catalog.js";
 import { screen, hasFilm, filmSource } from "./films.js";
 import { sponsor, retailerLink } from "./partners.js";
 import { adSlot } from "./flex-ads.js";
@@ -113,7 +113,7 @@ export function renderTasting(c, day, profileURL, bandURL, mask, opening = "") {
       ${opening ? `<section class="reveal-inspection" aria-label="Inspect ${esc(c.name)}">${inspector}</section>` : ""}
       ${adSlot("review", "sidebox_3")}
       <footer class="reader-footer"><a href="${cabinetHash(day)}/${c.rank}">View this cabinet <i class="ui-arrow" aria-hidden="true"></i></a>
-        <a href="https://www.cigaraficionado.com/top25cigar/${encodeURIComponent(c.slug)}" target="_blank" rel="noopener">Original review ↗</a>
+        <a href="${esc(classicUrl(c))}">Original review ↗</a>
         ${next && next.rank !== c.rank ? `<a href="#review/${next.rank}">Next review · No. ${next.rank} →</a>` : ""}</footer>
     </div></div></article>`;
 }

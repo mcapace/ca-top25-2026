@@ -1,5 +1,5 @@
 import { esc } from "./html.js";
-import { days, records, dayOf, pad, profile, band, released, byRank, year, live, rankRange, cabinetLabel, cabinetHash } from "./catalog.js";
+import { days, records, dayOf, pad, profile, band, released, byRank, year, live, rankRange, cabinetLabel, cabinetHash, classicUrl } from "./catalog.js";
 import { bandMask } from "../edition/band-mask.js";
 import { sponsor } from "./partners.js";
 import { adSlot } from "./flex-ads.js";
@@ -165,7 +165,7 @@ export function galleryResults(query) {
   );
 }
 export function editionLinks() {
-  return `<footer class="edition-links"><nav aria-label="Editions"><a href="${live ? "/2025/" : "/"}">${live ? "Explore the 2025 archive" : "Visit the 2026 beta"} ↗</a><a href="https://www.cigaraficionado.com/top25/${year}" target="_blank" rel="noopener">Official ${year} rankings ↗</a></nav></footer>`;
+  return `<footer class="edition-links"><nav aria-label="Editions"><a href="${live ? "/2025/" : "/"}">${live ? "Explore the 2025 archive" : "Visit the 2026 beta"} ↗</a><a href="${classicUrl()}">Official ${year} rankings ↗</a></nav></footer>`;
 }
 export function releaseWeek() {
   const state = window.CA_EDITION_UNAVAILABLE ? "Visit the official edition for the latest published reviews."

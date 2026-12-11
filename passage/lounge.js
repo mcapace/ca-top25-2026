@@ -1,6 +1,6 @@
 import {
   live, year, days, records, dayOf, pad, byRank, released,
-  rankRange, cabinetHash, cabinetLabel, normalizeArchiveLink
+  rankRange, cabinetHash, cabinetLabel, classicUrl, normalizeArchiveLink
 } from "./catalog.js";
 import { sponsor } from "./partners.js";
 import { films, screeningRoom, mountFilm } from "./films.js";
@@ -102,14 +102,13 @@ function buildCabinets() {
   }
   const showFilms = films().length > 0;
   $("introFilm").hidden = !showFilms;
-  if ($("introOfficial")) $("introOfficial").hidden = showFilms;
   document.title = "Top 25 Cigar Lounge · " + year + " · Cigar Aficionado";
   let welcome = "Explore the 2025 collection, from the Cigar of the Year to No. 25.";
   if (live) {
     welcome = "Explore the 2026 beta. The countdown begins December 14 with Nos. 10, 9 and 8.";
     if (records.size) welcome = "The 2026 beta countdown is underway. " + records.size + " of 25 cigars revealed.";
     if (byRank) welcome = "Explore all 25 cigars in the 2026 beta, from the Cigar of the Year to No. 25.";
-    if (window.CA_EDITION_UNAVAILABLE) welcome = "The latest reviews couldn’t load. Visit the official rankings for the current release.";
+    if (window.CA_EDITION_UNAVAILABLE) welcome = "The latest reviews couldn’t load. Visit Classic Top 25 for the current release.";
   }
   $("welcomeCopy").textContent = welcome;
   active = -1;
@@ -424,11 +423,12 @@ function syncModelButton() {
     body.querySelector('[data-photo="profile"]').click();
   photoRail?.align(false);
 }
-function syncViewSwitch(galleryOpen) {
+function syncViewSwitch(galleryOpen, cigar) {
   const head = document.querySelector(".dialog-head");
-  const slot = galleryOpen ? head : stage.querySelector(".mast");
+  const slot = panel.open ? head : stage.querySelector(".mast");
   if (viewSwitch.parentElement !== slot)
-    slot.insertBefore(viewSwitch, galleryOpen ? $("closePanel") : slot.querySelector(".week-link"));
+    slot.insertBefore(viewSwitch, panel.open ? $("closePanel") : slot.querySelector(".week-link"));
+  $("classicNav").href = classicUrl(cigar);
   const roomLink = $("roomNav"),
     galleryLink = viewSwitch.querySelector('a[href="#gallery"]');
   const selected = galleryOpen ? galleryLink : roomLink;
@@ -466,7 +466,7 @@ function openPanel(kind, rank) {
   disposeReader = null;
   leaveInspection();
   currentPanel = id;
-  syncViewSwitch(kind === "gallery");
+  syncViewSwitch(kind === "gallery", kind === "review" || kind === "reveal" ? records.get(rank) : null);
   if (kind === "films") body.innerHTML = screeningRoom(rank);
   if (kind === "week") body.innerHTML = releaseWeek();
   if (kind === "gallery") {

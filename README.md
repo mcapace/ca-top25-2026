@@ -41,6 +41,18 @@ Previous studies are preserved at `/editorial.html`, `/edition/newspaper.html` a
 
 ## Operating the 2026 beta
 
+### Links between the two sites
+
+The production lounge hostname is `lounge.cigaraficionado.com`. Once it serves the lounge over HTTPS, the legacy 2026 landing page can place this same-tab link beside the rankings heading.
+
+```html
+<a href="https://lounge.cigaraficionado.com/">Try the Cigar Lounge (beta)</a>
+```
+
+On a published review, use `https://lounge.cigaraficionado.com/#review/{rank}`, substituting its numeric rank once that review is available in the lounge. The lounge’s **Classic Top 25** link opens the matching publisher review from a tasting or winner reveal, and the year’s rankings from the room, gallery, films or calendar.
+
+### Importing reviews
+
 The legacy editorial site is the source of record. Install the import dependencies with `python -m pip install -r tools/import-requirements.txt`. Run `python tools/import_top25.py` to sync 2026, or append `--check` to validate the pages and photographs without writing an edition. For a rehearsal against all 25 published 2025 pages, use `python tools/import_top25.py --year 2025 --check --output /tmp/top25-rehearsal`.
 
 The importer starts at the published year index, follows its review links, verifies the edition and ranking and applies the New York calendar in `editions/2026/calendar.json`. It stores the complete editorial paragraphs and credit, score, price and currency as published, blend and size, source URLs, photographs and the publisher’s Top 10 player when present. A later run picks up corrections and late videos. A missing page or an unreadable image retains the last good review. Images are content-addressed and the manifest is replaced after its files are ready. A review can open independently of other cigars in its cabinet.

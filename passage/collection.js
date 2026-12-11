@@ -5,26 +5,8 @@ import { sponsor } from "./partners.js";
 import { adSlot } from "./flex-ads.js";
 import { films } from "./films.js";
 import { renderTasting } from "./tasting-view.js";
-import { mediaURL } from "./media.js";
 
 const processLink = '<a class="text-link" href="#process">The Top 25 Process</a>';
-const processSteps = [
-  ["The shortlist", "We review the highest-scoring cigars from the past year and assemble a new tasting of only these cigars."],
-  ["Blind tasting", "Repurchase, re-band and then re-smoke the cigars blind—tasters don’t know the identity of the cigar."],
-  ["Head to head", "The top-scoring cigars are then smoked against each other through multiple rounds."],
-  ["The final 25", "A new list of 25 cigars is assembled."]
-];
-
-export function top25Process() {
-  const steps = processSteps.map(([heading, text], index) => {
-    const step = index + 1;
-    return `<li><img src="${mediaURL("assets/process/step" + step + ".png")}" width="438" height="438" alt="">
-      <div><h3><span aria-hidden="true">${step}.</span> ${heading}</h3><p>${text}</p></div></li>`;
-  });
-  return `<section class="panel-wrap process-page"><h2 id="panelTitle" class="panel-title">The <span>Top 25</span> Process</h2>
-    <ol class="process-steps" role="list">${steps.join("")}</ol>
-    <a class="text-link" href="#gallery">Explore the rankings <i class="ui-arrow" aria-hidden="true"></i></a></section>`;
-}
 
 export function doorPlate(day, open) {
   if (byRank) {

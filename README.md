@@ -33,7 +33,7 @@ The 2025 cabinet wall at `/2025/#humidor` opens every group in rank order. For e
 ## Navigation and rendering
 
 - `/#humidor` opens the cabinet wall. `/#gallery` opens the searchable collection. `/#review/1` opens the winner’s tasting. The earlier `/edition/` links carry their day and rank through to the lounge.
-- `/#process` and `/2025/#process` show the four illustrated steps from the classic Top 25. Select **How we choose the Top 25** at either lounge entrance, or open the process from the galleries or the 2026 release calendar.
+- `/#process` and `/2025/#process` show the four illustrated steps from the classic Top 25. Select **How we choose the Top 25** at either lounge entrance, or open the process from the galleries or the 2026 release calendar. The original drawings assemble as each step comes into view. Reduced-motion and data-saver modes show the finished illustrations immediately.
 - Scrolling, direct cabinet links, left and right arrow keys, and previous and next controls all navigate the room. Native vertical touch scrolling works alongside horizontal dragging.
 - WebGL projects the lounge and cabinet photographs onto depth meshes. Camera translation separates the front table, leather chairs and back wall. A CSS photographic view is ready on first paint and handles unavailable or lost WebGL. Reduced motion uses stationary cuts, a static door selector and the same photographs.
 - The lounge uses the locally served upright variable font Zalando Sans. Its width changes with the approach to a cabinet. The font license is in `passage/OFL.txt`.

@@ -10,9 +10,10 @@ import { cameraPose, screenPoint, distanceAt } from "./space.js";
 import { lightGlass } from "./glass.js";
 import { enableCaustics, selectionLens } from "./optics.js";
 import { enableTasting } from "./tasting-view.js";
+import { top25Process, enableProcess } from "./process.js";
 import {
   orderedDays, doorPlate, winnerReveal, createCabinet,
-  fillTray, gallery, galleryResults, releaseWeek, top25Process, tasting
+  fillTray, gallery, galleryResults, releaseWeek, tasting
 } from "./collection.js";
 
 const $ = (id) => document.getElementById(id);
@@ -507,6 +508,7 @@ function openPanel(kind, rank) {
   if (kind === "review") body.innerHTML = tasting(rank);
   disposeAds = enableFlexAds(body, panel);
   panel.scrollTop = kind === "gallery" ? galleryTop : 0;
+  if (kind === "process") disposeReader = enableProcess(panel, motion);
   if (kind === "review" || kind === "reveal") {
     disposeReader = enableTasting(panel);
     syncModelButton();

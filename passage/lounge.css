@@ -302,8 +302,15 @@ h1 {
 .action span {
   font-size: 18px;
 }
-.welcome .action {
+.welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
   margin-top: 27px;
+}
+.welcome-actions a {
+  pointer-events: auto;
 }
 
 .console {
@@ -1072,8 +1079,11 @@ body:has(#panel[open]) {
     font-size: 14px;
     line-height: 1.42;
   }
-  .welcome .action {
+  .welcome-actions {
     margin-top: 15px;
+    column-gap: 8px;
+  }
+  .welcome .action {
     min-height: 45px;
     font-size: 13px;
     padding: 0 17px;
@@ -1255,7 +1265,7 @@ body:has(#panel[open]) {
     max-width: 35ch;
     font-size: 13px;
   }
-  .welcome .action {
+  .welcome-actions {
     margin-top: 8px;
   }
   .case-wrap {
@@ -1327,8 +1337,10 @@ body:has(#panel[open]) {
   .welcome h1 {
     font-size: clamp(46px, 12vh, 67px);
   }
-  .welcome .action {
+  .welcome-actions {
     margin-top: 8px;
+  }
+  .welcome .action {
     min-height: 36px;
   }
   .welcome-copy,

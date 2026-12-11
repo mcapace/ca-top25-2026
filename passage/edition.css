@@ -38,7 +38,7 @@
 }
 
 /* The light and dark lockups are the sponsor's two original marks. */
-.intro-partner { margin-top: clamp(17px, 3svh, 36px); }
+.intro-partner { flex-basis: 100%; margin-top: clamp(8px, 1.8svh, 24px); }
 .sponsor-lockup { display: inline-flex; align-items: center; gap: 13px; width: fit-content; color: inherit; text-decoration: none; }
 .sponsor-lockup span { font-size: 12px; font-weight: 500; }
 .sponsor-lockup img { width: auto; height: 43px; object-fit: contain; }
@@ -153,7 +153,7 @@
 .flex-ad[hidden] { display:none; }
 @media (max-width: 850px) { .cinema-layout { grid-template-columns: 1fr; } }
 @media (max-width: 700px) {
-  .intro-partner { margin-top: 12px; }
+  .intro-partner { margin-top: 6px; }
   .sponsor-lockup img { height: 34px; }
   .edition-links { margin-top: 34px; }
   .story-chapters { column-gap: 15px; }
@@ -164,8 +164,14 @@
   .cinema-credit .sponsor-lockup { padding-inline-start: 14px; }
 }
 @media (max-height: 520px) and (orientation: landscape) {
-  .intro-partner { display: inline-block; vertical-align: middle; margin: 12px 0 0 12px; }
+  .welcome { width: calc(100% - 2 * var(--pad)); }
+  .welcome-copy { max-width: 52ch; }
+  .intro-partner { flex-basis: auto; margin: 0; }
   .intro-partner .sponsor-lockup img { height: 30px; }
+}
+@media (max-height: 360px) and (orientation: landscape) {
+  .welcome h1 { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .22em; }
+  .welcome .lounge-name { margin-top: 0; }
 }
 @media (max-height: 680px) and (orientation: portrait) {
   [data-edition="2026"] .wall-intro {
@@ -180,8 +186,15 @@
   .wall-partner .sponsor-lockup img { height: 27px; }
 }
 
-.intro-film { display: inline-flex; align-items: center; gap: 8px; margin-left: 18px; padding: 0 3px; min-height: 44px; color: #fff5e2; font-size: 14px; font-weight: 550; text-shadow: 0 1px 5px #000; }
-.intro-film[hidden] { display: none; }
+.process-action {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 46px; padding: 0 16px; border-radius: 99px;
+  --face-top: #293a30f2; --face-bottom: #142119f5; --rim: #c5baa0b3;
+  font-size: 14px; font-weight: 560; letter-spacing: -.015em;
+}
+.intro-film { display: inline-flex; align-items: center; gap: 8px; padding: 0 3px; min-height: 44px; color: #fff5e2; font-size: 14px; font-weight: 550; text-shadow: 0 1px 5px #000; }
 .intro-film:hover { text-decoration: underline; text-underline-offset: 4px; }
 .film-play::after { content: ""; width: 0; height: 0; border-top: 7px solid transparent; border-bottom: 7px solid transparent; border-left: 12px solid #413621; }
-@media (max-width: 400px) { .intro-film { margin-left: 8px; font-size: 13px; } }
+@media (max-width: 700px) and (orientation: portrait), (max-height: 580px) and (orientation: landscape) {
+  .process-action { min-height: 44px; padding-inline: 12px; }
+}

@@ -12,7 +12,7 @@ import { enableCaustics, selectionLens } from "./optics.js";
 import { enableTasting } from "./tasting-view.js";
 import {
   orderedDays, doorPlate, winnerReveal, createCabinet,
-  fillTray, gallery, galleryResults, releaseWeek, tasting
+  fillTray, gallery, galleryResults, releaseWeek, top25Process, tasting
 } from "./collection.js";
 
 const $ = (id) => document.getElementById(id);
@@ -451,7 +451,7 @@ function openPanel(kind, rank) {
       : null;
   if (currentPanel === "gallery") {
     galleryTop = panel.scrollTop;
-    galleryFocus = document.activeElement?.closest(".gallery-tile")?.getAttribute("href") || null;
+    galleryFocus = document.activeElement?.closest('.gallery-page a[href^="#"]')?.getAttribute("href") || null;
   }
   if (!panel.open) {
     openedFrom = document.activeElement;
@@ -470,6 +470,7 @@ function openPanel(kind, rank) {
   syncViewSwitch(kind === "gallery", kind === "review" || kind === "reveal" ? records.get(rank) : null);
   if (kind === "films") body.innerHTML = screeningRoom(rank);
   if (kind === "week") body.innerHTML = releaseWeek();
+  if (kind === "process") body.innerHTML = top25Process();
   if (kind === "gallery") {
     body.innerHTML = gallery();
     $("search").value = query;
@@ -548,6 +549,10 @@ function route(smooth = false) {
   const [mode, key, place, detail] = location.hash.slice(1).split("/");
   if (["gallery", "index", "list"].includes(mode)) {
     openPanel("gallery");
+    return;
+  }
+  if (mode === "process") {
+    openPanel("process");
     return;
   }
   if (mode === "films") {

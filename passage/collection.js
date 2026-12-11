@@ -5,6 +5,26 @@ import { sponsor } from "./partners.js";
 import { adSlot } from "./flex-ads.js";
 import { films } from "./films.js";
 import { renderTasting } from "./tasting-view.js";
+import { mediaURL } from "./media.js";
+
+const processLink = '<a class="text-link" href="#process">The Top 25 Process</a>';
+const processSteps = [
+  ["The shortlist", "We review the highest-scoring cigars from the past year and assemble a new tasting of only these cigars."],
+  ["Blind tasting", "Repurchase, re-band and then re-smoke the cigars blind—tasters don’t know the identity of the cigar."],
+  ["Head to head", "The top-scoring cigars are then smoked against each other through multiple rounds."],
+  ["The final 25", "A new list of 25 cigars is assembled."]
+];
+
+export function top25Process() {
+  const steps = processSteps.map(([heading, text], index) => {
+    const step = index + 1;
+    return `<li><img src="${mediaURL("assets/process/step" + step + ".png")}" width="438" height="438" alt="">
+      <div><h3><span aria-hidden="true">${step}.</span> ${heading}</h3><p>${text}</p></div></li>`;
+  });
+  return `<section class="panel-wrap process-page"><h2 id="panelTitle" class="panel-title">The <span>Top 25</span> Process</h2>
+    <ol class="process-steps" role="list">${steps.join("")}</ol>
+    <a class="text-link" href="#gallery">Explore the rankings <i class="ui-arrow" aria-hidden="true"></i></a></section>`;
+}
 
 export function doorPlate(day, open) {
   if (byRank) {
@@ -120,7 +140,7 @@ export function gallery() {
   return `<section class="panel-wrap gallery-page"><div class="panel-intro"><div><h2 id="panelTitle" class="panel-title">Top 25 gallery</h2>
     <p class="panel-text">${description}</p></div>
     <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Find a cigar, country or rank" aria-label="Find a cigar, country or rank"></label></div>
-    <div class="gallery-tools">${live ? '<a class="text-link" href="#week">Release calendar ↗</a>' : '<a class="text-link" href="#humidor">Browse the cabinets ↗</a>'}${films().length ? '<a class="text-link" href="#films">Top 10 films ▷</a>' : ""}${sponsor()}</div>
+    <div class="gallery-tools">${live ? '<a class="text-link" href="#week">Release calendar ↗</a>' : '<a class="text-link" href="#humidor">Browse the cabinets ↗</a>'}${processLink}${films().length ? '<a class="text-link" href="#films">Top 10 films ▷</a>' : ""}${sponsor()}</div>
     ${adSlot("index", "billboard_1")}<div id="results"></div>${adSlot("index", "leaderboard_3")}${editionLinks()}</section>`;
 }
 export function galleryResults(query) {
@@ -172,7 +192,7 @@ export function releaseWeek() {
     : records.size + " of 25 cigars published";
   return `<section class="panel-wrap release-page"><div class="week-layout"><div><h2 class="panel-title" id="panelTitle">Release week</h2>
     <p class="panel-text">December 14–18, 2026. Count down to the Cigar of the Year on Thursday. The remaining fifteen follow on Friday.</p>
-    <p class="week-state">${state}</p><div class="week-controls"><a href="/2025/" class="text-link">Explore last year’s cabinets ↗</a></div><div class="week-partner">${sponsor()}</div></div>
+    <p class="week-state">${state}</p><div class="week-controls">${processLink}<a href="/2025/" class="text-link">Explore last year’s cabinets ↗</a></div><div class="week-partner">${sponsor()}</div></div>
     <ol class="week-list">${days.map((day, index) => {
       const open = released(index);
       return `<li><a href="${cabinetHash(day)}"><time class="date-num" datetime="2026-12-${day.date}"><small>Dec</small> ${day.date}</time>

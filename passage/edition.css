@@ -64,6 +64,45 @@
 .edition-links nav a,.gallery-tools a { display: inline-flex; align-items: center; min-height: 44px; color: #eee1c7; font-size: 15px; }
 .gallery-tools { margin: -12px 0 28px; align-items: center; }
 .gallery-tools .sponsor-lockup { margin-inline-start: auto; }
+
+#panel:has(.process-page) { background: #f4f0e7; }
+.process-page { color: #21372b; }
+.process-page .panel-title span { white-space: nowrap; }
+.process-steps {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  list-style: none; padding: 0; margin: clamp(28px, 4vw, 56px) 0 14px;
+  border-block: 1px solid #b6b7a7;
+}
+.process-steps li {
+  padding: clamp(22px, 3vw, 46px) clamp(16px, 2.2vw, 32px);
+  border-inline-start: 1px solid #cdcdbe;
+}
+.process-steps li:first-child { border-inline-start: 0; padding-inline-start: 0; }
+.process-steps img {
+  display: block; width: clamp(106px, 9vw, 146px); height: auto;
+  margin-bottom: clamp(18px, 2vw, 30px);
+}
+.process-steps h3 {
+  font-size: clamp(22px, 2vw, 32px); font-weight: 560;
+  line-height: 1.1; letter-spacing: -.04em;
+}
+.process-steps h3 span { color: #815b39; font-variant-numeric: tabular-nums; }
+.process-steps p { max-width: 38ch; margin-top: 10px; color: #3d493f; font-size: clamp(16px, 1.2vw, 19px); line-height: 1.55; }
+.process-page > .text-link { gap: 9px; color: #294c3a; font-weight: 550; }
+.process-page > .text-link:focus-visible { outline-color: currentColor; }
+@media (max-width: 950px) {
+  .process-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .process-steps li:nth-child(odd) { border-inline-start: 0; padding-inline-start: 0; }
+  .process-steps li:nth-child(n + 3) { border-top: 1px solid #cdcdbe; }
+}
+@media (max-width: 600px) {
+  .process-steps { grid-template-columns: 1fr; }
+  .process-steps li { display: grid; grid-template-columns: clamp(58px, 17vw, 84px) 1fr; align-items: start; gap: 16px; padding-inline: 0; border-inline: 0; }
+  .process-steps li + li { border-top: 1px solid #cdcdbe; }
+  .process-steps img { width: 100%; margin: 0; }
+  .process-steps p { margin-top: 6px; }
+}
+
 .cinema-credit { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 24px; }
 .cinema-credit .sponsor-lockup { border-inline-start: 1px solid #776d54; padding-inline-start: 22px; }
 .pending-specimen { display: grid; place-items: center; color: #e2d5b8; font-size: 13px; }

@@ -52,6 +52,7 @@ def build():
                   lambda m: "<script>" + (ROOT / m[1]).read_text(encoding="utf-8") + "</script>", html)
 
     dynamic = ["passage/lounge.webp", "passage/wall.webp"]
+    dynamic.extend(f"assets/process/step{step}.png" for step in range(1, 5))
     dynamic.extend(f"editions/2025/films/{rank:02}.webp" for rank in range(1, 11))
     for rank in range(1, 26):
         directory = "assets/hi/" if rank <= 2 else "assets/"

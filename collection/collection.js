@@ -1,3 +1,4 @@
+import "../passage/privacy.js";
 import { records, profile, band, pad, normalizeArchiveLink } from "../passage/catalog.js";
 import { esc } from "../passage/html.js";
 import { bandMask } from "../edition/band-mask.js";

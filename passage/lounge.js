@@ -5,6 +5,7 @@ import {
 import { sponsor } from "./partners.js";
 import { films, screeningRoom, mountFilm } from "./films.js";
 import { enableFlexAds } from "./flex-ads.js";
+import { syncPrivacyDialog } from "./privacy.js";
 import { inspect, leaveInspection } from "./inspection.js";
 import { cameraPose, screenPoint, distanceAt } from "./space.js";
 import { lightGlass } from "./glass.js";
@@ -22,6 +23,7 @@ const stage = $("stage"),
   panel = $("panel"),
   body = $("panelBody");
 const viewSwitch = $("viewSwitch");
+const privacyFooter = stage.querySelector(".privacy-footer");
 const viewRail = selectionLens(viewSwitch, '[aria-current="page"]');
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const phone = matchMedia("(max-width:700px) and (orientation:portrait)");
@@ -458,6 +460,7 @@ function openPanel(kind, rank) {
     openedFrom = document.activeElement;
     panel.showModal();
     stage.inert = true;
+    panel.append(privacyFooter);
   }
   panelTransition?.cancel();
   photoRail?.dispose();
@@ -523,6 +526,7 @@ function openPanel(kind, rank) {
   }
   if (kind === "review") photoFlight(photoOrigin);
   photoOrigin = null;
+  syncPrivacyDialog();
 }
 function closePanel() {
   if (!panel.open) return;
@@ -541,6 +545,7 @@ function closePanel() {
   currentPanel = "";
   stage.inert = false;
   panel.close();
+  stage.append(privacyFooter);
   syncViewSwitch(false);
   if (openedFrom?.isConnected && !openedFrom.closest("[inert]")) openedFrom.focus({ preventScroll: true });
   openedFrom = null;
@@ -777,7 +782,7 @@ window.addEventListener("keydown", (event) => {
     event.altKey ||
     event.ctrlKey ||
     event.metaKey ||
-    event.target.closest("input,select,textarea") ||
+    event.target.closest("input,select,textarea,#CybotCookiebotDialog") ||
     !["ArrowLeft", "ArrowRight"].includes(event.key)
   )
     return;

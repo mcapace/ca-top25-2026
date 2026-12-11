@@ -1,0 +1,51 @@
+:root {
+  --privacy-target: 32px;
+  --privacy-height: calc(var(--privacy-target) + env(safe-area-inset-bottom, 0px));
+}
+@media (pointer: coarse) and (min-height: 700px) {
+  :root { --privacy-target: 44px; }
+}
+.privacy-footer {
+  display: grid;
+  place-items: center;
+  padding: 4px 12px calc(4px + env(safe-area-inset-bottom, 0px));
+  background: #141713;
+  color: #dedcd1;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.privacy-footer nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.privacy-footer a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding-inline: 3px;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: #86887c;
+  text-underline-offset: 3px;
+}
+.privacy-footer a:is(:hover, :focus-visible) {
+  color: #fff8e5;
+  text-decoration-color: currentColor;
+}
+.privacy-footer a:focus-visible {
+  outline: 2px solid #edcb84;
+  outline-offset: -2px;
+}
+.stage > .privacy-footer {
+  position: absolute;
+  z-index: 7;
+  inset: auto 0 0;
+  height: var(--privacy-height);
+  padding-block: 0 env(safe-area-inset-bottom, 0px);
+  background: rgb(15 17 14 / 88%);
+}
+.stage > .privacy-footer a {
+  min-height: var(--privacy-target);
+}

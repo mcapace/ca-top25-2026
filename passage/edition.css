@@ -237,6 +237,9 @@
   .welcome h1 { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .22em; }
   .welcome .lounge-name { margin-top: 0; }
 }
+@media (max-height: 680px) {
+  .welcome-actions .intro-partner { flex-basis: auto; margin: 0; }
+}
 @media (max-height: 680px) and (orientation: portrait) {
   [data-edition="2026"] .wall-intro {
     top: calc(var(--header) + 8px); right: var(--pad);

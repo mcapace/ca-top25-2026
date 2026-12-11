@@ -1,4 +1,6 @@
 // Only the archive loads data.js. The public beta reads its own published manifest.
+import "./privacy.js";
+
 const year = Number(document.documentElement.dataset.edition);
 const hosted = location.protocol === "https:";
 async function readJSON(path) {

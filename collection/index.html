@@ -25,6 +25,7 @@
   <link rel="preload" as="font" type="font/woff2" href="../passage/zalando-sans.woff2" crossorigin>
   <link rel="stylesheet" href="../collection/collection.css">
   <link rel="stylesheet" href="../collection/reader.css">
+  <link rel="stylesheet" href="../passage/privacy.css">
   <script defer src="../data.js"></script>
   <script type="module" src="../collection/collection.js"></script>
 </head>
@@ -63,10 +64,10 @@
       <p id="empty" class="message" hidden></p>
     </section>
   </main>
-  <footer class="foot"><div>
+  <nav class="foot" aria-label="Collection links"><div>
     <a href="https://www.cigaraficionado.com/top25/2025">Published 2025 archive <span class="arrow diagonal" aria-hidden="true"></span></a>
     <a href="#top">Back to top <span class="arrow up" aria-hidden="true"></span></a>
-  </div></footer>
+  </div></nav>
   </div>
 
   <div id="readerView" hidden>
@@ -80,6 +81,12 @@
     <main id="readerMain"></main>
   </div>
 
+  <footer class="privacy-footer">
+    <nav aria-label="Privacy">
+      <a href="https://www.cigaraficionado.com/page/privacy-policy#howtoexerciseyourprivacyrights" data-privacy-choices>Your Privacy Choices</a>
+      <a href="https://www.cigaraficionado.com/page/privacy-policy">Privacy Policy</a>
+    </nav>
+  </footer>
   <noscript><p class="no-script"><a href="https://www.cigaraficionado.com/top25/2025">Read the published Top 25 Cigars of 2025</a></p></noscript>
 </body>
 </html>

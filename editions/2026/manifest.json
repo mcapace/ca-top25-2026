@@ -1,4 +1,90 @@
 {
   "year": 2026,
-  "cigars": []
+  "cigars": [
+    {
+      "rank": 8,
+      "slug": "casa-carrillo-allegiance-wingman-2026",
+      "name": "Casa Carrillo Allegiance Wingman",
+      "score": 95,
+      "note": [
+        "The Casa Carrillo Allegiance line is a collaboration between two powerhouses in the premium cigar industry. First, you have Ernesto Perez-Carrillo, who’s been making cigars for more than 55 years. He first gained fame with his Miami-made La Gloria Cubana line, and he’s the blender behind this brand. Then, you have Oliva Cigar Co., the highly efficient cigarmakers and tobacco growers who operate out of Nicaragua. They’re the ones who produce the cigars.",
+        "When Casa Carrillo Allegiance first came out a few years ago, we were a bit surprised. Perez-Carrillo is an independent cigarmaker who produces his own brands in the Dominican Republic. Plus, he’s the guy who other companies go to when they want a good cigar, not the other way around. We were intrigued.",
+        "After going through Oliva’s vast inventory of tobacco, Perez-Carrillo finally came up with an all-Nicaraguan blend brought together by a Sumatra-seed wrapper from Ecuador. The box-pressed Wingman combines sweeter elements of nougat, caramel and chocolate with bolder elements of earth and espresso. It’s also a prime example of what can happen when two iconic companies come together properly."
+      ],
+      "by": "Gregory Mottola",
+      "source": "https://www.cigaraficionado.com/top25cigar/casa-carrillo-allegiance-wingman-2026",
+      "imageSource": "https://mshanken.imgix.net/cao/bolt/2026-12/08.26-h.jpg",
+      "maker": "Tabacalera Oliva S.A.",
+      "country": "Nicaragua",
+      "dimensions": "6 7/8\" by 54 ring gauge",
+      "filler": "Nicaragua",
+      "binder": "Nicaragua",
+      "wrapper": "Ecuador",
+      "strength": "Medium",
+      "priceText": "$15.20",
+      "len": 6.875,
+      "ring": 54,
+      "video": "idionp5X",
+      "player": "lzLQn5xD",
+      "duration": 107,
+      "relief": true,
+      "profile": "editions/2026/photos/08-0956e469edbe5355.webp"
+    },
+    {
+      "rank": 9,
+      "slug": "romeo-y-julieta-reserva-real-nicaragua-profundo-churchill-2026",
+      "name": "Romeo y Julieta Reserva Real Nicaragua Profundo Churchill",
+      "score": 95,
+      "note": [
+        "Romeo y Julieta is one of the cigar world’s most famous brands, created in 1875 in Havana. Today, Romeos are rolled in many countries, and those made in Nicaragua for Altadis U.S.A. have become increasingly popular sights in cigar store humidors. In early 2026, cigarmaker A.J. Fernandez, working with Rafael Nodal of Altadis, rolled out a new version of Romeo called Romeo y Julieta Reserva Real Nicaragua Profundo, and the Churchill size impressed our tasting panel with its richness and finesse.",
+        "Fernandez is not only a cigarmaker but a tobacco grower, and this cigar is made with tobacco from his Nicaraguan farms, including the dark wrapper. It’s a spicy, nutty smoke, layered with notes of red pepper, gingerbread and leather. The finish smacks of roasted hazelnut, and the overall impression is a bold, tasty smoke you’ll want to enjoy again and again. And in a world where cigar prices are trending ever higher, scoring a large, Classic smoke with a price tag of less than $13 feels like a win."
+      ],
+      "by": "David Savona",
+      "source": "https://www.cigaraficionado.com/top25cigar/romeo-y-julieta-reserva-real-nicaragua-profundo-churchill-2026",
+      "imageSource": "https://mshanken.imgix.net/cao/bolt/2026-12/09.26-h.jpg",
+      "maker": "Tabacalera A.J. Fernandez Cigars de Nicaragua S.A.",
+      "country": "Nicaragua",
+      "dimensions": "7\" by 50 ring gauge",
+      "filler": "Nicaragua",
+      "binder": "Nicaragua",
+      "wrapper": "Nicaragua",
+      "strength": "Medium-Full",
+      "priceText": "$12.75",
+      "len": 7.0,
+      "ring": 50,
+      "video": "ejCclAsO",
+      "player": "lzLQn5xD",
+      "duration": 87,
+      "relief": true,
+      "profile": "editions/2026/photos/09-693e2fbd4bd915de.webp"
+    },
+    {
+      "rank": 10,
+      "slug": "west-tampa-chef-rick-toro-2026",
+      "name": "West Tampa Chef Rick Toro",
+      "score": 95,
+      "note": [
+        "In 2023, West Tampa Tobacco Co. started what would later become a food-themed trilogy. First, there was Boliche Blvd., named after Boliche, which is a hearty Cuban pot roast. Then, there was Devil Crab in 2025, which is a crab croquette native to the Tampa area. This year, the trilogy was brought to a close with Chef Rick, named for company co-founder Rick Rodriguez. He considers the purpose of a cigar blender to be similar to that of a chef—the raw ingredients have to be top notch, the technique has to be flawless and there has to be some creativity.",
+        "Chef Rick is a combination of a dark Ecuador Habano Oscuro wrapper, Ecuadoran binder and a filler blend that includes tobacco from all four of Nicaragua’s primary growing regions: Estelí, Condega, Jalapa and Ometepe. What we get is a full-bodied smoke that’s sweet in the right places, savory in the right places and balanced the entire time. If we could give it three Michelin stars we would. Instead, we named the Toro our No. 10 cigar of 2026."
+      ],
+      "by": "Gregory Mottola",
+      "source": "https://www.cigaraficionado.com/top25cigar/west-tampa-chef-rick-toro-2026",
+      "imageSource": "https://mshanken.imgix.net/cao/bolt/2026-12/10.26-h.jpg",
+      "maker": "Tabacalera Pages de Nicaragua S.A.",
+      "country": "Nicaragua",
+      "dimensions": "6\" by 52 ring gauge",
+      "filler": "Nicaragua",
+      "binder": "Ecuador",
+      "wrapper": "Ecuador",
+      "strength": "Full",
+      "priceText": "$12.99",
+      "len": 6.0,
+      "ring": 52,
+      "video": "F7Ef3cl4",
+      "player": "lzLQn5xD",
+      "duration": 119,
+      "relief": true,
+      "profile": "editions/2026/photos/10-ce2e59b72a182495.webp"
+    }
+  ]
 }

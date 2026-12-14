@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 import sys
 from tempfile import TemporaryDirectory
-from time import sleep
+from time import sleep, time
 from urllib.error import HTTPError
 from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, urlopen
@@ -92,6 +92,45 @@ def index_links(raw, year, eligible):
         if eligible and (rank is None or rank in eligible):
             links[PUBLISHER + url.path.rstrip("/")] = rank
     return links
+
+
+def published_links(year, eligible):
+    url = f"{PUBLISHER}/top25/{year}"
+    links = index_links(fetch(url), year, eligible)
+    if year != 2026 or eligible.issubset(links.values()):
+        return links
+    # A cached countdown or yesterday's index can still respond with HTTP 200.
+    # Keep the importer's pre-release checks out of the cache used by readers.
+    try:
+        fresh = index_links(fetch(f"{url}?sync={int(time()) // 300}"), year, eligible)
+    except (OSError, ValueError) as error:
+        print(f"Could not refresh the public index ({error}). Using the original listing.", file=sys.stderr)
+        return links
+    if len(fresh) > len(links):
+        print(f"Refreshed public index lists {len(fresh)} eligible reviews instead of {len(links)}.")
+        return fresh
+    return links
+
+
+def classic_release(ranks):
+    """Give each published group its own cache key, even if it arrives in parts."""
+    for day in reversed(CALENDAR["days"]):
+        published = ranks.intersection(day["ranks"])
+        if published:
+            if len(published) == len(day["ranks"]):
+                return day["date"]
+            return f"{day['date']}-{len(published)}"
+    return None
+
+
+def update_classic_links(home, release):
+    # Keep the initial HTML and the no-JavaScript link in step with the manifest.
+    base = f"{PUBLISHER}/top25/2026"
+    source = home.read_text()
+    updated = re.sub(r'href="' + re.escape(base) + r'(?:\?release=[\d-]+)?"',
+                     f'href="{base}?release={release}"', source)
+    if updated != source:
+        home.write_text(updated)
 
 
 def neptune_offer(doc):
@@ -192,9 +231,8 @@ def save_photo(cigar, year, temp, output):
 
 
 def synchronize(year, output, today, check=False):
-    index_url = f"{PUBLISHER}/top25/{year}"
     eligible = allowed(year, today)
-    links = index_links(fetch(index_url), year, eligible)
+    links = published_links(year, eligible)
     manifest = output / "manifest.json"
     previous = json.loads(manifest.read_text()) if manifest.exists() else {"year": year, "cigars": []}
     if previous.get("year") != year:
@@ -240,6 +278,9 @@ def synchronize(year, output, today, check=False):
             changes.pop(rank, None)
         records.update(changes)
         payload = {"year": year, "cigars": [records[r] for r in sorted(records)]}
+        release = classic_release(set(records)) if year == 2026 else None
+        if release:
+            payload["classicRelease"] = release
         if not check:
             for c in changes.values():
                 name = c["profile"].split("/")[-1]
@@ -251,6 +292,8 @@ def synchronize(year, output, today, check=False):
                 staged = temp / "manifest.json"
                 staged.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
                 staged.replace(manifest)
+            if release and output.resolve() == ROOT / "editions" / "2026":
+                update_classic_links(ROOT / "index.html", release)
     if eligible and not links:
         print("The index currently lists no eligible reviews. Previously published entries were retained.")
     print(f"{year}: {len(links)} linked reviews checked, {len(records)}/25 available, "

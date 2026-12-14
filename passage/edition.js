@@ -50,6 +50,13 @@ if (year === 2026) {
     if (calendar.year !== year) throw new Error("Edition mismatch");
     window.CA_CALENDAR = calendar.days;
     window.CA_TOP25 = manifest.cigars;
+    // The published mirror can advance before the next HTML deployment.
+    if (manifest.classicRelease) {
+      const link = document.getElementById("classicNav");
+      const address = new URL(link.href);
+      address.searchParams.set("release", manifest.classicRelease);
+      link.href = address.href;
+    }
   } catch {
     window.CA_EDITION_UNAVAILABLE = true;
     window.CA_TOP25 = [];

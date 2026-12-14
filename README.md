@@ -56,13 +56,15 @@ The production lounge hostname is `lounge.cigaraficionado.com`. Once it serves t
 
 On a published review, use `https://lounge.cigaraficionado.com/#review/{rank}`, substituting its numeric rank once that review is available in the lounge. The lounge’s **Classic Top 25** link opens the matching publisher review from a tasting or winner reveal, and the year’s rankings from the room, gallery, films or calendar.
 
+The 2026 rankings link uses a release date such as `?release=2026-12-14` to avoid a cached countdown or a previous day's list. The importer sets `classicRelease` from verified reviews, adding a count for a partially published group. It also updates the two fallback links in `index.html`. Include that file when committing a local release. Individual review links and the 2025 archive keep their original URLs.
+
 ### Importing reviews
 
 The legacy editorial site is the source of record. Install the import dependencies with `python -m pip install -r tools/import-requirements.txt`. Run `python tools/import_top25.py` to sync 2026, or append `--check` to validate the pages and photographs without writing an edition. For a rehearsal against all 25 published 2025 pages, use `python tools/import_top25.py --year 2025 --check --output /tmp/top25-rehearsal`.
 
 The importer starts at the published year index, follows its review links, verifies the edition and ranking and applies the New York calendar in `editions/2026/calendar.json`. It stores the complete editorial paragraphs and credit, score, price and currency as published, blend and size, source URLs, photographs and the publisher’s Top 10 player when present. A later run picks up corrections and late videos. A missing page or an unreadable image retains the last good review. Images are content-addressed and the manifest is replaced after its files are ready. A review can open independently of other cigars in its cabinet.
 
-The **Sync public Top 25** workflow polls every 20 minutes from 7:11 a.m. through 3:51 p.m. Eastern, December 14–18, with a 6:17 p.m. follow-up and 10:17 a.m. weekend catch-ups. It also supports manual dispatch. On a partial failure it commits verified entries and flags the run. The Vercel paths under `/published/` mirror the public files on main, so routine editorial changes reach the beta even if a bot commit skips a build. During a mirror outage the page can use its deployed snapshot.
+The **Sync public Top 25** workflow is scheduled every 20 minutes from 7:11 a.m. through 3:51 p.m. Eastern, December 14–18, with a 6:17 p.m. follow-up and 10:17 a.m. weekend catch-ups. It also supports manual dispatch. If the public index lacks any eligible rank, the importer checks a separate cache entry for the same public page and uses the more complete listing. On a partial failure it commits verified entries and flags the run. The Vercel paths under `/published/` mirror the public files on main, so routine editorial changes reach the beta even if a bot commit skips a build. During a mirror outage the page can use its deployed snapshot.
 
 ### Neptune Cigars
 

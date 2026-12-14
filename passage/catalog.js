@@ -58,9 +58,10 @@ export const byRank = !live || records.size === 25;
 export const dayOf = (rank) => days.findIndex((day) => day.ranks.includes(rank));
 export const pad = (value) => String(value).padStart(2, "0");
 
+// Save the landing page before opening a tasting changes the navigation link.
+const classicIndex = document.getElementById("classicNav")?.href || "https://www.cigaraficionado.com/top25/" + year;
 export function classicUrl(cigar) {
-  const publisher = "https://www.cigaraficionado.com";
-  return cigar?.slug ? new URL("/top25cigar/" + cigar.slug, publisher).href : publisher + "/top25/" + year;
+  return cigar?.slug ? new URL("/top25cigar/" + cigar.slug, classicIndex).href : classicIndex;
 }
 
 export function rankRange(cabinet, separator = "–") {

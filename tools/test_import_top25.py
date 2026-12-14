@@ -42,6 +42,41 @@ class ImportTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             sync.review(article(9, year=2025), 2026, BASE+"/top25cigar/cigar-9-2026")
 
+    def test_index_refresh_preserves_release_boundaries(self):
+        eligible = {10, 9, 8}
+        for stale in [listing(), listing(10, 9)]:
+            with patch.object(sync, "fetch", side_effect=[stale, listing(10, 9, 8, 7, 1)]) as fetch:
+                links = sync.published_links(2026, eligible)
+                self.assertEqual(set(links.values()), eligible)
+                self.assertEqual(fetch.call_args_list[0].args, (INDEX,))
+                self.assertTrue(fetch.call_args_list[1].args[0].startswith(INDEX + "?sync="))
+        with patch.object(sync, "fetch", return_value=listing(10, 9, 8)) as fetch:
+            sync.published_links(2026, eligible)
+            fetch.assert_called_once_with(INDEX)
+
+    def test_refresh_never_discards_good_listing(self):
+        for fallback in [listing(), b"<h1>Top 25 Cigars of 2025</h1>", OSError("unavailable")]:
+            with patch.object(sync, "fetch", side_effect=[listing(10), fallback]):
+                self.assertEqual(list(sync.published_links(2026, {10, 9, 8}).values()), [10])
+
+    def test_classic_link_advances_only_with_published_reviews(self):
+        ranks = set()
+        self.assertIsNone(sync.classic_release(ranks))
+        for day in sync.CALENDAR["days"]:
+            ranks.add(day["ranks"][0])
+            if len(day["ranks"]) > 1:
+                self.assertEqual(sync.classic_release(ranks), day["date"] + "-1")
+            ranks.update(day["ranks"])
+            self.assertEqual(sync.classic_release(ranks), day["date"])
+        with TemporaryDirectory() as folder:
+            home = Path(folder) / "index.html"
+            home.write_text(f'<a href="{INDEX}"></a><noscript><a href="{INDEX}"></a></noscript>'
+                            f'<a href="{BASE}/top25/2025"></a>')
+            for release in ["2026-12-14", "2026-12-15-1", "2026-12-15"]:
+                sync.update_classic_links(home, release)
+                self.assertEqual(home.read_text().count(f'href="{INDEX}?release={release}"'), 2)
+                self.assertIn(f'href="{BASE}/top25/2025"', home.read_text())
+
     def test_resume_corrections_and_idempotence(self):
         def addr(rank): return BASE + f"/top25cigar/cigar-{rank}-2026"
         responses = {INDEX: listing(10, 9, 1), addr(10): article(10), addr(9): b"Unavailable"}
@@ -50,7 +85,12 @@ class ImportTests(unittest.TestCase):
             cigar["profile"] = f"editions/{year}/photos/{cigar['rank']}.webp"
             (temp / (str(cigar["rank"]) + ".webp")).write_bytes(b"image")
 
-        with TemporaryDirectory() as folder, patch.object(sync, "fetch", side_effect=responses.__getitem__), patch.object(sync, "save_photo", photo):
+        def fetch(url):
+            if url.startswith(INDEX + "?sync="):
+                return responses[INDEX]
+            return responses[url]
+
+        with TemporaryDirectory() as folder, patch.object(sync, "fetch", side_effect=fetch), patch.object(sync, "save_photo", photo):
             dest = Path(folder)
             def run(): return sync.synchronize(2026, dest, date(2026,12,14))
             def records(): return json.loads((dest / "manifest.json").read_text())["cigars"]

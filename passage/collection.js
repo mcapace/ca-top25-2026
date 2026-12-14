@@ -179,7 +179,7 @@ export function releaseWeek() {
       const open = released(index);
       return `<li><a href="${cabinetHash(day)}"><time class="date-num" datetime="2026-12-${day.date}"><small>Dec</small> ${day.date}</time>
         <span><strong class="week-day">${day.name}</strong><span class="week-ranks">${day.range}${index === 3 ? " · Cigar of the Year" : ""}</span></span>
-        <span class="week-status">${open ? "Open" : "Sealed"}</span></a></li>`;
+        <span class="week-status${open ? " open" : ""}">${open ? "Open" : "Sealed"}</span></a></li>`;
     }).join("")}</ol></div>${editionLinks()}</section>`;
 }
 export function tasting(rank, opening = "") {

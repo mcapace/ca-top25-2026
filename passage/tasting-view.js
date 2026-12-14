@@ -63,6 +63,7 @@ export function renderTasting(c, day, profileURL, bandURL, mask, opening = "") {
   const price = c.priceText || (c.price == null ? null : (c.cur || "$") + Number(c.price).toFixed(2));
   const rankLabel = c.rank === 1 ? year + " Cigar of the Year" : "No. " + c.rank + " of " + year;
   const inspector = photos(c, profileURL, bandURL, mask);
+  const buy = retailerLink(c);
   const hero =
     opening ||
     `<header class="review-hero">${bandURL ? `<div class="hero-imprint" aria-hidden="true"><img src="${bandURL}" alt="" width="520" height="520" style="clip-path:${mask}"></div>` : ""}<div class="review-top"><div class="review-copy">
@@ -72,7 +73,7 @@ export function renderTasting(c, day, profileURL, bandURL, mask, opening = "") {
         <span class="dial-scale" aria-hidden="true"></span><span class="score" aria-hidden="true">${c.score}</span></div>
       <dl class="rating-facts"><div><dt>Origin</dt><dd>${esc(c.country || "—")}</dd></div>
       ${c.strength ? `<div><dt>Strength</dt><dd>${esc(c.strength)}</dd></div>` : ""}</dl>
-    </div></div>${inspector}</div></header>`;
+    </div></div>${inspector}${buy}</div></header>`;
   const spread = `<div class="reading-spread">
         <aside class="tasting-margin" aria-labelledby="notesTitle">
           ${opening || !bandURL ? "" : `<div class="band-imprint" aria-hidden="true"><img src="${bandURL}" loading="lazy" alt="" width="520" height="520" style="clip-path:${mask}"></div>`}
@@ -87,9 +88,13 @@ export function renderTasting(c, day, profileURL, bandURL, mask, opening = "") {
   const movie = hasFilm(c);
   const chapters = `<nav class="story-chapters" aria-label="Jump within this review"><button type="button" data-chapter="storyTitle">The review</button>
     ${movie ? '<button type="button" data-chapter="filmTitle"><span aria-hidden="true">▷</span> Watch the film</button>' : ""}
-    <button type="button" data-chapter="specsTitle">Cigar details</button></nav>`;
-  const clip = movie ? `<section class="review-cinema" aria-labelledby="filmTitle"><div class="film-heading"><h3 id="filmTitle" tabindex="-1">The film</h3><a href="#films/${c.rank}">All Top 10 films ↗</a></div>
+    <button type="button" data-chapter="specsTitle">Cigar details</button>${opening ? buy : ""}</nav>`;
+  const clip = movie ? `<section class="review-cinema" aria-labelledby="filmTitle"><div class="film-heading"><h3 id="filmTitle" tabindex="-1">The film</h3><a href="#films/${c.rank}">All Top 10 films <i class="ui-arrow" aria-hidden="true"></i></a></div>
     ${screen(c)}<div class="film-caption"><p>No. ${String(c.rank).padStart(2, "0")} · ${esc(c.name)}</p>${filmSource(c)}</div></section>` : "";
+  const offer = buy ? `<div class="retailer-product">
+    <img src="${profileURL}" alt="" width="800" height="200" loading="lazy">
+    <div><strong>${esc(c.name)}</strong>${c.dimensions ? `<span>${esc(c.dimensions)}</span>` : ""}</div>
+  </div>` : "";
   const order = [...records.values()].sort((a,b) => a.rank - b.rank);
   const next = order[(order.findIndex((item) => item.rank === c.rank) + 1) % order.length];
   return `<article class="review${opening ? " winner-feature" : ""}" aria-label="${esc(c.name)} review">
@@ -109,11 +114,11 @@ export function renderTasting(c, day, profileURL, bandURL, mask, opening = "") {
           ["Made by", c.maker],
           ["Price in " + year, price]
         ])}</div></section>
-      ${year === 2026 ? `<aside class="review-partner" aria-label="2026 presenting sponsor">${sponsor(false)}${retailerLink(c)}</aside>` : ""}
+      ${year === 2026 ? `<aside class="review-partner" aria-label="2026 presenting sponsor">${sponsor(Boolean(buy))}${offer}${buy}</aside>` : ""}
       ${opening ? `<section class="reveal-inspection" aria-label="Inspect ${esc(c.name)}">${inspector}</section>` : ""}
       ${adSlot("review", "sidebox_3")}
       <footer class="reader-footer"><a href="${cabinetHash(day)}/${c.rank}">View this cabinet <i class="ui-arrow" aria-hidden="true"></i></a>
-        <a href="${esc(classicUrl(c))}">Original review ↗</a>
+        <a href="${esc(classicUrl(c))}">Original review <i class="ui-arrow" aria-hidden="true"></i></a>
         ${next && next.rank !== c.rank ? `<a href="#review/${next.rank}">Next review · No. ${next.rank} →</a>` : ""}</footer>
     </div></div></article>`;
 }

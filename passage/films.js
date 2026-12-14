@@ -39,7 +39,7 @@ export function mountFilm(button) {
 }
 
 export function filmSource(c) {
-  return `<a class="film-source" href="https://www.cigaraficionado.com/video/${c.video}" target="_blank" rel="noopener">Watch on Cigar Aficionado <span aria-hidden="true">↗</span></a>`;
+  return `<a class="film-source" href="https://www.cigaraficionado.com/video/${c.video}" target="_blank" rel="noopener">Watch on Cigar Aficionado <i class="ui-arrow" aria-hidden="true"></i></a>`;
 }
 
 export function screeningRoom(rank) {

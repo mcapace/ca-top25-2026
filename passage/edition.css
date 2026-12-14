@@ -173,7 +173,10 @@
 .story-chapters { display: flex; flex-wrap: wrap; gap: 8px 26px; align-items: center; padding: 10px 0; border-bottom: 1px solid #b5b9a8; }
 .story-chapters button { background: none; border: 0; padding: 0 2px; min-height: 40px; color: #284532; font: inherit; font-size: 14px; font-weight: 590; cursor: pointer; }
 .story-chapters button:hover,.film-heading a:hover,.cinema-feature a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.feature-reading .story-chapters { margin-inline: var(--reader-pad); }
+.feature-reading .story-chapters { pointer-events: auto; border-color: #b5b9a866; }
+.feature-reading .story-chapters button { color: #f4ebd4; }
+.review-photo:has([data-photo="model"][hidden]):not(:has(.band-view)) .photo-tools { display: none; }
+.review-photo:has([data-photo="model"][hidden]):not(:has(.band-view)) .profile-shot { top: 50%; }
 .story-credit { margin: -4px 0 1.8rem; color: #4e644e; font-size: 15px; }
 .story-credit i { font-style: normal; padding: 0 5px; color: #8b916d; }
 #filmTitle,#storyTitle,#specsTitle { scroll-margin-top: calc(var(--header, 70px) + 18px); }
@@ -182,7 +185,7 @@
 .review-cinema h3 { font-size: clamp(35px, 4vw, 70px); }
 .film-heading,.film-caption,.cinema-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px 20px; }
 .film-heading { margin-bottom: 18px; }
-.film-heading a,.film-caption a,.film-source { color: #efd6a2; font-size: 14px; display: inline-flex; align-items: center; min-height: 44px; }
+.film-heading a,.film-caption a,.film-source { color: #efd6a2; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
 .film-screen { position: relative; background: #141912; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; }
 .film-screen button,.film-screen iframe { width: 100%; height: 100%; padding: 0; border: 0; display: grid; place-items: center; position: absolute; inset: 0; background: #101610; color: #2b2316; cursor: pointer; }
 .film-screen button::before { content: ""; background: linear-gradient(0deg,#0a110b59,transparent 60%); position: absolute; inset: 0; z-index: 1; }
@@ -205,9 +208,68 @@
 .film-list [aria-current] { background: #354234; color: #fff1cc; }
 .film-number { color: #d0b17a; font-variant-numeric: tabular-nums; }
 .review-partner { border-top: 1px solid var(--rule); padding-block: 22px; color: #314834; }
-.retailer-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; gap: 14px; border: 1px solid #274d3a; padding: 10px 18px; border-radius: 3px; background: #224534; color: #fff6e4; font-size: 15px; font-weight: 560; }
-.retailer-link:hover { background: #193829; }
-.retailer-link:focus-visible,.sponsor-lockup:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.review-top > .retailer-link { justify-self: start; }
+@media (min-width: 761px), (max-height: 580px) and (orientation: landscape) {
+  .review-top:has(.retailer-link) { row-gap: clamp(18px, 1.8vw, 28px); }
+  .review-top:has(.retailer-link) .review-copy { align-self: end; }
+  .review-top:has(.retailer-link) .review-photo { grid-area: 1 / 2 / 3; }
+  .review-top > .retailer-link { align-self: start; }
+}
+.retailer-link.action { flex: none; max-width: 100%; text-align: center; font-size: 15px; }
+.sponsor-lockup:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.review-partner:has(.retailer-product) {
+  display: grid; grid-template-columns: auto 1fr auto; gap: clamp(20px, 2.6vw, 38px);
+  margin-bottom: 28px; padding: clamp(22px, 2.4vw, 36px); border-radius: 8px;
+  color: #faf4e6; border: 1px solid #243b30;
+  background: radial-gradient(ellipse at 34% 0, #4960529c, transparent 58%),
+    linear-gradient(110deg, #10251df5, #162e25e6), url(cedar.webp) center / cover;
+  box-shadow: inset 0 0 0 4px #132a20, inset 0 0 0 5px #c5ac6f70;
+}
+.review-partner:has(.retailer-product) .sponsor-lockup { flex-direction: column; gap: 2px; color: #e7ddc6; }
+.review-partner .sponsor-lockup img { height: 48px; }
+.retailer-product {
+  display: grid; grid-template-columns: minmax(110px, 32%) 1fr; align-items: center;
+  gap: clamp(16px, 2vw, 28px); border-left: 1px solid #e2d2a84d; padding-left: clamp(16px, 2vw, 30px);
+}
+.retailer-product img {
+  display: block; width: 100%; height: auto; transform: rotate(-9deg);
+  filter: drop-shadow(0 6px 4px #060b09a6);
+}
+.retailer-product strong { display: block; font-size: clamp(18px, 1.55vw, 24px); font-weight: 550; line-height: 1.15; letter-spacing: -.03em; text-wrap: balance; }
+.retailer-product span { display: block; margin-top: 6px; font-size: 14px; color: #e1d3b2; }
+.glass-action.action.retailer-link, .glass-action.action.shop-link {
+  --glass-ink: #1c2a1c; --edge: #fffae4; --rim: #e9cd91;
+  background: linear-gradient(148deg, #fff2c7, #ebcb8c 68%, #e3bc74);
+}
+.retailer-link .cta-icon, .shop-link .cta-icon {
+  background: #1a382f; color: #fff1c6; border-color: #102b22;
+}
+.review-partner .retailer-link:focus-visible { outline-color: #ffefba; }
+@media (max-width: 960px) {
+  .retailer-product { grid-template-columns: 1fr; }
+  .retailer-product img { display: none; }
+}
+@media (max-width: 760px) and (orientation: portrait), (max-width: 760px) and (min-height: 581px) {
+  .review-top > .retailer-link { justify-self: center; width: min(100%, 360px); margin: 8px 0; }
+}
+@media (max-width: 760px) {
+  .review-partner:has(.retailer-product) { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 16px; }
+  .review-partner:has(.retailer-product) .sponsor-lockup { flex-direction: row; gap: 12px; }
+  .review-partner .sponsor-lockup img { height: 40px; }
+  .retailer-product { padding: 0; border: 0; justify-items: center; gap: 14px; }
+  .retailer-product img { display: block; width: min(78%, 244px); transform: rotate(-6deg); }
+  .review-partner .retailer-link { width: min(100%, 360px); }
+  .retailer-link.action { font-size: 14px; }
+}
+@media (max-width: 760px) and (max-height: 380px) and (orientation: landscape) {
+  .review-top:has(.retailer-link) { row-gap: 6px; }
+  .review-top:has(.retailer-link) .review-copy { grid-row: 1 / 3; align-self: center; }
+  .review-top:has(.retailer-link) .review-copy h2 { font-size: clamp(21px, 3.8vw, 26px); }
+  .review-top:has(.retailer-link) .rating-dial { width: 62px; }
+  .review-top:has(.retailer-link) .score { font-size: 32px; }
+  .review-top:has(.retailer-link) .review-photo { grid-area: 1 / 2; height: 165px; }
+  .review-top > .retailer-link { grid-area: 2 / 2; justify-self: center; padding-inline: 10px; }
+}
 .flex-ad { width: 100%; min-height: 1px; text-align: center; overflow: hidden; }
 .flex-ad:not(.filled)>small { display: none; }
 .flex-ad.filled { margin: 18px 0 32px; }
@@ -264,4 +326,66 @@
 .film-play::after { content: ""; width: 0; height: 0; border-top: 7px solid transparent; border-bottom: 7px solid transparent; border-left: 12px solid #413621; }
 @media (max-width: 700px) and (orientation: portrait), (max-height: 580px) and (orientation: landscape) {
   .process-action { min-height: 44px; padding-inline: 12px; }
+}
+
+/* Highlight the latest published cabinet as the countdown advances. */
+.welcome .latest-release {
+  --rim: #afe6bb; --edge: #dcffdf9e;
+  background: linear-gradient(155deg, #326c50, #174f37 60%, #153e2d);
+}
+.latest-release .cta-label::before, .stop.latest-release::before {
+  content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+  background: #baffc4; box-shadow: 0 0 9px #83f6a3a8; vertical-align: 2px; margin-right: 9px;
+}
+.stops .stop.latest-release:not([aria-current]) { color: #bcf6ce; font-weight: 670; }
+.stop.latest-release::before { position: absolute; bottom: 3px; margin: 0; width: 4px; height: 4px; }
+.door-pin.latest-release .door-plate {
+  background: linear-gradient(140deg, #ffe8b5, #edc77d 52%, #cb974b);
+  color: #271a0b; border-color: #ffe7a9;
+  box-shadow: inset 0 0 0 2px #815a26, inset 0 0 0 3px #fff2c2b8, 0 4px 25px #f4b9505e;
+}
+.door-pin.latest-release .plate-foot { color: #342611; border-color: #60411385; }
+.door-pin.latest-release .plate-state { color: #0a422d; font-weight: 730; }
+.door-pin.latest-release .plate-main { color: #39240e; }
+.week-status.open { color: #adf2c6; font-weight: 620; }
+.intro-partner:has(.shop-link) { display: flex; align-items: center; gap: clamp(12px, 1.6vw, 24px); }
+.intro-partner .shop-link { font-size: 15px; }
+.intro-partner .shop-link .ui-arrow { transform: rotate(45deg); }
+.shop > header, .shop li { display: flex; justify-content: space-between; align-items: center; gap: 16px 28px; }
+.shop > header { flex-wrap: wrap; }
+.shop .sponsor-lockup img { height: clamp(42px, 4.5vw, 68px); }
+.shop ol { margin: clamp(22px, 3.2vw, 52px) 0 20px; padding: 0; border-top: 1px solid var(--line); }
+.shop li { padding: clamp(24px, 3vw, 44px) 0; border-bottom: 1px solid var(--line); }
+.shop-cigar {
+  flex: 1; display: grid; align-items: center; grid-template-columns: minmax(160px, 38%) 1fr;
+  gap: clamp(22px, 4vw, 60px);
+}
+.shop-cigar img {
+  display: block; width: 100%; height: auto; transform: rotate(-6deg);
+  filter: drop-shadow(0 9px 7px #0009);
+}
+.shop-cigar h3 { font-size: clamp(23px, 2.1vw, 38px); line-height: 1.08; letter-spacing: -.035em; font-weight: 550; text-wrap: balance; }
+.shop-cigar span { display: block; margin-top: 9px; color: #d2c9b9; font-size: 14px; }
+.shop-cigar .shop-read { display: inline-flex; align-items: center; color: #efd6a2; font-weight: 560; gap: 8px; }
+.shop-cigar:is(:focus-visible, :hover) .shop-read { text-decoration: underline; text-underline-offset: 4px; }
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .shop-cigar img { transition: transform .35s ease; }
+  .shop-cigar:is(:hover, :focus-visible) img { transform: rotate(-3deg) translateY(-3px); }
+}
+@media (max-width: 840px) {
+  .shop li { display: grid; grid-template-columns: 1fr; gap: 18px; padding: 24px 0; }
+  .shop .retailer-link { justify-self: center; width: min(100%, 360px); }
+  .shop-cigar { grid-template-columns: minmax(100px, 33%) 1fr; gap: 18px; }
+  .shop-cigar h3 { font-size: 20px; }
+  .shop-cigar span { font-size: 13px; line-height: 1.4; margin-top: 6px; }
+}
+@media (max-width: 700px), (max-height: 680px) {
+  .intro-partner:has(.shop-link) { gap: 12px; }
+  .intro-partner .shop-link { font-size: 14px; }
+  .intro-partner:has(.shop-link) .sponsor-lockup { gap: 8px; }
+}
+@media (max-width: 480px) {
+  .welcome:has(.shop-link) { width: calc(100% - 2 * var(--pad)); }
+  .welcome:has(.shop-link) .process-action { padding-inline: 10px; font-size: 13px; }
+  .welcome:has(.shop-link) .intro-film { font-size: 13px; gap: 4px; }
 }

@@ -28,10 +28,13 @@ def set_link(year, rank, address):
         raise ValueError("Update the Neptune product URL on this cigar’s legacy review")
     links = json.loads(CONFIG.read_text())
     products = links.setdefault(str(year), {})
+    if products.get(record["slug"]) == address:
+        return
     if address:
         products[record["slug"]] = product_url(address)
     else:
         products.pop(record["slug"], None)
+    links["revision"] = links.get("revision", 0) + 1
     CONFIG.write_text(json.dumps(links, indent=2, sort_keys=True, ensure_ascii=False) + "\n")
     print(f"{year} No. {rank}: {record['name']}")
 

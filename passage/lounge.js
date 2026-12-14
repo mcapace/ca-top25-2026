@@ -2,7 +2,7 @@ import {
   live, year, days, records, dayOf, pad, byRank, released,
   rankRange, cabinetHash, cabinetLabel, classicUrl, normalizeArchiveLink
 } from "./catalog.js";
-import { sponsor } from "./partners.js";
+import { sponsor, shop, shopLink } from "./partners.js";
 import { films, screeningRoom, mountFilm } from "./films.js";
 import { enableFlexAds } from "./flex-ads.js";
 import { syncPrivacyDialog } from "./privacy.js";
@@ -70,6 +70,7 @@ history.scrollRestoration = "manual";
 
 function buildCabinets() {
   articles = days.map((day, index) => createCabinet(day, index));
+  const latest = !byRank && days.filter((day, index) => released(index)).at(-1);
   $("cabinets").replaceChildren(...articles);
   stopRail?.dispose();
   $("stops").innerHTML = [
@@ -96,11 +97,11 @@ function buildCabinets() {
       const day = days[index],
         open = released(index);
       const label = cabinetLabel(day) + (byRank ? "" : ", December " + day.date + (open ? ", open" : ", sealed"));
-      return `<a class="door-pin" href="${stopHash(position + 2)}" aria-label="${label}">${doorPlate(day, open)}</a>`;
+      return `<a class="door-pin${day === latest ? " latest-release" : ""}" href="${stopHash(position + 2)}" aria-label="${label}">${doorPlate(day, open)}</a>`;
     })
     .join("");
   if (live) {
-    $("introPartner").innerHTML = sponsor();
+    $("introPartner").innerHTML = sponsor() + shopLink();
     $("wallPartner").innerHTML = sponsor();
   }
   const showFilms = films().length > 0;
@@ -109,10 +110,21 @@ function buildCabinets() {
   let welcome = "Explore the 2025 collection, from the Cigar of the Year to No. 25.";
   if (live) {
     let release = "The first cabinet opens December 14 with Nos. 10, 9 and 8.";
-    if (records.size) release = "Open the humidor to explore the latest releases (" + records.size + " of 25).";
     if (byRank) release = "Explore all 25 cigars, from the Cigar of the Year to No. 25.";
     if (window.CA_EDITION_UNAVAILABLE) release = "The latest reviews couldn’t load. Visit Classic Top 25 for the current release.";
     welcome = "Our new beta site runs alongside the classic Top 25. " + release;
+    if (latest) {
+      const ranks = latest.ranks.filter(rank => records.has(rank));
+      const list = new Intl.ListFormat("en").format(ranks.map(String));
+      const subject = ranks.length === 1 ? "No. " + list + " is" : "Nos. " + list + " are";
+      welcome = latest.id === "fri" ? records.size + " of 25 cigars are live in the beta lounge."
+        : subject + " now live in the beta lounge.";
+      const enter = $("enter");
+      enter.href = cabinetHash(latest);
+      enter.querySelector(".cta-label").textContent = "Open " + latest.name + "’s cabinet";
+      enter.classList.add("latest-release");
+      $("stops").querySelector(`a[href="${enter.hash}"]`).classList.add("latest-release");
+    }
   }
   $("welcomeCopy").textContent = welcome;
   active = -1;
@@ -474,6 +486,7 @@ function openPanel(kind, rank) {
   syncViewSwitch(kind === "gallery", kind === "review" || kind === "reveal" ? records.get(rank) : null);
   if (kind === "films") body.innerHTML = screeningRoom(rank);
   if (kind === "week") body.innerHTML = releaseWeek();
+  if (kind === "shop") body.innerHTML = shop();
   if (kind === "process") body.innerHTML = top25Process();
   if (kind === "gallery") {
     body.innerHTML = gallery();
@@ -567,8 +580,8 @@ function route(smooth = false) {
     openPanel("films", list.find((c) => c.rank === Number(key))?.rank || list[0]?.rank);
     return;
   }
-  if (live && mode === "week") {
-    openPanel("week");
+  if (live && (mode === "week" || mode === "shop")) {
+    openPanel(mode);
     return;
   }
   let rank = null,

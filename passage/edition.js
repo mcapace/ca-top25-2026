@@ -14,24 +14,31 @@ async function readJSON(path) {
     clearTimeout(timeout);
   }
 }
-// The same-origin mirror follows main even when a bot commit skips a Vercel build.
+async function readEdition(path) {
+  const edition = await readJSON(path);
+  if (edition.year !== year || !Array.isArray(edition.cigars)) throw new Error("Edition mismatch");
+  return edition;
+}
+
 async function published() {
-  if (hosted) {
-    try {
-      const edition = await readJSON("/published/2026/manifest.json");
-      if (edition.year !== year || !Array.isArray(edition.cigars)) throw new Error("Edition mismatch");
-      window.CA_USE_MIRROR = true;
-      return edition;
-    } catch { /* The deployed snapshot is available if the mirror is offline. */ }
+  const snapshot = readEdition("/editions/2026/manifest.json");
+  if (!hosted) return snapshot;
+  // The mirror can lag a deployment or lead it when a bot commit skips a build.
+  // Imports retain published ranks. Prefer the mirror for same-size corrections.
+  const [deployed, mirror] = await Promise.allSettled([snapshot, readEdition("/published/2026/manifest.json")]);
+  if (mirror.status === "fulfilled" &&
+      (deployed.status === "rejected" || mirror.value.cigars.length >= deployed.value.cigars.length)) {
+    window.CA_USE_MIRROR = true;
+    return mirror.value;
   }
-  return readJSON("/editions/2026/manifest.json");
+  return snapshot;
 }
 if (year === 2026) {
   const partners = (hosted ? readJSON("/published/neptune.json").catch(() => readJSON("/partners/neptune.json")) :
     readJSON("/partners/neptune.json")).catch(() => ({}));
   try {
     const [calendar, manifest] = await Promise.all([readJSON("/editions/2026/calendar.json"), published()]);
-    if (manifest.year !== year || calendar.year !== year || !Array.isArray(manifest.cigars)) throw new Error("Edition mismatch");
+    if (calendar.year !== year) throw new Error("Edition mismatch");
     window.CA_CALENDAR = calendar.days;
     window.CA_TOP25 = manifest.cigars;
   } catch {

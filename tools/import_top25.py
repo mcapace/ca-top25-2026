@@ -40,6 +40,9 @@ def allowed(year, today):
 
 
 def fetch(url):
+    # Space out requests to editorial pages during the release-week polls.
+    if url.startswith(PUBLISHER + "/top25cigar/"):
+        sleep(2)
     for attempt in range(3):
         try:
             with urlopen(Request(url, headers={"User-Agent": UA}), timeout=25) as response:
@@ -229,6 +232,8 @@ def synchronize(year, output, today, check=False):
                             pass
                 save_photo(c, year, temp, output)
                 changes[rank] = c
+            except HTTPError as exc:
+                failures.append(f"{url}: {exc} fetching from {urlsplit(exc.url).hostname}")
             except (ValueError, KeyError, OSError) as exc:
                 failures.append(f"{url}: {exc}")
         for rank in collisions:

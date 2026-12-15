@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import re
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "partners/neptune.json"
@@ -15,6 +15,21 @@ def product_url(address):
             or not re.fullmatch(r"/cigars/[^/]+/?", url.path)):
         raise ValueError("Use the confirmed HTTPS Neptune /cigars/ product URL")
     return address
+
+
+def with_confirmed_tracking(address, confirmed):
+    """Restore a missing source code only for the same confirmed product."""
+    if not address or not confirmed or address == confirmed:
+        return address
+    current = urlsplit(address)
+    tracked = urlsplit(confirmed)
+    if (current.scheme, current.netloc, current.path) != (tracked.scheme, tracked.netloc, tracked.path):
+        return address
+    sources = parse_qs(tracked.query).get("src", [])
+    if len(sources) != 1 or "src" in parse_qs(current.query, keep_blank_values=True):
+        return address
+    query = (current.query + "&" if current.query else "") + urlencode({"src": sources[0]})
+    return current._replace(query=query).geturl()
 
 
 def set_link(year, rank, address):

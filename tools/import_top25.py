@@ -19,7 +19,7 @@ from lxml import html
 from PIL import Image
 
 from cutouts import cut
-from neptune_link import product_url
+from neptune_link import CONFIG, product_url, with_confirmed_tracking
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLISHER = "https://www.cigaraficionado.com"
@@ -238,6 +238,7 @@ def synchronize(year, output, today, check=False):
     if previous.get("year") != year:
         raise ValueError("Destination belongs to another edition")
     records = {c["rank"]: c for c in previous["cigars"]}
+    confirmed = json.loads(CONFIG.read_text()).get(str(year), {}) if year == 2026 else {}
     output.mkdir(parents=True, exist_ok=True)
     failures, changes, collisions, seen = [], {}, set(), {}
     with TemporaryDirectory(dir=output, prefix=".import-") as staging:
@@ -258,6 +259,8 @@ def synchronize(year, output, today, check=False):
                 if year == 2026 and previous_cigar.get("slug") == c["slug"] and "neptuneUrl" in previous_cigar:
                     # Removing the button on a verified legacy page also withdraws the beta link.
                     c.setdefault("neptuneUrl", None)
+                if c.get("neptuneUrl"):
+                    c["neptuneUrl"] = with_confirmed_tracking(c["neptuneUrl"], confirmed.get(c["slug"]))
                 if c.get("video"):
                     if records.get(rank, {}).get("video") == c["video"] and records[rank].get("duration"):
                         c["duration"] = records[rank]["duration"]

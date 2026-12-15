@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 import import_top25 as sync
-from neptune_link import product_url, set_link
+from neptune_link import product_url, set_link, with_confirmed_tracking
 
 BASE = sync.PUBLISHER
 INDEX = BASE + "/top25/2026"
@@ -124,9 +124,20 @@ class ImportTests(unittest.TestCase):
         ok = "https://www.neptunecigar.com/cigars/exact-product"
         self.assertEqual(product_url(ok), ok)
         for bad in [BASE, "https://www.neptunecigar.com/", "https://other.example/cigars/foo",
+                    "https://www.neptunecigar.com/cigar/collection",
                     "https://www.neptunecigar.com@other.example/cigars/foo"]:
             with self.assertRaises(ValueError):
                 product_url(bad)
+
+    def test_neptune_tracking_matches_the_exact_product(self):
+        product = "https://www.neptunecigar.com/cigars/specific-size"
+        confirmed = product + "?src=CA601Maduro"
+        self.assertEqual(with_confirmed_tracking(product, confirmed), confirmed)
+        self.assertEqual(with_confirmed_tracking(product + "?box=10#detail", confirmed),
+                         product + "?box=10&src=CA601Maduro#detail")
+        for changed in [None, product + "-other", product + "?src=new", product.replace("www.", "")]:
+            self.assertEqual(with_confirmed_tracking(changed, confirmed), changed)
+        self.assertEqual(with_confirmed_tracking(product, None), product)
 
     def test_retailer_requires_an_intentional_2026_review_button(self):
         product = "https://www.neptunecigar.com/cigars/confirmed"

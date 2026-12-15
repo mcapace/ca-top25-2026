@@ -2,6 +2,92 @@
   "year": 2026,
   "cigars": [
     {
+      "rank": 5,
+      "slug": "601-blue-label-maduro-20th-anniversary-2026",
+      "name": "601 Blue Label Maduro 20th Anniversary",
+      "score": 95,
+      "note": [
+        "Cigar industry veteran Erik Espinosa is known for nearly always having a cigar clamped in his jaws, a fitting prop as the man has been in the cigar business since 1997. Last year, he marked the 20th anniversary of his 601 Blue brand with a commemorative limited-edition cigar, a powerful smoke known as 601 Blue Label Maduro 20th Anniversary.",
+        "Espinosa has a cigar factory in Nicaragua called La Zona Cigars, and he is expanding into the Dominican Republic, but for this particular smoke he turned to cigarmaker A.J. Fernandez, who makes several brands for Espinosa. The definitive tobacco of this cigar is its dark wrapper, rugged broadleaf grown in the open sunlight of the Connecticut River Valley. When combined with Nicaraguan filler and binder (much of it grown by Fernandez), the result is an engaging sweet-and-spicy character. At times the cigar resonates like a shot of espresso, at others there are notes of licorice, toffee and even dark chocolate. The finish is long and leathery, making for a complex smoke worthy of a celebration."
+      ],
+      "by": "David Savona",
+      "source": "https://www.cigaraficionado.com/top25cigar/601-blue-label-maduro-20th-anniversary-2026",
+      "imageSource": "https://mshanken.imgix.net/cao/bolt/2026-12/1797344047_05.26-h.jpg",
+      "maker": "San Lotano Cigars S.A.",
+      "country": "Nicaragua",
+      "dimensions": "6 3/4\" by 56 ring gauge",
+      "filler": "Nicaragua",
+      "binder": "Nicaragua",
+      "wrapper": "U.S.A./Conn. Broadleaf",
+      "strength": "Full",
+      "priceText": "$18.00",
+      "len": 6.75,
+      "ring": 56,
+      "video": "aSxE2DBw",
+      "player": "lzLQn5xD",
+      "duration": 81,
+      "relief": true,
+      "profile": "editions/2026/photos/05-679e7538e08f429b.webp"
+    },
+    {
+      "rank": 6,
+      "slug": "top25cigar-2026",
+      "name": "Padrón 1964 Anniversary Series Piramide Maduro",
+      "score": 95,
+      "note": [
+        "Typically, when you see a cigar called a pirámide, it suggests a standard torpedo shape with a pointy head and regular foot. But Padrón isn’t too worried about traditional naming conventions within the industry, and the 1964 Anniversary Series Piramide Maduro is a perfect example. With its tapered, rounded head and flared-out foot, the cigar looks more like a bugle than a pyramid. And that’s just fine by us.",
+        "The 1964 Series was created in 1994 to honor the company’s 30th year in business. It was also a turning point in the company’s timeline. Unlike the inexpensive cigars that Padrón was known for, the 1964 Anniversary Series was made with much older tobaccos. Naturally, this made the cigars more expensive, but it also made them far more rich, refined and complex, elevating Padrón to a serious player in the premium market.",
+        "The Piramide is a beautiful embodiment of the Padrón style. In this case, its luxurious layers of gingersnap, leather, black cherry and, of course, fudge made this quirky cigar one of the year’s most memorable smokes."
+      ],
+      "by": "Gregory Mottola",
+      "source": "https://www.cigaraficionado.com/top25cigar/top25cigar-2026",
+      "imageSource": "https://mshanken.imgix.net/cao/bolt/2026-12/1797343844_06.26-h.jpg",
+      "maker": "Padrón Cigars Inc.",
+      "country": "Nicaragua",
+      "dimensions": "6 7/8\" by 52 ring gauge",
+      "filler": "Nicaragua",
+      "binder": "Nicaragua",
+      "wrapper": "Nicaragua",
+      "strength": "Medium-Full",
+      "priceText": "$19.80",
+      "len": 6.875,
+      "ring": 52,
+      "video": "DPUoxRmW",
+      "player": "lzLQn5xD",
+      "duration": 96,
+      "relief": true,
+      "profile": "editions/2026/photos/06-1e998bfab1ff06d6.webp"
+    },
+    {
+      "rank": 7,
+      "slug": "fuente-fuente-opusx-25-aniversario-la-familia-2026",
+      "name": "Fuente Fuente OpusX 25 Aniversario La Familia",
+      "score": 95,
+      "note": [
+        "They call Carlos Fuente Jr. “The Toymaker” due to his creativity. He’s the man who blends every Fuente cigar, from milder smokes to those that are medium in body and others that deliver full power. This stunning, shapely figurado falls into the high-octane category, and it’s as flavorful as it is attractive.",
+        "The Fuente Fuente OpusX 25 Aniversario La Familia is a celebratory smoke made to commemorate 25 years of the Fuente Fuente OpusX brand, Fuente Jr.’s signature creation. Like all OpusX cigars, this one is made with tobaccos that he grows himself, on his majestic Chateau de la Fuente wrapper estate in El Caribe, Dominican Republic. The shape is a complex one, with a tapered head and foot and a plump midsection.",
+        "Bold and flavorful, the cigar loads the palate with notes of hazelnut, leather and wood, with maybe a wisp of orange marmalade and almond liqueur on the finish. It has a kick, so this isn’t the kind of cigar you ought to start your day with. Instead, think of this as your nightcap, the type of smoke you would light after a fine, hearty meal, perhaps paired with a good Scotch or a glass of old Cognac."
+      ],
+      "by": "David Savona",
+      "source": "https://www.cigaraficionado.com/top25cigar/fuente-fuente-opusx-25-aniversario-la-familia-2026",
+      "imageSource": "https://mshanken.imgix.net/cao/bolt/2026-12/1797343556_07.26-h.jpg",
+      "maker": "Tabacalera A. Fuente y Cia.",
+      "country": "Dom. Rep.",
+      "dimensions": "6 1/4\" by 52 ring gauge",
+      "filler": "Dom. Rep.",
+      "binder": "Dom. Rep.",
+      "wrapper": "Dom. Rep.",
+      "strength": "Medium-Full",
+      "priceText": "$63.80",
+      "len": 6.25,
+      "ring": 52,
+      "video": "edXOEHU0",
+      "player": "lzLQn5xD",
+      "duration": 100,
+      "relief": true,
+      "profile": "editions/2026/photos/07-345a6b6615e20ce6.webp"
+    },
+    {
       "rank": 8,
       "slug": "casa-carrillo-allegiance-wingman-2026",
       "name": "Casa Carrillo Allegiance Wingman",
@@ -90,5 +176,5 @@
       "profile": "editions/2026/photos/10-ce2e59b72a182495.webp"
     }
   ],
-  "classicRelease": "2026-12-14"
+  "classicRelease": "2026-12-15"
 }

@@ -56,7 +56,7 @@ The production lounge hostname is `lounge.cigaraficionado.com`. Once it serves t
 
 On a published review, use `https://lounge.cigaraficionado.com/#review/{rank}`, substituting its numeric rank once that review is available in the lounge. The lounge’s **Classic Top 25** link opens the matching publisher review from a tasting or winner reveal, and the year’s rankings from the room, gallery, films or calendar.
 
-The 2026 rankings link uses a release date such as `?release=2026-12-14` to avoid a cached countdown or a previous day's list. The importer sets `classicRelease` from verified reviews, adding a count for a partially published group. It also updates the two fallback links in `index.html`. Include that file when committing a local release. Individual review links and the 2025 archive keep their original URLs.
+The 2026 rankings link uses the latest release date and total published count, for example `?release=2026-12-15&published=6`. This gives each published group a fresh link even if the classic site cached the previous rankings under today's date. The importer sets `classicRelease` from verified reviews and updates the two fallback links in `index.html`. Include that file when committing a local release. Individual review links and the 2025 archive keep their original URLs.
 
 ### Importing reviews
 

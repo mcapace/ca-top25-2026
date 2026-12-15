@@ -123,12 +123,12 @@ def classic_release(ranks):
     return None
 
 
-def update_classic_links(home, release):
+def update_classic_links(home, release, published):
     # Keep the initial HTML and the no-JavaScript link in step with the manifest.
     base = f"{PUBLISHER}/top25/2026"
     source = home.read_text()
-    updated = re.sub(r'href="' + re.escape(base) + r'(?:\?release=[\d-]+)?"',
-                     f'href="{base}?release={release}"', source)
+    updated = re.sub(r'href="' + re.escape(base) + r'(?:\?release=[\d-]+(?:&amp;published=\d+)?)?"',
+                     f'href="{base}?release={release}&amp;published={published}"', source)
     if updated != source:
         home.write_text(updated)
 
@@ -293,7 +293,7 @@ def synchronize(year, output, today, check=False):
                 staged.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
                 staged.replace(manifest)
             if release and output.resolve() == ROOT / "editions" / "2026":
-                update_classic_links(ROOT / "index.html", release)
+                update_classic_links(ROOT / "index.html", release, len(records))
     if eligible and not links:
         print("The index currently lists no eligible reviews. Previously published entries were retained.")
     print(f"{year}: {len(links)} linked reviews checked, {len(records)}/25 available, "

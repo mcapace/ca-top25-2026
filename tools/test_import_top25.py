@@ -72,9 +72,11 @@ class ImportTests(unittest.TestCase):
             home = Path(folder) / "index.html"
             home.write_text(f'<a href="{INDEX}"></a><noscript><a href="{INDEX}"></a></noscript>'
                             f'<a href="{BASE}/top25/2025"></a>')
-            for release in ["2026-12-14", "2026-12-15-1", "2026-12-15"]:
-                sync.update_classic_links(home, release)
-                self.assertEqual(home.read_text().count(f'href="{INDEX}?release={release}"'), 2)
+            for release, count in [("2026-12-14", 3), ("2026-12-15-1", 4), ("2026-12-15", 6)]:
+                sync.update_classic_links(home, release, count)
+                self.assertEqual(home.read_text().count(f'href="{INDEX}?release={release}&amp;published={count}"'), 2)
+                self.assertEqual([a.get("href") for a in sync.page(home.read_bytes()).xpath("//a")][:2],
+                                 [f"{INDEX}?release={release}&published={count}"] * 2)
                 self.assertIn(f'href="{BASE}/top25/2025"', home.read_text())
 
     def test_resume_corrections_and_idempotence(self):

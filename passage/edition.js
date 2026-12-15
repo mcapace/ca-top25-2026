@@ -55,6 +55,7 @@ if (year === 2026) {
       const link = document.getElementById("classicNav");
       const address = new URL(link.href);
       address.searchParams.set("release", manifest.classicRelease);
+      address.searchParams.set("published", manifest.cigars.length);
       link.href = address.href;
     }
   } catch {

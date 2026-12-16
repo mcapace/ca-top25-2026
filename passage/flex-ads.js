@@ -41,9 +41,9 @@ function displaySize([width, height], available) {
 }
 function sizesFor(position, container) {
   const group = position.sizes.find(([screen]) => innerWidth >= screen);
-  const intro = container.closest(".intro");
-  const width = container.clientWidth;
-  if (!width || !group) return [];
+  const intro = container.closest(".stage")?.querySelector(".intro");
+  const width = intro ? Math.min(1320, container.clientWidth - 20) : container.clientWidth;
+  if (width <= 0 || !group) return [];
   if (!intro) return group[1].filter(size => displaySize(size, width));
 
   // Measure each option independently. A height-constrained square shouldn't
@@ -89,6 +89,7 @@ function watchBanner(service, slot, box, signal) {
 export function enableFlexAds(body, scroller) {
   const units = Array.from(body.querySelectorAll("[data-ad-pos]"));
   if (!units.length) return;
+  const intro = body.matches(".stage") && body.querySelector(".intro");
   const proof = preview();
   const nodes = new Map();
   let active = true;
@@ -129,7 +130,7 @@ export function enableFlexAds(body, scroller) {
         container.classList.toggle("filled", !event.isEmpty);
         if (!event.isEmpty && Array.isArray(event.size)) {
           const [width, height] = event.size;
-          if (body.matches(".intro") && width >= 100) {
+          if (intro && width >= 100) {
             container.dataset.format = event.size.join("x");
             sizesFor(positions[key], container);
           }
@@ -150,7 +151,7 @@ export function enableFlexAds(body, scroller) {
       };
       nodes.set(slot, rendered);
       gt.pubads().addEventListener("slotRenderEnded", rendered);
-      if (body.matches(".intro") && new URLSearchParams(location.search).get("adcheck") === "1") {
+      if (intro && new URLSearchParams(location.search).get("adcheck") === "1") {
         watchBanner(gt.pubads(), slot, container, lifetime.signal);
       }
       gt.display(target.id);
@@ -164,21 +165,20 @@ export function enableFlexAds(body, scroller) {
   }, { root: scroller, rootMargin: "200px" });
   // The width of the slot alone does not detect a shorter window, a toolbar
   // change or a web font changing the number of lines in the welcome.
-  const landing = body.matches(".intro") && new ResizeObserver(() => {
+  const landing = intro && new ResizeObserver(() => {
+    if (!active) return;
     const container = units[0];
-    const stage = body.closest(".stage");
-    if (stage) {
-      // Keep the projected humidor handle out of the live creative.
-      if (container.classList.contains("filled")) stage.style.setProperty("--pin-clearance", `calc(var(--header) + ${container.offsetHeight + 32}px)`);
-      else stage.style.removeProperty("--pin-clearance");
+    if (!container.hidden) {
+      if (proof || !container.querySelector(".ad-target").id) render(container);
+      else sizesFor(positions[container.dataset.adPos], container);
     }
-    if (!active || container.hidden) return;
-    if (proof || !container.querySelector(".ad-target").id) render(container);
-    else sizesFor(positions[container.dataset.adPos], container);
+    // Use the measured height, including the label, for responsive flex ads.
+    if (container.classList.contains("filled")) body.style.setProperty("--billboard-height", container.offsetHeight + "px");
+    else body.style.removeProperty("--billboard-height");
   });
   if (landing) {
-    landing.observe(body);
-    landing.observe(body.querySelector(".welcome"));
+    landing.observe(intro);
+    landing.observe(intro.querySelector(".welcome"));
     landing.observe(units[0]);
   }
   const resize = proof && new ResizeObserver((entries) => {
@@ -197,7 +197,7 @@ export function enableFlexAds(body, scroller) {
     lifetime.abort();
     if (landing) {
       landing.disconnect();
-      body.closest(".stage")?.style.removeProperty("--pin-clearance");
+      body.style.removeProperty("--billboard-height");
     }
     observer.disconnect();
     if (resize) resize.disconnect();

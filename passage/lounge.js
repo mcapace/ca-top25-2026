@@ -165,14 +165,14 @@ function moveTo(index, smooth) {
 }
 function showLandingAd(visible) {
   if (!live) return;
-  const intro = $("intro");
   if (!visible) {
     disposeLandingAd?.();
     disposeLandingAd = null;
-    intro.querySelector(".flex-ad")?.remove();
+    stage.querySelector(":scope > .flex-ad")?.remove();
+    stage.style.removeProperty("--billboard-progress");
   } else if (!disposeLandingAd) {
-    intro.insertAdjacentHTML("afterbegin", adSlot("index", "billboard_1"));
-    disposeLandingAd = enableFlexAds(intro, null);
+    stage.querySelector(".mast").insertAdjacentHTML("beforebegin", adSlot("index", "billboard_1"));
+    disposeLandingAd = enableFlexAds(stage, null);
   }
 }
 function updateStop(index) {
@@ -231,6 +231,8 @@ function draw() {
     h = stage.clientHeight;
   const index = Math.round(p);
   updateStop(index);
+  // Let the billboard scroll out above the masthead before entering the room.
+  if (disposeLandingAd) stage.style.setProperty("--billboard-progress", ease(0, 0.49, p).toFixed(4));
   const entrance = ease(0.08, 0.91, p);
   const entryGlass = $("entryGlass");
   entryGlass.hidden = reduced || entrance === 0 || entrance === 1;

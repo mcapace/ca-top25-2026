@@ -25,7 +25,7 @@ function unconfirmed(box) {
   return `No response confirmed after ${count} ${count === 1 ? "attempt" : "attempts"}.`;
 }
 function result() {
-  const box = intro.querySelector('[data-ad-pos="billboard_1"]');
+  const box = document.querySelector('.stage > [data-ad-pos="billboard_1"]');
   const waiting = performance.now() - start < 9000;
   if (!box) return waiting ? "Loading the Lounge…" : "Banner placement did not load.";
   if (box.classList.contains("ad-proof")) return "Layout preview only.";

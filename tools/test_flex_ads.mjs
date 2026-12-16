@@ -13,8 +13,8 @@ async function testPage(t) {
   await page.route("**/*", route => {
     const path = new URL(route.request().url()).pathname;
     if (path === "/") return route.fulfill({ contentType: "text/html", body:
-      '<!doctype html><html data-edition="2026"><link rel="stylesheet" href="/edition.css"><body></body></html>' });
-    if (["/edition.css", "/flex-ads.js", "/banner-check.js"].includes(path)) {
+      '<!doctype html><html data-edition="2026"><link rel="stylesheet" href="/lounge.css"><link rel="stylesheet" href="/edition.css"><body></body></html>' });
+    if (["/lounge.css", "/edition.css", "/flex-ads.js", "/banner-check.js"].includes(path)) {
       return route.fulfill({ path: fileURLToPath(new URL("../passage" + path, import.meta.url)) });
     }
     return route.fulfill({ status: 204 });
@@ -38,12 +38,12 @@ test("Classic flex ads have a measurable wrapper before the 1px frame expands", 
     await page.setViewportSize({ width: viewport, height: 900 });
     const result = await page.evaluate(async ({ key, space, width, height, roomHeight }) => {
       const { adSlot, enableFlexAds } = await import("/flex-ads.js");
-      document.body.innerHTML = '<div class="intro"><div class="welcome" style="position:absolute"></div></div>';
+      document.body.innerHTML = '<div class="stage" style="position:relative"><div class="intro" style="height:100%"><div class="welcome" style="position:absolute"></div></div></div>';
       const host = document.body.firstChild;
       if (!roomHeight) host.className = "";
       host.style.width = (space + (host.className ? 20 : 0)) + "px";
       host.style.height = (roomHeight || 850) + "px";
-      host.insertAdjacentHTML("beforeend", adSlot(key === "sidebox_1" ? "review" : "index", key));
+      host.insertAdjacentHTML("afterbegin", adSlot(key === "sidebox_1" ? "review" : "index", key));
       const requested = new Promise(resolve => {
         const slot = { addService() { return this; }, setConfig() {} };
         let sizes, rendered;
@@ -69,7 +69,7 @@ test("Classic flex ads have a measurable wrapper before the 1px frame expands", 
   }
 });
 
-test("Lounge shows one Classic billboard between the header and title and clears it on entry", { timeout: 20000 }, async t => {
+test("Lounge puts one Classic billboard above the whole masthead and clears it on entry", { timeout: 20000 }, async t => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
   t.after(() => browser.close());
   const page = await browser.newPage({ reducedMotion: "reduce" });
@@ -82,7 +82,7 @@ test("Lounge shows one Classic billboard between the header and title and clears
   });
   await page.goto(site + "/?ads=preview");
   await page.evaluate(() => document.fonts.ready);
-  const unit = page.locator("#intro .ad-target");
+  const unit = page.locator("#stage > .flex-ad .ad-target");
   await unit.waitFor({ state: "visible", timeout: 5000 });
   assert.equal(await unit.count(), 1);
   assert.deepEqual(await unit.evaluate(el => ({ ...el.dataset })), {
@@ -94,14 +94,18 @@ test("Lounge shows one Classic billboard between the header and title and clears
     const layout = await unit.evaluate(el => {
       const rect = selector => document.querySelector(selector).getBoundingClientRect();
       const ad = el.getBoundingClientRect();
-      return ad.width > 0 && ad.height > 0 && ad.left >= 0 && ad.right <= innerWidth &&
-        rect(".mast").bottom <= ad.top && ad.bottom < rect(".welcome").top &&
+      const strip = el.closest(".flex-ad").getBoundingClientRect();
+      return strip.top === 0 && ad.width > 0 && ad.height > 0 && ad.left >= 0 && ad.right <= innerWidth &&
+        ad.bottom < strip.bottom && strip.bottom <= rect(".mast").top + 1 &&
+        [".mast .brand", "#viewSwitch", ".week-link"].every(selector => rect(selector).top >= strip.bottom - 1) &&
+        rect(".mast").bottom <= rect(".welcome").top + 1 &&
         rect(".welcome").bottom <= rect(".console").top;
     });
     assert.ok(layout, `${width} × ${height}`);
   }
   await page.locator("#next").click();
   await unit.waitFor({ state: "detached", timeout: 3000 });
+  assert.equal(await page.locator(".mast").evaluate(el => el.getBoundingClientRect().top), 0);
   await page.locator("#roomNav").click();
   await unit.waitFor({ state: "visible", timeout: 3000 });
   assert.equal(await unit.count(), 1);
@@ -116,9 +120,9 @@ test("ad check separates a failed fetch from confirmed no-fill for the current s
     await page.goto("https://lounge.cigaraficionado.com/?adcheck=1");
     await page.evaluate(async ({ received, host }) => {
       const { adSlot, enableFlexAds } = await import("/flex-ads.js");
-      document.body.innerHTML = '<div id="intro" class="intro" style="height:850px"><div class="welcome" style="height:300px"></div></div><dialog id="panel"></dialog>';
-      const intro = document.getElementById("intro");
-      intro.insertAdjacentHTML("afterbegin", adSlot("index", "billboard_1"));
+      document.body.innerHTML = '<main class="stage"><header class="mast"></header><div id="intro" class="intro" style="height:850px"><div class="welcome" style="height:300px"></div></div></main><dialog id="panel"></dialog>';
+      const stage = document.querySelector(".stage");
+      stage.insertAdjacentHTML("afterbegin", adSlot("index", "billboard_1"));
       const tag = document.createElement("script");
       tag.type = "text/plain";
       tag.src = "https://" + host + "/tag/js/gpt.js";
@@ -146,13 +150,14 @@ test("ad check separates a failed fetch from confirmed no-fill for the current s
         }
       };
       await import("/banner-check.js");
-      const dispose = enableFlexAds(intro, null);
+      const dispose = enableFlexAds(stage, null);
       window.endCheck = () => { dispose(); return listeners.size; };
     }, { received, host });
     await page.waitForFunction(() => document.querySelector(".flex-ad").dataset.delivery === "empty", null, { timeout: 3000 });
     await page.waitForFunction(() => document.querySelector(".banner-check span").innerText.includes(" · ") &&
       /confirmed|responded/.test(document.querySelector(".banner-check span").innerText), null, { timeout: 3000 });
     assert.equal(await page.locator(".banner-check span").innerText(), expected);
+    assert.equal(await page.locator(".mast").evaluate(el => el.getBoundingClientRect().top), 0);
     assert.equal(await page.evaluate(() => window.endCheck()), 0);
   }
 });

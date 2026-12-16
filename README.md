@@ -86,7 +86,7 @@ The 2026 Lounge uses the Classic Top 25 inventory on Google Ad Manager network *
 
 | Page | Ad unit beneath /4054/ | Position and tile | Beta placement |
 | --- | --- | --- | --- |
-| Lounge | CigarAficionado.Top25.NEW/Top25.Homepage.New | billboard_1 / 1 | Immediately below the masthead, above the Top 25 title |
+| Lounge | CigarAficionado.Top25.NEW/Top25.Homepage.New | billboard_1 / 1 | Top of the screen, above the logo and navigation. Scrolls away on entry. |
 | Rankings | Same as above | billboard_1 / 1 | After gallery tools |
 | Rankings | Same as above | leaderboard_3 / 4 | After the rankings |
 | Review | CigarAficionado.Top25.New | billboard_1 / 1 | Between review sections |

@@ -99,4 +99,4 @@ Classic flex creatives start with a one-pixel frame and measure the parent to se
 
 Use `/?ads=preview`, `/?ads=preview#gallery` and `/?ads=preview#review/7` for placement proofs. They show the largest eligible size without requesting display ads. The 2025 archive and deployment previews do not request this inventory.
 
-Use `https://lounge.cigaraficionado.com/?adcheck=1` to check the actual homepage request in the current browser. The dismissible status reads the banner slot and its rendered dimensions locally. It does not refresh ads or transmit a report.
+Use `https://lounge.cigaraficionado.com/?adcheck=1` to check the actual homepage request in the current browser. The dismissible status shows the Google script selected by the consent gate, the banner response and any rendered dimensions. An empty render alone can also follow a failed fetch, so the check only reports a confirmed empty response after a matching `slotResponseReceived` event. It does not read consent cookies, refresh ads or transmit a report.

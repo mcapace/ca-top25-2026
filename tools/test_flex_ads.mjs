@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 
-test("Classic flex ads have a measurable wrapper before the 1px frame expands", { timeout: 15000 }, async t => {
+async function testPage(t) {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
   t.after(() => browser.close());
   const page = await browser.newPage();
@@ -13,11 +13,16 @@ test("Classic flex ads have a measurable wrapper before the 1px frame expands", 
     const path = new URL(route.request().url()).pathname;
     if (path === "/") return route.fulfill({ contentType: "text/html", body:
       '<!doctype html><html data-edition="2026"><link rel="stylesheet" href="/edition.css"><body></body></html>' });
-    if (["/edition.css", "/flex-ads.js"].includes(path)) {
+    if (["/edition.css", "/flex-ads.js", "/banner-check.js"].includes(path)) {
       return route.fulfill({ path: fileURLToPath(new URL("../passage" + path, import.meta.url)) });
     }
     return route.fulfill({ status: 204 });
   });
+  return page;
+}
+
+test("Classic flex ads have a measurable wrapper before the 1px frame expands", { timeout: 15000 }, async t => {
+  const page = await testPage(t);
   await page.goto("https://lounge.cigaraficionado.com/");
   for (const [key, viewport, space, width, height, roomHeight = 850, expected = space] of [
     ["leaderboard_2", 1440, 1420, 1200, 150],
@@ -57,5 +62,55 @@ test("Classic flex ads have a measurable wrapper before the 1px frame expands", 
     }, { key, space, width, height, roomHeight });
     assert.ok(result[0].some(([w, h]) => w === width && h === height), key);
     assert.equal(result[1], expected, key);
+  }
+});
+
+test("ad check separates a failed fetch from confirmed no-fill for the current slot", { timeout: 15000 }, async t => {
+  const page = await testPage(t);
+  for (const [received, host, expected] of [
+    [false, "pagead2.googlesyndication.com", "Limited ads · No response confirmed after 3 attempts."],
+    [true, "securepubads.g.doubleclick.net", "Standard ads · Google responded without a banner."]
+  ]) {
+    await page.goto("https://lounge.cigaraficionado.com/?adcheck=1");
+    await page.evaluate(async ({ received, host }) => {
+      const { adSlot, enableFlexAds } = await import("/flex-ads.js");
+      document.body.innerHTML = '<div id="intro" class="intro" style="height:850px"><div class="welcome" style="height:300px"></div></div><dialog id="panel"></dialog>';
+      const intro = document.getElementById("intro");
+      intro.insertAdjacentHTML("beforeend", adSlot("index", "leaderboard_2"));
+      const tag = document.createElement("script");
+      tag.type = "text/plain";
+      tag.src = "https://" + host + "/tag/js/gpt.js";
+      document.head.append(tag);
+      const listeners = new Map();
+      const service = {
+        addEventListener: (key, fn) => listeners.set(key, fn),
+        removeEventListener: (key, fn) => { if (listeners.get(key) === fn) listeners.delete(key); }
+      };
+      const slot = { addService() { return this; }, setConfig() {} };
+      window.googletag = {
+        cmd: { push: fn => fn() }, enableServices() {}, destroySlots() {},
+        pubads: () => service, defineSlot: () => slot,
+        display() {
+          const request = listeners.get("slotRequested");
+          const respond = listeners.get("slotResponseReceived");
+          request({ slot });
+          if (received) respond({ slot });
+          else {
+            request({ slot });
+            request({ slot });
+            respond({ slot: {} }); // A different ad on the same page.
+          }
+          listeners.get("slotRenderEnded")({ slot, isEmpty: true });
+        }
+      };
+      await import("/banner-check.js");
+      const dispose = enableFlexAds(intro, null);
+      window.endCheck = () => { dispose(); return listeners.size; };
+    }, { received, host });
+    await page.waitForFunction(() => document.querySelector(".flex-ad").dataset.delivery === "empty", null, { timeout: 3000 });
+    await page.waitForFunction(() => document.querySelector(".banner-check span").innerText.includes(" · ") &&
+      /confirmed|responded/.test(document.querySelector(".banner-check span").innerText), null, { timeout: 3000 });
+    assert.equal(await page.locator(".banner-check span").innerText(), expected);
+    assert.equal(await page.evaluate(() => window.endCheck()), 0);
   }
 });

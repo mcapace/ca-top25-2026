@@ -67,6 +67,25 @@ function startDelivery() {
   document.head.append(gate);
   gt.cmd.push(() => window.googletag.enableServices());
 }
+// An empty render can follow either a real no-fill or a failed fetch.
+// Watch only the requested diagnostic slot, before display can fire events.
+function watchBanner(service, slot, box, signal) {
+  let attempts = 0;
+  const requested = event => {
+    if (event.slot !== slot) return;
+    box.dataset.attempts = String(++attempts);
+    delete box.dataset.received;
+  };
+  const received = event => {
+    if (event.slot === slot) box.dataset.received = "yes";
+  };
+  service.addEventListener("slotRequested", requested);
+  service.addEventListener("slotResponseReceived", received);
+  signal.addEventListener("abort", () => {
+    service.removeEventListener("slotRequested", requested);
+    service.removeEventListener("slotResponseReceived", received);
+  }, { once: true });
+}
 export function enableFlexAds(body, scroller) {
   const units = Array.from(body.querySelectorAll("[data-ad-pos]"));
   if (!units.length) return;
@@ -127,6 +146,9 @@ export function enableFlexAds(body, scroller) {
       };
       nodes.set(slot, rendered);
       gt.pubads().addEventListener("slotRenderEnded", rendered);
+      if (key === "leaderboard_2" && new URLSearchParams(location.search).get("adcheck") === "1") {
+        watchBanner(gt.pubads(), slot, container, lifetime.signal);
+      }
       gt.display(target.id);
     });
   }

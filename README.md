@@ -82,14 +82,17 @@ python tools/neptune_link.py --year 2026 --rank 10 --url "$CONFIRMED_NEPTUNE_PRO
 
 ### Flex inventory
 
-The legacy tags use Google Ad Manager network **4054**. The inventory and capitalization were verified against the 2025 index and review templates and the publisher’s tag implementation. The beta gives each position one responsive mount. The cabinet panorama and the review film player have uninterrupted space.
+The 2026 Lounge uses the Classic Top 25 inventory on Google Ad Manager network **4054**. The paths, responsive sizes, position, tile and `rb=y` match the public 2026 index and review templates. Each position has one responsive slot. The cabinets and the review film player stay clear of display ads.
 
 | Page | Ad unit beneath /4054/ | Position and tile | Beta placement |
 | --- | --- | --- | --- |
-| Rankings | CigarAficionado.Top25.NEW/Top25.Homepage.New | billboard_1 / 1 | After gallery tools |
+| Lounge | CigarAficionado.Top25.NEW/Top25.Homepage.New | leaderboard_2 / 3 | Above the navigation when the welcome and banner both fit |
+| Rankings | Same as above | billboard_1 / 1 | After gallery tools |
 | Rankings | Same as above | leaderboard_3 / 4 | After the rankings |
 | Review | CigarAficionado.Top25.New | billboard_1 / 1 | Between review sections |
 | Review | Same as above | sidebox_1 / 8 | Desktop tasting-note rail |
 | Review | Same as above | sidebox_3 / 10 | Below cigar details |
 
-Open `/2025/?ads=preview#review/10` or `/2025/?ads=preview#gallery` for labeled, container-sized placement proofs. Proof mode generates no display-ad requests for these slots. Public beta delivery is initially off. For paid delivery, Ad Ops confirms the final hostname in the publisher’s Cookiebot domain group, confirms the inventory and switches on delivery in `passage/flex-ads.js`. Live mode uses the publisher’s consent gate (including limited ads and GPC), sets its existing pos/tile/rb targeting, and destroys slots on navigation. Empty slots collapse.
+Display requests only run on the 2026 edition at `https://lounge.cigaraficionado.com`. The publisher’s consent gate handles Cookiebot, limited ads and GPC. Only sizes that fit are requested. Slots load near the viewport and are destroyed on navigation. Empty responses collapse. A successful request can still return no creative. Use Ad Manager delivery diagnostics for network 4054 to check line items, hostname targeting and eligible sizes.
+
+Use `/?ads=preview`, `/?ads=preview#gallery` and `/?ads=preview#review/7` for placement proofs. They show the largest eligible size without requesting display ads. The 2025 archive and deployment previews do not request this inventory.

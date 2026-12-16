@@ -1,18 +1,20 @@
-// The publisher's GTM container supplies Cookiebot. Ad Ops enables paid delivery after domain setup.
-const delivery = { enabled: false };
+// Only the production host is registered in the publisher's Cookiebot groups.
+const productionHost = "lounge.cigaraficionado.com";
 const paths = {
   index: "/4054/CigarAficionado.Top25.NEW/Top25.Homepage.New",
   review: "/4054/CigarAficionado.Top25.New"
 };
+const leaderboard = [
+  [723, [[1200,150], [728,90], [600,75]]], [320, [[450,75], [300,50], [300,40]]]
+];
 const positions = {
   billboard_1: { tile: "1", sizes: [
     [1024, [[1320,330], [1200,150], [970,250], [728,90]]],
     [748, [[1200,150], [728,90], [600,75]]], [300, [[450,450], [450,75], [300,50], [300,40], [10,10], [1,1]]]
   ] },
-  leaderboard_3: { tile: "4", sizes: [
-    [723, [[1200,150], [728,90], [600,75]]], [320, [[450,75], [300,50], [300,40]]]
-  ] },
-  sidebox_1: { tile: "8", sizes: [[1000, [[450,900], [300,600], [160,600], [120,600], [1,2]]]] },
+  leaderboard_2: { tile: "3", sizes: leaderboard },
+  leaderboard_3: { tile: "4", sizes: leaderboard },
+  sidebox_1: { tile: "8", sizes: [[992, [[450,900], [300,600], [160,600], [120,600], [1,2]]]] },
   sidebox_3: { tile: "10", sizes: [[300, [[450,450], [300,250], [10,10], [1,1]]]] }
 };
 let serial = 0, initialized = false;
@@ -20,15 +22,19 @@ function preview() {
   return new URLSearchParams(location.search).get("ads") === "preview";
 }
 function liveDelivery() {
-  return document.documentElement.dataset.edition === "2026" && delivery.enabled;
+  return document.documentElement.dataset.edition === "2026" &&
+    location.protocol === "https:" && location.hostname === productionHost;
 }
 export function adSlot(section, position) {
   if (!preview() && !liveDelivery()) return "";
-  return `<aside class="flex-ad" data-ad-page="${section}" data-ad-pos="${position}" aria-label="Advertisement"><small>Advertisement</small><div class="ad-target"></div></aside>`;
+  return `<aside class="flex-ad" data-ad-page="${section}" data-ad-pos="${position}" aria-label="Advertisement"><small>Advertisement</small><div class="ad-target" data-dfp="${paths[section].slice(6)}" data-pos="${position}" data-tile="${positions[position].tile}" data-rb="y"></div></aside>`;
 }
-function sizesFor(position, width) {
+function sizesFor(position, container) {
   const group = position.sizes.find(([screen]) => innerWidth >= screen);
-  return (group?.[1] || []).filter(([w]) => w <= width);
+  const intro = container.closest(".intro");
+  // The landing page has a fixed height. Leave the full welcome and navigation usable.
+  const height = intro ? intro.clientHeight - intro.querySelector(".welcome").offsetHeight - 42 : Infinity;
+  return (group?.[1] || []).filter(([w, h]) => w <= container.clientWidth && h <= height);
 }
 function startDelivery() {
   if (initialized) return;
@@ -37,7 +43,7 @@ function startDelivery() {
   const gate = document.createElement("script");
   gate.src = "https://www.cigaraficionado.com/js/ad-consent-gate.js";
   document.head.append(gate);
-  gt.cmd.push(() => gt.enableServices());
+  gt.cmd.push(() => window.googletag.enableServices());
 }
 export function enableFlexAds(body, scroller) {
   const units = Array.from(body.querySelectorAll("[data-ad-pos]"));
@@ -48,8 +54,12 @@ export function enableFlexAds(body, scroller) {
   function render(container) {
     const key = container.dataset.adPos;
     const target = container.querySelector(".ad-target");
-    const sizes = sizesFor(positions[key], container.clientWidth);
-    if (!sizes.some(([w]) => w >= 100)) { container.classList.remove("filled"); target.textContent = ""; return; }
+    const sizes = sizesFor(positions[key], container);
+    if (!sizes.some(([w]) => w >= 100)) {
+      container.classList.remove("filled");
+      target.textContent = "";
+      return;
+    }
     if (proof) {
       const [w, h] = sizes[0];
       target.style.setProperty("--ad-width", w + "px");
@@ -61,22 +71,41 @@ export function enableFlexAds(body, scroller) {
     if (!liveDelivery()) return;
     startDelivery();
     target.id = "top25-flex-" + (++serial);
-    const gt = window.googletag;
-    gt.cmd.push(() => {
+    window.googletag.cmd.push(() => {
       if (!active || !target.isConnected) return;
-      const slot = gt.defineSlot(paths[container.dataset.adPage], sizes, target.id);
+      const gt = window.googletag;
+      const currentSizes = sizesFor(positions[key], container);
+      if (!currentSizes.some(([w]) => w >= 100)) return;
+      const slot = gt.defineSlot(paths[container.dataset.adPage], currentSizes, target.id);
       if (!slot) return;
-      slot.addService(gt.pubads()).setTargeting("pos", key).setTargeting("tile", positions[key].tile).setTargeting("rb", "y");
+      const { pos, tile, rb } = target.dataset;
+      slot.addService(gt.pubads()).setConfig({ targeting: { pos, tile, rb }, collapseDiv: "ON_NO_FILL" });
       const rendered = (event) => {
-        if (event.slot !== slot) return;
+        if (!active || event.slot !== slot) return;
         container.hidden = event.isEmpty;
         container.classList.toggle("filled", !event.isEmpty);
+        if (!event.isEmpty && Array.isArray(event.size)) {
+          // Retire a creative that stops fitting after rotation. Never crop it or refresh on a timer.
+          const [width, height] = event.size;
+          const checkFit = () => {
+            if (!active || !nodes.has(slot)) return;
+            if (sizesFor(positions[key], container).some(([w, h]) => width === w && height === h)) return;
+            gt.pubads().removeEventListener("slotRenderEnded", rendered);
+            gt.destroySlots([slot]);
+            nodes.delete(slot);
+            container.hidden = true;
+            container.classList.remove("filled");
+            window.removeEventListener("resize", checkFit);
+          };
+          window.addEventListener("resize", checkFit, { signal: lifetime.signal });
+        }
       };
       nodes.set(slot, rendered);
       gt.pubads().addEventListener("slotRenderEnded", rendered);
       gt.display(target.id);
     });
   }
+  const lifetime = new AbortController();
   const observer = new IntersectionObserver((entries) => {
     for (const { target, isIntersecting } of entries) {
       if (isIntersecting) { observer.unobserve(target); render(target); }
@@ -95,6 +124,7 @@ export function enableFlexAds(body, scroller) {
   }
   return () => {
     active = false;
+    lifetime.abort();
     observer.disconnect();
     if (resize) resize.disconnect();
     if (!nodes.size) return;

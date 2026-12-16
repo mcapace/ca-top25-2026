@@ -4,7 +4,7 @@ import {
 } from "./catalog.js";
 import { sponsor, shop, shopLink } from "./partners.js";
 import { films, screeningRoom, mountFilm } from "./films.js";
-import { enableFlexAds } from "./flex-ads.js";
+import { adSlot, enableFlexAds } from "./flex-ads.js";
 import { syncPrivacyDialog } from "./privacy.js";
 import { inspect, leaveInspection } from "./inspection.js";
 import { cameraPose, screenPoint, distanceAt } from "./space.js";
@@ -64,6 +64,7 @@ let photoOrigin = null,
   panelTransition = null,
   photoRail = null,
   stopRail = null,
+  disposeLandingAd = null,
   disposeAds = null,
   disposeReader = null;
 history.scrollRestoration = "manual";
@@ -162,11 +163,24 @@ function moveTo(index, smooth) {
   window.scrollTo({ top, behavior: smooth && !motion.matches ? "smooth" : "instant" });
   requestDraw();
 }
+function showLandingAd(visible) {
+  if (!live) return;
+  const intro = $("intro");
+  if (!visible) {
+    disposeLandingAd?.();
+    disposeLandingAd = null;
+    intro.querySelector(".flex-ad")?.remove();
+  } else if (!disposeLandingAd) {
+    intro.insertAdjacentHTML("beforeend", adSlot("index", "leaderboard_2"));
+    disposeLandingAd = enableFlexAds(intro, null);
+  }
+}
 function updateStop(index) {
   if (active === index) return;
   active = index;
   const intro = $("intro");
   intro.inert = index !== 0;
+  showLandingAd(index === 0);
   intro.setAttribute("aria-hidden", String(index !== 0));
   $("wallMap").inert = index !== 1;
   $("wallMap").setAttribute("aria-hidden", String(index !== 1));
@@ -469,6 +483,7 @@ function openPanel(kind, rank) {
     galleryFocus = document.activeElement?.closest('.gallery-page a[href^="#"]')?.getAttribute("href") || null;
   }
   if (!panel.open) {
+    showLandingAd(false);
     openedFrom = document.activeElement;
     panel.showModal();
     stage.inert = true;
@@ -543,6 +558,7 @@ function openPanel(kind, rank) {
 }
 function closePanel() {
   if (!panel.open) return;
+  active = -1;
   panelTransition?.cancel();
   photoRail?.dispose();
   photoRail = null;

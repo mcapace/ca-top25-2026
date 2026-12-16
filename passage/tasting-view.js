@@ -1,6 +1,6 @@
 import { year, records, cabinetHash, classicUrl } from "./catalog.js";
 import { screen, hasFilm, filmSource } from "./films.js";
-import { sponsor, retailerLink } from "./partners.js";
+import { reviewPartner, retailerLink } from "./partners.js";
 import { adSlot } from "./flex-ads.js";
 import { esc } from "./html.js";
 import { enableWinnerDepth } from "./winner-depth.js";
@@ -91,10 +91,6 @@ export function renderTasting(c, day, profileURL, bandURL, mask, opening = "") {
     <button type="button" data-chapter="specsTitle">Cigar details</button>${opening ? buy : ""}</nav>`;
   const clip = movie ? `<section class="review-cinema" aria-labelledby="filmTitle"><div class="film-heading"><h3 id="filmTitle" tabindex="-1">The film</h3><a href="#films/${c.rank}">All Top 10 films <i class="ui-arrow" aria-hidden="true"></i></a></div>
     ${screen(c)}<div class="film-caption"><p>No. ${String(c.rank).padStart(2, "0")} · ${esc(c.name)}</p>${filmSource(c)}</div></section>` : "";
-  const offer = buy ? `<div class="retailer-product">
-    <img src="${profileURL}" alt="" width="800" height="200" loading="lazy">
-    <div><strong>${esc(c.name)}</strong>${c.dimensions ? `<span>${esc(c.dimensions)}</span>` : ""}</div>
-  </div>` : "";
   const order = [...records.values()].sort((a,b) => a.rank - b.rank);
   const next = order[(order.findIndex((item) => item.rank === c.rank) + 1) % order.length];
   return `<article class="review${opening ? " winner-feature" : ""}" aria-label="${esc(c.name)} review">
@@ -114,7 +110,7 @@ export function renderTasting(c, day, profileURL, bandURL, mask, opening = "") {
           ["Made by", c.maker],
           ["Price in " + year, price]
         ])}</div></section>
-      ${year === 2026 ? `<aside class="review-partner" aria-label="2026 presenting sponsor">${sponsor(Boolean(buy))}${offer}${buy}</aside>` : ""}
+      ${reviewPartner(c)}
       ${opening ? `<section class="reveal-inspection" aria-label="Inspect ${esc(c.name)}">${inspector}</section>` : ""}
       ${adSlot("review", "sidebox_3")}
       <footer class="reader-footer"><a href="${cabinetHash(day)}/${c.rank}">View this cabinet <i class="ui-arrow" aria-hidden="true"></i></a>

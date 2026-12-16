@@ -20,7 +20,7 @@ async function readEdition(path) {
   return edition;
 }
 
-async function published() {
+async function published(initial = false) {
   const snapshot = readEdition("/editions/2026/manifest.json");
   if (!hosted) return snapshot;
   // The mirror can lag a deployment or lead it when a bot commit skips a build.
@@ -28,7 +28,7 @@ async function published() {
   const [deployed, mirror] = await Promise.allSettled([snapshot, readEdition("/published/2026/manifest.json")]);
   if (mirror.status === "fulfilled" &&
       (deployed.status === "rejected" || mirror.value.cigars.length >= deployed.value.cigars.length)) {
-    window.CA_USE_MIRROR = true;
+    if (initial) window.CA_USE_MIRROR = true;
     return mirror.value;
   }
   return snapshot;
@@ -39,14 +39,14 @@ async function retailerLinks() {
     readJSON("/partners/neptune.json").catch(() => null),
     hosted ? readJSON("/published/neptune.json").catch(() => null) : null
   ]);
-  const latest = mirror && (mirror.revision ?? 0) >= (deployed?.revision ?? 0) ? mirror : deployed;
-  return latest?.[year] || {};
+  return mirror && (mirror.revision ?? 0) >= (deployed?.revision ?? 0) ? mirror : deployed;
 }
 
+let revision = -1;
 if (year === 2026) {
   const partners = retailerLinks();
   try {
-    const [calendar, manifest] = await Promise.all([readJSON("/editions/2026/calendar.json"), published()]);
+    const [calendar, manifest] = await Promise.all([readJSON("/editions/2026/calendar.json"), published(true)]);
     if (calendar.year !== year) throw new Error("Edition mismatch");
     window.CA_CALENDAR = calendar.days;
     window.CA_TOP25 = manifest.cigars;
@@ -62,6 +62,25 @@ if (year === 2026) {
     window.CA_EDITION_UNAVAILABLE = true;
     window.CA_TOP25 = [];
   }
-  window.CA_NEPTUNE = await partners;
+  const links = await partners;
+  revision = links?.revision ?? 0;
+  window.CA_NEPTUNE = links?.[year] || {};
 }
 await import("./lounge.js");
+
+// A shop link can arrive after the morning release, while a reader still has the tab open.
+if (year === 2026 && hosted && !window.CA_EDITION_UNAVAILABLE) {
+  const { updateOffers } = await import("./partners.js");
+  let checked = Date.now();
+  async function refresh() {
+    if (document.hidden || Date.now() - checked < 60000) return;
+    checked = Date.now();
+    const [manifest, links] = await Promise.all([published().catch(() => null), retailerLinks()]);
+    const newer = links?.[year] && links.revision > revision;
+    if (newer) revision = links.revision;
+    updateOffers(manifest?.cigars || [], newer ? links[year] : null);
+  }
+  window.addEventListener("pageshow", refresh);
+  document.addEventListener("visibilitychange", refresh);
+  window.setInterval(refresh, 120000);
+}

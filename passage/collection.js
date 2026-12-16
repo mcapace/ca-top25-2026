@@ -1,7 +1,7 @@
 import { esc } from "./html.js";
 import { days, records, dayOf, pad, profile, band, released, byRank, year, live, rankRange, cabinetLabel, cabinetHash, classicUrl } from "./catalog.js";
 import { bandMask } from "../edition/band-mask.js";
-import { sponsor } from "./partners.js";
+import { sponsor, retailerLink } from "./partners.js";
 import { adSlot } from "./flex-ads.js";
 import { films } from "./films.js";
 import { renderTasting } from "./tasting-view.js";
@@ -90,6 +90,10 @@ export function winnerReveal() {
     </div></header>`;
   return tasting(1, opening);
 }
+function offerCard(c, reviewLink) {
+  if (!live) return reviewLink;
+  return `<div class="offer-card" data-offer-rank="${c.rank}">${reviewLink}${retailerLink(c, true)}</div>`;
+}
 export function fillTray(article, index, tray) {
   const day = days[index],
     shelf = article.querySelector(".shelf");
@@ -101,9 +105,9 @@ export function fillTray(article, index, tray) {
     .map((rank) => {
       const c = records.get(rank);
       if (!c) return `<div class="specimen pending-specimen"><span>No. ${pad(rank)} · ${live ? "Awaiting publication" : "Review unavailable"}</span></div>`;
-      return `<a class="specimen" href="#review/${rank}" aria-label="Open tasting, No. ${rank}, ${esc(c.name)}, ${c.score} points">
+      return offerCard(c, `<a class="specimen" href="#review/${rank}" aria-label="Open tasting, No. ${rank}, ${esc(c.name)}, ${c.score} points">
       <img src="${profile(rank)}" alt="" width="1400" height="350" decoding="async" draggable="false">
-      <span class="spec-label"><b>No. ${pad(rank)}</b><strong>${esc(c.name)}</strong>${scorePlate(c.score)}<i aria-hidden="true">↗</i></span></a>`;
+      <span class="spec-label"><b>No. ${pad(rank)}</b><strong>${esc(c.name)}</strong>${scorePlate(c.score)}<i aria-hidden="true">↗</i></span></a>`);
     })
     .join("");
   if (day.ranks.length <= 3) return;
@@ -144,8 +148,9 @@ export function galleryResults(query) {
     ranks
       .map((rank) => {
         const c = records.get(rank);
-        return `<a class="gallery-tile" data-day="${days[dayOf(rank)].id}" href="#review/${rank}"><img src="${profile(rank)}" loading="lazy" alt="" width="1400" height="350">
-      <span class="gallery-line"><span class="tile-identity"><strong>${esc(c.name)}</strong><small>No. ${rank}${c.country ? " · " + esc(c.country) : ""}</small></span>${scorePlate(c.score)}</span></a>`;
+        return offerCard(c, `<a class="gallery-tile" data-day="${days[dayOf(rank)].id}" href="#review/${rank}"><img src="${profile(rank)}" loading="lazy" alt="" width="1400" height="350">
+      <span class="gallery-line"><span class="tile-identity"><strong>${esc(c.name)}</strong><small>No. ${rank}${c.country ? " · " + esc(c.country) : ""}</small></span>${scorePlate(c.score)}</span>
+      ${live ? '<span class="gallery-read">Read review <i class="ui-arrow" aria-hidden="true"></i></span>' : ""}</a>`);
       })
       .join("") +
     "</div>";

@@ -12,7 +12,6 @@ const positions = {
     [1024, [[1320,330], [1200,150], [970,250], [728,90]]],
     [748, [[1200,150], [728,90], [600,75]]], [300, [[450,450], [450,75], [300,50], [300,40], [10,10], [1,1]]]
   ] },
-  leaderboard_2: { tile: "3", sizes: leaderboard },
   leaderboard_3: { tile: "4", sizes: leaderboard },
   sidebox_1: { tile: "8", sizes: [[992, [[450,900], [300,600], [160,600], [120,600], [1,2]]]] },
   sidebox_3: { tile: "10", sizes: [[300, [[450,450], [300,250], [10,10], [1,1]]]] }
@@ -32,6 +31,9 @@ export function adSlot(section, position) {
 // Classic's flex templates use a nominal maximum size in Ad Manager. Their
 // iframe starts at 1×1 and sizes itself to the width of the publisher's slot.
 const flexible = new Set(["1320x330", "1200x150", "450x75", "450x450", "450x900"]);
+// Keep responsive creatives legible on the fixed-height opening screen.
+// Below these widths use a shorter format from the same Classic slot.
+const landingMinimums = { "1320x330": 970, "1200x150": 600, "450x450": 250, "450x75": 300 };
 function displaySize([width, height], available) {
   if (available >= width) return [width, height];
   if (!flexible.has(width + "x" + height)) return null;
@@ -40,23 +42,21 @@ function displaySize([width, height], available) {
 function sizesFor(position, container) {
   const group = position.sizes.find(([screen]) => innerWidth >= screen);
   const intro = container.closest(".intro");
-  let width = container.clientWidth;
+  const width = container.clientWidth;
   if (!width || !group) return [];
-  let height = Infinity;
-  if (intro) {
-    // Reserve the label, gutter and breathing room. A shorter laptop can still
-    // take the Classic leaderboard at its natural ratio in a narrower column.
-    height = intro.clientHeight - intro.querySelector(".welcome").offsetHeight - 52;
-    const [maxWidth, maxHeight] = group[1][0];
-    const minWidth = Math.min(...group[1].map(([w]) => w));
-    width = Math.min(width, Math.max(minWidth, Math.floor(height * maxWidth / maxHeight)));
-    container.querySelector(".ad-target").style.maxWidth = width + "px";
-    if (width < minWidth) return [];
-  }
-  return group[1].filter(size => {
-    const actual = displaySize(size, width);
-    return actual && actual[1] <= height;
+  if (!intro) return group[1].filter(size => displaySize(size, width));
+
+  // Measure each option independently. A height-constrained square shouldn't
+  // disqualify a wider, shallower creative that can use the entire row.
+  const height = intro.clientHeight - intro.querySelector(".welcome").offsetHeight - 52;
+  const fitWidth = ([w, h]) => Math.min(width, Math.floor(height * w / h));
+  const sizes = group[1].filter(([w, h]) => {
+    const minimum = landingMinimums[w + "x" + h];
+    return minimum ? fitWidth([w, h]) >= minimum : w <= width && h <= height;
   });
+  const selected = sizes.find(size => size.join("x") === container.dataset.format) || sizes[0];
+  if (selected) container.querySelector(".ad-target").style.maxWidth = fitWidth(selected) + "px";
+  return sizes;
 }
 function startDelivery() {
   if (initialized) return;
@@ -128,8 +128,12 @@ export function enableFlexAds(body, scroller) {
         container.hidden = event.isEmpty;
         container.classList.toggle("filled", !event.isEmpty);
         if (!event.isEmpty && Array.isArray(event.size)) {
-          // Retire a creative that stops fitting after rotation. Never crop it or refresh on a timer.
           const [width, height] = event.size;
+          if (body.matches(".intro") && width >= 100) {
+            container.dataset.format = event.size.join("x");
+            sizesFor(positions[key], container);
+          }
+          // Retire a creative that stops fitting after rotation. Never crop it or refresh on a timer.
           const checkFit = () => {
             if (!active || !nodes.has(slot)) return;
             if (sizesFor(positions[key], container).some(([w, h]) => width === w && height === h)) return;
@@ -146,7 +150,7 @@ export function enableFlexAds(body, scroller) {
       };
       nodes.set(slot, rendered);
       gt.pubads().addEventListener("slotRenderEnded", rendered);
-      if (key === "leaderboard_2" && new URLSearchParams(location.search).get("adcheck") === "1") {
+      if (body.matches(".intro") && new URLSearchParams(location.search).get("adcheck") === "1") {
         watchBanner(gt.pubads(), slot, container, lifetime.signal);
       }
       gt.display(target.id);
@@ -162,13 +166,20 @@ export function enableFlexAds(body, scroller) {
   // change or a web font changing the number of lines in the welcome.
   const landing = body.matches(".intro") && new ResizeObserver(() => {
     const container = units[0];
+    const stage = body.closest(".stage");
+    if (stage) {
+      // Keep the projected humidor handle out of the live creative.
+      if (container.classList.contains("filled")) stage.style.setProperty("--pin-clearance", `calc(var(--header) + ${container.offsetHeight + 32}px)`);
+      else stage.style.removeProperty("--pin-clearance");
+    }
     if (!active || container.hidden) return;
     if (proof || !container.querySelector(".ad-target").id) render(container);
-    else sizesFor(positions.leaderboard_2, container);
+    else sizesFor(positions[container.dataset.adPos], container);
   });
   if (landing) {
     landing.observe(body);
     landing.observe(body.querySelector(".welcome"));
+    landing.observe(units[0]);
   }
   const resize = proof && new ResizeObserver((entries) => {
     for (const { target } of entries) {
@@ -184,7 +195,10 @@ export function enableFlexAds(body, scroller) {
   return () => {
     active = false;
     lifetime.abort();
-    if (landing) landing.disconnect();
+    if (landing) {
+      landing.disconnect();
+      body.closest(".stage")?.style.removeProperty("--pin-clearance");
+    }
     observer.disconnect();
     if (resize) resize.disconnect();
     if (!nodes.size) return;

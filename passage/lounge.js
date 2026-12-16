@@ -171,7 +171,7 @@ function showLandingAd(visible) {
     disposeLandingAd = null;
     intro.querySelector(".flex-ad")?.remove();
   } else if (!disposeLandingAd) {
-    intro.insertAdjacentHTML("beforeend", adSlot("index", "leaderboard_2"));
+    intro.insertAdjacentHTML("afterbegin", adSlot("index", "billboard_1"));
     disposeLandingAd = enableFlexAds(intro, null);
   }
 }
@@ -287,7 +287,7 @@ function draw() {
   const [hx, hy] = screenPoint(0.696, 0.415, distanceAt(0.696, 0.415), pose, hasMesh);
   handle.hidden = index !== 0 || hx < 0.04 || hx > 0.96;
   handle.style.left = hx * 100 + "%";
-  handle.style.top = hy * 100 + "%";
+  handle.style.top = `max(${hy * 100}%, var(--pin-clearance, 0px))`;
   handle.style.opacity = 1 - entrance;
   const map = $("wallMap"),
     distanceToWall = Math.abs(p - 1);

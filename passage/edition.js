@@ -44,6 +44,7 @@ async function retailerLinks() {
 
 let revision = -1;
 if (year === 2026) {
+  if (new URLSearchParams(location.search).get("adcheck") === "1") import("./banner-check.js");
   const partners = retailerLinks();
   try {
     const [calendar, manifest] = await Promise.all([readJSON("/editions/2026/calendar.json"), published(true)]);

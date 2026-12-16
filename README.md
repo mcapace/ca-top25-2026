@@ -98,3 +98,5 @@ Display requests only run on the 2026 edition at `https://lounge.cigaraficionado
 Classic flex creatives start with a one-pixel frame and measure the parent to set their height. Keep the live wrapper full width. The publisher’s 450, 1200 and 1320 px flexible formats can scale down to the space available. Other sizes must fit at their fixed dimensions. Run `node --test tools/test_flex_ads.mjs` with Playwright to check the initial measurement without contacting the ad server.
 
 Use `/?ads=preview`, `/?ads=preview#gallery` and `/?ads=preview#review/7` for placement proofs. They show the largest eligible size without requesting display ads. The 2025 archive and deployment previews do not request this inventory.
+
+Use `https://lounge.cigaraficionado.com/?adcheck=1` to check the actual homepage request in the current browser. The dismissible status reads the banner slot and its rendered dimensions locally. It does not refresh ads or transmit a report.

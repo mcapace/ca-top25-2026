@@ -40,11 +40,20 @@ function displaySize([width, height], available) {
 function sizesFor(position, container) {
   const group = position.sizes.find(([screen]) => innerWidth >= screen);
   const intro = container.closest(".intro");
-  const width = container.clientWidth;
-  if (!width) return [];
-  // The landing page has a fixed height. Leave the full welcome and navigation usable.
-  const height = intro ? intro.clientHeight - intro.querySelector(".welcome").offsetHeight - 42 : Infinity;
-  return (group?.[1] || []).filter(size => {
+  let width = container.clientWidth;
+  if (!width || !group) return [];
+  let height = Infinity;
+  if (intro) {
+    // Reserve the label, gutter and breathing room. A shorter laptop can still
+    // take the Classic leaderboard at its natural ratio in a narrower column.
+    height = intro.clientHeight - intro.querySelector(".welcome").offsetHeight - 52;
+    const [maxWidth, maxHeight] = group[1][0];
+    const minWidth = Math.min(...group[1].map(([w]) => w));
+    width = Math.min(width, Math.max(minWidth, Math.floor(height * maxWidth / maxHeight)));
+    container.querySelector(".ad-target").style.maxWidth = width + "px";
+    if (width < minWidth) return [];
+  }
+  return group[1].filter(size => {
     const actual = displaySize(size, width);
     return actual && actual[1] <= height;
   });
@@ -74,7 +83,7 @@ export function enableFlexAds(body, scroller) {
       return;
     }
     if (proof) {
-      const [w, h] = displaySize(sizes[0], container.clientWidth);
+      const [w, h] = displaySize(sizes[0], parseInt(target.style.maxWidth, 10) || container.clientWidth);
       target.style.setProperty("--ad-width", w + "px");
       target.style.setProperty("--ad-height", h + "px");
       target.textContent = w + " × " + h + " · Placement preview";
@@ -82,19 +91,21 @@ export function enableFlexAds(body, scroller) {
       return;
     }
     if (!liveDelivery()) return;
+    if (target.id) return;
     startDelivery();
     target.id = "top25-flex-" + (++serial);
     window.googletag.cmd.push(() => {
       if (!active || !target.isConnected) return;
       const gt = window.googletag;
       const currentSizes = sizesFor(positions[key], container);
-      if (!currentSizes.some(([w]) => w >= 100)) return;
+      if (!currentSizes.some(([w]) => w >= 100)) { target.removeAttribute("id"); return; }
       const slot = gt.defineSlot(paths[container.dataset.adPage], currentSizes, target.id);
       if (!slot) return;
       const { pos, tile, rb } = target.dataset;
       slot.addService(gt.pubads()).setConfig({ targeting: { pos, tile, rb }, collapseDiv: "ON_NO_FILL" });
       const rendered = (event) => {
         if (!active || event.slot !== slot) return;
+        container.dataset.delivery = event.isEmpty ? "empty" : "filled";
         container.hidden = event.isEmpty;
         container.classList.toggle("filled", !event.isEmpty);
         if (!event.isEmpty && Array.isArray(event.size)) {
@@ -106,6 +117,7 @@ export function enableFlexAds(body, scroller) {
             gt.pubads().removeEventListener("slotRenderEnded", rendered);
             gt.destroySlots([slot]);
             nodes.delete(slot);
+            container.dataset.delivery = "resized";
             container.hidden = true;
             container.classList.remove("filled");
             window.removeEventListener("resize", checkFit);
@@ -124,7 +136,18 @@ export function enableFlexAds(body, scroller) {
       if (isIntersecting) { observer.unobserve(target); render(target); }
     }
   }, { root: scroller, rootMargin: "200px" });
-  // Preview adapts immediately to a resized window without requesting an ad.
+  // The width of the slot alone does not detect a shorter window, a toolbar
+  // change or a web font changing the number of lines in the welcome.
+  const landing = body.matches(".intro") && new ResizeObserver(() => {
+    const container = units[0];
+    if (!active || container.hidden) return;
+    if (proof || !container.querySelector(".ad-target").id) render(container);
+    else sizesFor(positions.leaderboard_2, container);
+  });
+  if (landing) {
+    landing.observe(body);
+    landing.observe(body.querySelector(".welcome"));
+  }
   const resize = proof && new ResizeObserver((entries) => {
     for (const { target } of entries) {
       target.hidden = false;
@@ -132,12 +155,14 @@ export function enableFlexAds(body, scroller) {
     }
   });
   for (const unit of units) {
+    if (landing) continue;
     if (proof) { render(unit); resize.observe(unit); }
     else observer.observe(unit);
   }
   return () => {
     active = false;
     lifetime.abort();
+    if (landing) landing.disconnect();
     observer.disconnect();
     if (resize) resize.disconnect();
     if (!nodes.size) return;

@@ -19,20 +19,21 @@ test("Classic flex ads have a measurable wrapper before the 1px frame expands", 
     return route.fulfill({ status: 204 });
   });
   await page.goto("https://lounge.cigaraficionado.com/");
-  for (const [key, viewport, space, width, height] of [
+  for (const [key, viewport, space, width, height, roomHeight = 850, expected = space] of [
     ["leaderboard_2", 1440, 1420, 1200, 150],
+    ["leaderboard_2", 1280, 1260, 1200, 150, 180, 1024],
     ["billboard_1", 1440, 1320, 1320, 330],
     ["billboard_1", 390, 370, 450, 450],
     ["sidebox_1", 1440, 314, 450, 900]
   ]) {
     await page.setViewportSize({ width: viewport, height: 900 });
-    const result = await page.evaluate(async ({ key, space, width, height }) => {
+    const result = await page.evaluate(async ({ key, space, width, height, roomHeight }) => {
       const { adSlot, enableFlexAds } = await import("/flex-ads.js");
       document.body.innerHTML = '<div class="intro"><div class="welcome" style="position:absolute"></div></div>';
       const host = document.body.firstChild;
       if (key !== "leaderboard_2") host.className = "";
       host.style.width = (space + (host.className ? 20 : 0)) + "px";
-      host.style.height = "850px";
+      host.style.height = roomHeight + "px";
       host.insertAdjacentHTML("beforeend", adSlot(key === "sidebox_1" ? "review" : "index", key));
       const requested = new Promise(resolve => {
         const slot = { addService() { return this; }, setConfig() {} };
@@ -53,8 +54,8 @@ test("Classic flex ads have a measurable wrapper before the 1px frame expands", 
       const response = await requested;
       dispose();
       return response;
-    }, { key, space, width, height });
+    }, { key, space, width, height, roomHeight });
     assert.ok(result[0].some(([w, h]) => w === width && h === height), key);
-    assert.equal(result[1], space, key);
+    assert.equal(result[1], expected, key);
   }
 });

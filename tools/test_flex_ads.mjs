@@ -1,0 +1,60 @@
+// Run with node --test tools/test_flex_ads.mjs. No requests leave the browser.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
+const { chromium } = createRequire(import.meta.url)("playwright");
+
+test("Classic flex ads have a measurable wrapper before the 1px frame expands", { timeout: 15000 }, async t => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.route("**/*", route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/") return route.fulfill({ contentType: "text/html", body:
+      '<!doctype html><html data-edition="2026"><link rel="stylesheet" href="/edition.css"><body></body></html>' });
+    if (["/edition.css", "/flex-ads.js"].includes(path)) {
+      return route.fulfill({ path: fileURLToPath(new URL("../passage" + path, import.meta.url)) });
+    }
+    return route.fulfill({ status: 204 });
+  });
+  await page.goto("https://lounge.cigaraficionado.com/");
+  for (const [key, viewport, space, width, height] of [
+    ["leaderboard_2", 1440, 1420, 1200, 150],
+    ["billboard_1", 1440, 1320, 1320, 330],
+    ["billboard_1", 390, 370, 450, 450],
+    ["sidebox_1", 1440, 314, 450, 900]
+  ]) {
+    await page.setViewportSize({ width: viewport, height: 900 });
+    const result = await page.evaluate(async ({ key, space, width, height }) => {
+      const { adSlot, enableFlexAds } = await import("/flex-ads.js");
+      document.body.innerHTML = '<div class="intro"><div class="welcome" style="position:absolute"></div></div>';
+      const host = document.body.firstChild;
+      if (key !== "leaderboard_2") host.className = "";
+      host.style.width = (space + (host.className ? 20 : 0)) + "px";
+      host.style.height = "850px";
+      host.insertAdjacentHTML("beforeend", adSlot(key === "sidebox_1" ? "review" : "index", key));
+      const requested = new Promise(resolve => {
+        const slot = { addService() { return this; }, setConfig() {} };
+        let sizes, rendered;
+        window.googletag = {
+          cmd: { push: fn => fn() }, enableServices() {}, destroySlots() {},
+          pubads: () => ({ addEventListener: (_, fn) => { rendered = fn; }, removeEventListener() {} }),
+          defineSlot: (_, list) => { sizes = list; return slot; },
+          display(id) {
+            rendered({ slot, size: [width, height], isEmpty: false });
+            const target = document.getElementById(id);
+            target.innerHTML = '<div><iframe width="1" height="1" style="border:0"></iframe></div>';
+            resolve([sizes, target.firstChild.clientWidth]);
+          }
+        };
+      });
+      const dispose = enableFlexAds(host, null);
+      const response = await requested;
+      dispose();
+      return response;
+    }, { key, space, width, height });
+    assert.ok(result[0].some(([w, h]) => w === width && h === height), key);
+    assert.equal(result[1], space, key);
+  }
+});

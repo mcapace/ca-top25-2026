@@ -29,12 +29,25 @@ export function adSlot(section, position) {
   if (!preview() && !liveDelivery()) return "";
   return `<aside class="flex-ad" data-ad-page="${section}" data-ad-pos="${position}" aria-label="Advertisement"><small>Advertisement</small><div class="ad-target" data-dfp="${paths[section].slice(6)}" data-pos="${position}" data-tile="${positions[position].tile}" data-rb="y"></div></aside>`;
 }
+// Classic's flex templates use a nominal maximum size in Ad Manager. Their
+// iframe starts at 1×1 and sizes itself to the width of the publisher's slot.
+const flexible = new Set(["1320x330", "1200x150", "450x75", "450x450", "450x900"]);
+function displaySize([width, height], available) {
+  if (available >= width) return [width, height];
+  if (!flexible.has(width + "x" + height)) return null;
+  return [available, Math.ceil(height * available / width)];
+}
 function sizesFor(position, container) {
   const group = position.sizes.find(([screen]) => innerWidth >= screen);
   const intro = container.closest(".intro");
+  const width = container.clientWidth;
+  if (!width) return [];
   // The landing page has a fixed height. Leave the full welcome and navigation usable.
   const height = intro ? intro.clientHeight - intro.querySelector(".welcome").offsetHeight - 42 : Infinity;
-  return (group?.[1] || []).filter(([w, h]) => w <= container.clientWidth && h <= height);
+  return (group?.[1] || []).filter(size => {
+    const actual = displaySize(size, width);
+    return actual && actual[1] <= height;
+  });
 }
 function startDelivery() {
   if (initialized) return;
@@ -61,7 +74,7 @@ export function enableFlexAds(body, scroller) {
       return;
     }
     if (proof) {
-      const [w, h] = sizes[0];
+      const [w, h] = displaySize(sizes[0], container.clientWidth);
       target.style.setProperty("--ad-width", w + "px");
       target.style.setProperty("--ad-height", h + "px");
       target.textContent = w + " × " + h + " · Placement preview";

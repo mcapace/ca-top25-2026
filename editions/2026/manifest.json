@@ -2,6 +2,36 @@
   "year": 2026,
   "cigars": [
     {
+      "rank": 1,
+      "slug": "la-aroma-de-cuba-mi-amor-churchill-2026",
+      "name": "La Aroma de Cuba Mi Amor Churchill",
+      "score": 97,
+      "note": [
+        "Ashton Distributors Inc. expanded its portfolio back in 2003 with the launch of La Aroma de Cuba. It was a brand with some intriguing history behind it, an old Cuban name long out of production that was said to be one of the preferred smokes of Sir Winston Churchill, perhaps the most famous cigar-smoking politician the world had ever seen.",
+        "After a few years, Ashton changed track with La Aroma, giving it a new blend and a new cigarmaker: the Garcia family behind My Father Cigars. The new La Aroma became a hit for Ashton, and the company added new lines over the years.",
+        "Some 15 years ago, the Garcias and Ashton came up with another version of La Aroma, one they dubbed Mi Amor. Today, one of the cigars from that line has emerged after rounds of vigorous blind taste tests to become Cigar Aficionado’s No. 1 Cigar of 2026.",
+        "It’s a gorgeous smoke, from the Garcia’s hallmark Nicaraguan cigar factory. The blend is a tried-and-true combination of Mexican and Nicaraguan tobaccos. Mexico is the outer leaf, the dark, rich wrapper grown in the volcanic soil of Mexico’s fertile San Andrés Valley, about 300 miles east of Mexico City. The rest of the tobaccos come from the Garcia’s farms throughout Nicaragua.",
+        "It’s a complex smoke, one that reveals layer after layer of pleasant flavor—sweet, but never cloying, with such welcoming flavors as vanilla, chocolate, almond paste and toffee, along with a nutty character.",
+        "The cigar is balanced with a tannic backbone, just enough to keep you coming back puff after puff to see what will come next. The finish is long and lingering, making for a cigar you do not want to put down.",
+        "All that flavor retains a certain elegance and impeccable balance. It’s a masterpiece, a truly wonderful cigar that gives so much. And the best part? Somehow, it’s priced at only $10.50. Sometimes, the finest things in life aren’t the ones with the highest price tags."
+      ],
+      "by": "David Savona",
+      "source": "https://www.cigaraficionado.com/top25cigar/la-aroma-de-cuba-mi-amor-churchill-2026",
+      "imageSource": "https://mshanken.imgix.net/cao/bolt/2026-12/01.26-h.jpg",
+      "maker": "My Father Cigars S.A.",
+      "country": "Nicaragua",
+      "dimensions": "7\" by 50 ring gauge",
+      "filler": "Nicaragua",
+      "binder": "Nicaragua",
+      "wrapper": "Mexico",
+      "strength": "Medium",
+      "priceText": "$10.50",
+      "len": 7.0,
+      "ring": 50,
+      "relief": true,
+      "profile": "editions/2026/photos/01-a81d829efcf46e9c.webp"
+    },
+    {
       "rank": 2,
       "slug": "juan-lopez-seleccion-no-1-2026",
       "name": "Juan Lopez Selección No. 1",
@@ -265,5 +295,5 @@
       "profile": "editions/2026/photos/10-ce2e59b72a182495.webp"
     }
   ],
-  "classicRelease": "2026-12-16"
+  "classicRelease": "2026-12-17"
 }

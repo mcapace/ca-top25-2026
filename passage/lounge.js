@@ -4,7 +4,7 @@ import {
 } from "./catalog.js";
 import { sponsor, shop, shopLink } from "./partners.js";
 import { films, screeningRoom, mountFilm } from "./films.js";
-import { adSlot, enableFlexAds } from "./flex-ads.js";
+import { mountBillboard } from "./flex-ads.js";
 import { syncPrivacyDialog } from "./privacy.js";
 import { inspect, leaveInspection } from "./inspection.js";
 import { cameraPose, screenPoint, distanceAt } from "./space.js";
@@ -65,7 +65,6 @@ let photoOrigin = null,
   photoRail = null,
   stopRail = null,
   disposeLandingAd = null,
-  disposeAds = null,
   disposeReader = null;
 history.scrollRestoration = "manual";
 
@@ -168,11 +167,8 @@ function showLandingAd(visible) {
   if (!visible) {
     disposeLandingAd?.();
     disposeLandingAd = null;
-    stage.querySelector(":scope > .flex-ad")?.remove();
-    stage.style.removeProperty("--billboard-progress");
   } else if (!disposeLandingAd) {
-    stage.querySelector(".mast").insertAdjacentHTML("beforebegin", adSlot("index", "billboard_1"));
-    disposeLandingAd = enableFlexAds(stage, null);
+    disposeLandingAd = mountBillboard(stage);
   }
 }
 function updateStop(index) {
@@ -494,8 +490,6 @@ function openPanel(kind, rank) {
   panelTransition?.cancel();
   photoRail?.dispose();
   photoRail = null;
-  disposeAds?.();
-  disposeAds = null;
   disposeReader?.();
   disposeReader = null;
   leaveInspection();
@@ -539,7 +533,6 @@ function openPanel(kind, rank) {
     history.replaceState({ ...history.state, humidorOpen: true }, "");
   }
   if (kind === "review") body.innerHTML = tasting(rank);
-  disposeAds = enableFlexAds(body, panel);
   panel.scrollTop = kind === "gallery" ? galleryTop : 0;
   if (kind === "process") disposeReader = enableProcess(panel, motion);
   if (kind === "review" || kind === "reveal") {
@@ -564,8 +557,6 @@ function closePanel() {
   panelTransition?.cancel();
   photoRail?.dispose();
   photoRail = null;
-  disposeAds?.();
-  disposeAds = null;
   disposeReader?.();
   disposeReader = null;
   if (currentPanel === "gallery") {
@@ -824,6 +815,7 @@ lightGlass();
 enableCaustics();
 buildCabinets();
 measure();
-draw();
+// Resolve deep links before the first draw can mount the homepage billboard.
 route(false);
+draw();
 initializeCamera();

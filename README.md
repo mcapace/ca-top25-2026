@@ -82,21 +82,12 @@ python tools/neptune_link.py --year 2026 --rank 10 --url "$CONFIRMED_NEPTUNE_PRO
 
 ### Flex inventory
 
-The 2026 Lounge uses the Classic Top 25 inventory on Google Ad Manager network **4054**. The paths, responsive sizes, position, tile and `rb=y` match the public 2026 index and review templates. Each position has one responsive slot. The cabinets and the review film player stay clear of display ads.
+The 2026 Lounge has one display placement, the Classic Top 25 billboard above the logo and navigation on the homepage. It uses `/4054/CigarAficionado.Top25.NEW/Top25.Homepage.New` with `pos=billboard_1`, `tile=1` and `rb=y`. The billboard scrolls away on entry. Leaving the homepage destroys the slot. All other views, including the winner’s reveal, reviews and gallery, are free of display ads. Neptune sponsorship and shopping links are independent of this placement.
 
-| Page | Ad unit beneath /4054/ | Position and tile | Beta placement |
-| --- | --- | --- | --- |
-| Lounge | CigarAficionado.Top25.NEW/Top25.Homepage.New | billboard_1 / 1 | Top of the screen, above the logo and navigation. Scrolls away on entry. |
-| Rankings | Same as above | billboard_1 / 1 | After gallery tools |
-| Rankings | Same as above | leaderboard_3 / 4 | After the rankings |
-| Review | CigarAficionado.Top25.New | billboard_1 / 1 | Between review sections |
-| Review | Same as above | sidebox_1 / 8 | Desktop tasting-note rail |
-| Review | Same as above | sidebox_3 / 10 | Below cigar details |
-
-Display requests only run on the 2026 edition at `https://lounge.cigaraficionado.com`. The publisher’s consent gate handles Cookiebot, limited ads and GPC. Only sizes that fit are requested. Slots load near the viewport and are destroyed on navigation. Empty responses collapse. A successful request can still return no creative. Use Ad Manager delivery diagnostics for network 4054 to check line items, hostname targeting and eligible sizes.
+Display requests only run on the 2026 edition at `https://lounge.cigaraficionado.com`. The publisher’s consent gate handles Cookiebot, limited ads and GPC. Only sizes that fit are requested. Empty responses collapse. A successful request can still return no creative. Use Ad Manager delivery diagnostics for network 4054 to check line items, hostname targeting and eligible sizes.
 
 Classic flex creatives start with a one-pixel frame and measure the parent to set their height. Keep the live wrapper full width. The publisher’s 450, 1200 and 1320 px flexible formats can scale down to the space available. Other sizes must fit at their fixed dimensions. Run `node --test tools/test_flex_ads.mjs` with Playwright to check the initial measurement without contacting the ad server.
 
-Use `/?ads=preview`, `/?ads=preview#gallery` and `/?ads=preview#review/7` for placement proofs. They show the largest eligible size without requesting display ads. The 2025 archive and deployment previews do not request this inventory.
+Use `/?ads=preview` to see the largest eligible homepage billboard without requesting a display ad. The 2025 archive and deployment previews do not request this inventory.
 
 Use `https://lounge.cigaraficionado.com/?adcheck=1` to check the actual homepage request in the current browser. The dismissible status shows the Google script selected by the consent gate, the banner response and any rendered dimensions. An empty render alone can also follow a failed fetch, so the check only reports a confirmed empty response after a matching `slotResponseReceived` event. It does not read consent cookies, refresh ads or transmit a report.

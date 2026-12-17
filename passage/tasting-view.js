@@ -1,7 +1,6 @@
 import { year, records, cabinetHash, classicUrl } from "./catalog.js";
 import { screen, hasFilm, filmSource } from "./films.js";
 import { reviewPartner, retailerLink } from "./partners.js";
-import { adSlot } from "./flex-ads.js";
 import { esc } from "./html.js";
 import { enableWinnerDepth } from "./winner-depth.js";
 
@@ -79,7 +78,6 @@ export function renderTasting(c, day, profileURL, bandURL, mask, opening = "") {
           ${opening || !bandURL ? "" : `<div class="band-imprint" aria-hidden="true"><img src="${bandURL}" loading="lazy" alt="" width="520" height="520" style="clip-path:${mask}"></div>`}
           <h3 id="notesTitle">Tasting notes</h3>
           ${notes.length ? `<ul class="flavor-list">${notes.map((n) => `<li><button type="button" data-passage-index="${n.index}" data-start="${n.start}" data-length="${n.length}" aria-label="Find ${esc(n.flavor)} in the review">${esc(n.flavor)}</button></li>`).join("")}</ul>` : `<p class="tasting-excerpt">“${esc(excerpt)}”</p>`}
-          ${adSlot("review", "sidebox_1")}
         </aside>
         <section class="story-text" aria-labelledby="storyTitle"><h3 id="storyTitle" tabindex="-1">The review</h3>
           <div class="story-credit">${c.by ? "By " + esc(c.by) + ' <i aria-hidden="true">/</i> ' : ""}${Math.max(1, Math.ceil(paragraphs.join(" ").split(/\s+/).length / 215))} min read</div>
@@ -95,7 +93,7 @@ export function renderTasting(c, day, profileURL, bandURL, mask, opening = "") {
   const next = order[(order.findIndex((item) => item.rank === c.rank) + 1) % order.length];
   return `<article class="review${opening ? " winner-feature" : ""}" aria-label="${esc(c.name)} review">
     ${opening ? `<div class="winner-theater">${hero}<div class="feature-reading">${chapters}${spread}</div></div>` : hero}
-    <div class="reader"><div class="reader-inner">${opening ? "" : chapters}${adSlot("review", "billboard_1")}${opening ? "" : spread}${clip}
+    <div class="reader"><div class="reader-inner">${opening ? "" : chapters + spread}${clip}
       <section class="specs-panel" aria-labelledby="specsTitle"><h3 id="specsTitle" tabindex="-1">Cigar details</h3>
         <div class="spec-groups">${specGroup("The blend", [
           ["Wrapper", c.wrapper],
@@ -112,7 +110,6 @@ export function renderTasting(c, day, profileURL, bandURL, mask, opening = "") {
         ])}</div></section>
       ${reviewPartner(c)}
       ${opening ? `<section class="reveal-inspection" aria-label="Inspect ${esc(c.name)}">${inspector}</section>` : ""}
-      ${adSlot("review", "sidebox_3")}
       <footer class="reader-footer"><a href="${cabinetHash(day)}/${c.rank}">View this cabinet <i class="ui-arrow" aria-hidden="true"></i></a>
         <a href="${esc(classicUrl(c))}">Original review <i class="ui-arrow" aria-hidden="true"></i></a>
         ${next && next.rank !== c.rank ? `<a href="#review/${next.rank}">Next review · No. ${next.rank} →</a>` : ""}</footer>

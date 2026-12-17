@@ -316,7 +316,6 @@
 }
 .flex-ad { width: 100%; min-height: 1px; text-align: center; overflow: hidden; }
 .flex-ad:not(.filled)>small { display: none; }
-.flex-ad.filled { margin-block: clamp(24px, 3vw, 42px); }
 .flex-ad small {
   display: block; font: 500 10px/16px system-ui,sans-serif;
   letter-spacing: .12em; text-transform: uppercase; color: inherit; opacity: .8; margin-bottom: 6px;
@@ -349,14 +348,6 @@
 .stage > .flex-ad.filled ~ .room-handle {
   --pin-clearance: calc(var(--billboard-inset) + var(--header) + 32px);
 }
-.gallery-page > .flex-ad, .reader-inner > .flex-ad {
-  --slot-width: min(1320px, 100vw - 20px);
-  width: var(--slot-width); margin-inline: calc((100% - var(--slot-width)) / 2);
-}
-.reader-inner > .flex-ad.filled { padding-block: 18px; border-block: 1px solid var(--rule); }
-.reader-inner > .flex-ad[data-ad-pos="billboard_1"].filled { margin-block: 12px 0; }
-.tasting-margin .flex-ad.filled { margin: 24px auto 0; padding-top: 16px; border-top: 1px solid var(--rule); }
-.tasting-margin:has(.flex-ad.filled) { position: static; }
 @media (min-width: 960px) and (min-height: 736px) {
   .stage:has(> .flex-ad:not([hidden])) { --header: 80px; }
   .stage > .flex-ad:not([hidden]) ~ .intro .welcome { width: clamp(610px, 52%, 780px); }

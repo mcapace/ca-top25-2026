@@ -25,25 +25,20 @@ async function testPage(t) {
 test("Classic flex ads have a measurable wrapper before the 1px frame expands", { timeout: 15000 }, async t => {
   const page = await testPage(t);
   await page.goto("https://lounge.cigaraficionado.com/");
-  for (const [key, viewport, space, width, height, roomHeight = 0, expected = space] of [
-    ["billboard_1", 1440, 1420, 1320, 330, 850, 1320],
-    ["billboard_1", 1280, 1260, 1200, 150, 180, 1024],
-    ["billboard_1", 390, 370, 450, 450, 332, 280],
-    ["billboard_1", 390, 370, 450, 75, 332, 370],
-    ["billboard_1", 390, 370, 450, 75, 180],
-    ["billboard_1", 1440, 1320, 1320, 330],
-    ["billboard_1", 390, 370, 450, 450],
-    ["sidebox_1", 1440, 314, 450, 900]
+  for (const [viewport, width, height, roomHeight, expected] of [
+    [1440, 1320, 330, 850, 1320],
+    [1280, 1200, 150, 180, 1024],
+    [390, 450, 450, 332, 280],
+    [390, 450, 75, 332, 370],
+    [390, 450, 75, 180, 370]
   ]) {
     await page.setViewportSize({ width: viewport, height: 900 });
-    const result = await page.evaluate(async ({ key, space, width, height, roomHeight }) => {
-      const { adSlot, enableFlexAds } = await import("/flex-ads.js");
-      document.body.innerHTML = '<div class="stage" style="position:relative"><div class="intro" style="height:100%"><div class="welcome" style="position:absolute"></div></div></div>';
+    const result = await page.evaluate(async ({ width, height, roomHeight }) => {
+      const { mountBillboard } = await import("/flex-ads.js");
+      document.body.innerHTML = '<div class="stage" style="position:relative"><header class="mast"></header><div class="intro" style="height:100%"><div class="welcome" style="position:absolute"></div></div></div>';
       const host = document.body.firstChild;
-      if (!roomHeight) host.className = "";
-      host.style.width = (space + (host.className ? 20 : 0)) + "px";
-      host.style.height = (roomHeight || 850) + "px";
-      host.insertAdjacentHTML("afterbegin", adSlot(key === "sidebox_1" ? "review" : "index", key));
+      host.style.width = innerWidth + "px";
+      host.style.height = roomHeight + "px";
       const requested = new Promise(resolve => {
         const slot = { addService() { return this; }, setConfig() {} };
         let sizes, rendered;
@@ -59,27 +54,32 @@ test("Classic flex ads have a measurable wrapper before the 1px frame expands", 
           }
         };
       });
-      const dispose = enableFlexAds(host, null);
+      const dispose = mountBillboard(host);
       const response = await requested;
       dispose();
       return response;
-    }, { key, space, width, height, roomHeight });
-    assert.ok(result[0].some(([w, h]) => w === width && h === height), key);
-    assert.equal(result[1], expected, key);
+    }, { width, height, roomHeight });
+    assert.ok(result[0].some(([w, h]) => w === width && h === height));
+    assert.equal(result[1], expected);
   }
 });
 
-test("Lounge puts one Classic billboard above the whole masthead and clears it on entry", { timeout: 20000 }, async t => {
+const site = "https://lounge.cigaraficionado.com";
+async function loungePage(t) {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
   t.after(() => browser.close());
   const page = await browser.newPage({ reducedMotion: "reduce" });
-  const site = "https://lounge.cigaraficionado.com";
   await page.route("**/*", route => {
     const { origin, pathname } = new URL(route.request().url());
     if (origin !== site || pathname.startsWith("/published/")) return route.abort();
     const file = fileURLToPath(new URL(".." + (pathname === "/" ? "/index.html" : pathname), import.meta.url));
     return existsSync(file) ? route.fulfill({ path: file }) : route.abort();
   });
+  return page;
+}
+
+test("Lounge puts one Classic billboard above the whole masthead and clears it on entry", { timeout: 20000 }, async t => {
+  const page = await loungePage(t);
   await page.goto(site + "/?ads=preview");
   await page.evaluate(() => document.fonts.ready);
   const unit = page.locator("#stage > .flex-ad .ad-target");
@@ -111,6 +111,51 @@ test("Lounge puts one Classic billboard above the whole masthead and clears it o
   assert.equal(await unit.count(), 1);
 });
 
+test("deep links and in-Lounge views never create display inventory", { timeout: 20000 }, async t => {
+  const page = await loungePage(t);
+  page.setDefaultTimeout(4000);
+  const slots = page.locator("[data-ad-pos], .ad-target");
+  for (const [width, height] of [[1440, 900], [390, 844]]) {
+    // A hash change alone keeps the previous homepage's script and command queue.
+    await page.goto("about:blank");
+    await page.setViewportSize({ width, height });
+    await page.goto(site + "/#reveal/1");
+    for (const [route, selector] of [
+      ["reveal/1", ".winner-feature .tasting-margin"],
+      ["review/1", ".review-hero .review-photo"],
+      ["review/7", '.review-photo[data-rank="7"]'],
+      ["gallery", ".gallery-page"],
+      ["shop", ".shop"],
+      ["films", ".cinema-head"],
+      ["process", "#panel .process-page"],
+      ["week", ".release-page"]
+    ]) {
+      await page.evaluate(route => { location.hash = route; }, route);
+      await page.locator(selector).waitFor({ state: "attached" });
+      await page.evaluate(() => {
+        const panel = document.getElementById("panel");
+        panel.scrollTop = panel.scrollHeight;
+      });
+      assert.equal(await slots.count(), 0, route);
+      assert.equal(await page.locator('script[src$="/ad-consent-gate.js"]').count(), 0, route);
+    }
+    await page.evaluate(() => { location.hash = "lounge"; });
+    await page.locator(".ad-target[id]").waitFor({ state: "attached" });
+    await page.locator('#viewSwitch a[href="#gallery"]').click();
+    await page.locator(".gallery-page").waitFor();
+    // The consent gate can finish after navigation. Flush its pending GPT commands.
+    const requests = await page.evaluate(() => {
+      let count = 0;
+      const commands = window.googletag.cmd;
+      window.googletag = { enableServices() {}, defineSlot() { count++; } };
+      for (const cmd of commands) cmd();
+      return count;
+    });
+    assert.equal(requests, 0);
+    assert.equal(await slots.count(), 0);
+  }
+});
+
 test("ad check separates a failed fetch from confirmed no-fill for the current slot", { timeout: 15000 }, async t => {
   const page = await testPage(t);
   for (const [received, host, expected] of [
@@ -119,10 +164,9 @@ test("ad check separates a failed fetch from confirmed no-fill for the current s
   ]) {
     await page.goto("https://lounge.cigaraficionado.com/?adcheck=1");
     await page.evaluate(async ({ received, host }) => {
-      const { adSlot, enableFlexAds } = await import("/flex-ads.js");
+      const { mountBillboard } = await import("/flex-ads.js");
       document.body.innerHTML = '<main class="stage"><header class="mast"></header><div id="intro" class="intro" style="height:850px"><div class="welcome" style="height:300px"></div></div></main><dialog id="panel"></dialog>';
       const stage = document.querySelector(".stage");
-      stage.insertAdjacentHTML("afterbegin", adSlot("index", "billboard_1"));
       const tag = document.createElement("script");
       tag.type = "text/plain";
       tag.src = "https://" + host + "/tag/js/gpt.js";
@@ -150,7 +194,7 @@ test("ad check separates a failed fetch from confirmed no-fill for the current s
         }
       };
       await import("/banner-check.js");
-      const dispose = enableFlexAds(stage, null);
+      const dispose = mountBillboard(stage);
       window.endCheck = () => { dispose(); return listeners.size; };
     }, { received, host });
     await page.waitForFunction(() => document.querySelector(".flex-ad").dataset.delivery === "empty", null, { timeout: 3000 });

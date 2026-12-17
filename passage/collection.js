@@ -2,7 +2,6 @@ import { esc } from "./html.js";
 import { days, records, dayOf, pad, profile, band, released, byRank, year, live, rankRange, cabinetLabel, cabinetHash, classicUrl } from "./catalog.js";
 import { bandMask } from "../edition/band-mask.js";
 import { sponsor, retailerLink } from "./partners.js";
-import { adSlot } from "./flex-ads.js";
 import { films } from "./films.js";
 import { renderTasting } from "./tasting-view.js";
 
@@ -127,7 +126,7 @@ export function gallery() {
     <p class="panel-text">${description}</p></div>
     <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Find a cigar, country or rank" aria-label="Find a cigar, country or rank"></label></div>
     <div class="gallery-tools">${live ? '<a class="text-link" href="#week">Release calendar ↗</a>' : '<a class="text-link" href="#humidor">Browse the cabinets ↗</a>'}${processLink}${films().length ? '<a class="text-link" href="#films">Top 10 films ▷</a>' : ""}${sponsor()}</div>
-    ${adSlot("index", "billboard_1")}<div id="results"></div>${adSlot("index", "leaderboard_3")}${editionLinks()}</section>`;
+    <div id="results"></div>${editionLinks()}</section>`;
 }
 export function galleryResults(query) {
   const clean = (value) =>

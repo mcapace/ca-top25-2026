@@ -7,6 +7,7 @@
     "el-pulpo-the-squid-2026": "https://www.neptunecigar.com/cigars/el-pulpo-by-artesano-del-tobacco-the-squid-61-2--60?src=CAElPulpoSquid",
     "fuente-fuente-opusx-25-aniversario-la-familia-2026": "https://www.neptunecigar.com/cigars/arturo-fuente-fuente-opus-x-25th-anniversary-perfecto?src=CAOpusX25Perfecto",
     "la-aroma-de-cuba-mi-amor-churchill-2026": "https://www.neptunecigar.com/cigars/la-aroma-de-cuba-mi-amor-churchill?src=CAMiAmorChurchill",
+    "la-galera-maduro-presidente-2026": "https://www.neptunecigar.com/cigars/la-galera-maduro-churchill?src=CALaGaleraChurch",
     "liga-privada-t52-corona-doble-2026": "https://www.neptunecigar.com/cigars/liga-privada-t52-corona-doble?src=CAT52CoronaDoble",
     "my-father-la-lealtad-robusto-2026": "https://www.neptunecigar.com/cigars/my-father-la-lealtad-robusto-51-4--52?src=CALaLealtadRobusto",
     "plasencia-alma-del-cielo-celeste-2026": "https://www.neptunecigar.com/cigars/plasencia-alma-del-cielo-celeste-47-8--52?src=CAAlmaCieloCeleste",
@@ -17,5 +18,9 @@
     "top25cigar-2026": "https://www.neptunecigar.com/cigars/padron-1964-anniversary-pyramide-maduro?src=CAPadron64",
     "west-tampa-chef-rick-toro-2026": "https://www.neptunecigar.com/cigars/west-tampa-chef-rick-6--52?src=CAChefRick"
   },
-  "revision": 14
+  "rejectedPaths": {
+    "intemperance-volstead-vo-1920-fiorello-la-guardia-2026": "/cigars/roma-craft-intemperance-vo-1920-senator-volstead",
+    "la-galera-maduro-presidente-2026": "/cigars/the-wise-man-maduro-lancero-7--40"
+  },
+  "revision": 15
 }

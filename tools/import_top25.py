@@ -238,7 +238,9 @@ def synchronize(year, output, today, check=False):
     if previous.get("year") != year:
         raise ValueError("Destination belongs to another edition")
     records = {c["rank"]: c for c in previous["cigars"]}
-    confirmed = json.loads(CONFIG.read_text()).get(str(year), {}) if year == 2026 else {}
+    partner = json.loads(CONFIG.read_text()) if year == 2026 else {}
+    confirmed = partner.get(str(year), {})
+    rejected = partner.get("rejectedPaths", {})
     output.mkdir(parents=True, exist_ok=True)
     failures, changes, collisions, seen = [], {}, set(), {}
     with TemporaryDirectory(dir=output, prefix=".import-") as staging:
@@ -260,7 +262,12 @@ def synchronize(year, output, today, check=False):
                     # Removing the button on a verified legacy page also withdraws the beta link.
                     c.setdefault("neptuneUrl", None)
                 if c.get("neptuneUrl"):
-                    c["neptuneUrl"] = with_confirmed_tracking(c["neptuneUrl"], confirmed.get(c["slug"]))
+                    # A cached Classic page can still advertise the wrong size. Omit
+                    # that exact pairing so the Lounge can use a confirmed fallback.
+                    if urlsplit(c["neptuneUrl"]).path.rstrip("/") == rejected.get(c["slug"]):
+                        del c["neptuneUrl"]
+                    else:
+                        c["neptuneUrl"] = with_confirmed_tracking(c["neptuneUrl"], confirmed.get(c["slug"]))
                 if c.get("video"):
                     if records.get(rank, {}).get("video") == c["video"] and records[rank].get("duration"):
                         c["duration"] = records[rank]["duration"]

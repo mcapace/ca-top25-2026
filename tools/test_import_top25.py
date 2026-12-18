@@ -120,6 +120,40 @@ class ImportTests(unittest.TestCase):
             self.assertEqual(run(), 0)
             self.assertEqual(len(records()), 2)
 
+    def test_wrong_product_is_skipped_only_for_its_review(self):
+        wrong = "https://www.neptunecigar.com/cigars/other-size/?src=old"
+        correct = "https://www.neptunecigar.com/cigars/right-size"
+        def offer(rank, url):
+            return article(rank, retailer=f'<a data-retailer="neptune" href="{url}">Buy now</a>')
+
+        def photo(cigar, year, temp, output):
+            cigar["profile"] = f"editions/{year}/photos/{cigar['rank']}.webp"
+
+        links = {BASE + f"/top25cigar/cigar-{r}-2026": r for r in (13, 15, 20)}
+        pages = {url: offer(rank, wrong) for url, rank in links.items()}
+        with TemporaryDirectory() as folder:
+            dest = Path(folder)
+            config = dest / "neptune.json"
+            config.write_text(json.dumps({
+                "2026": {"cigar-15-2026": correct + "?src=confirmed"},
+                "rejectedPaths": {f"cigar-{r}-2026": "/cigars/other-size" for r in (15, 20)}
+            }))
+            def run():
+                with patch.object(sync, "CONFIG", config), patch.object(sync, "published_links", return_value=links), \
+                     patch.object(sync, "fetch", side_effect=pages.__getitem__), patch.object(sync, "save_photo", photo):
+                    self.assertEqual(sync.synchronize(2026, dest, date(2026, 12, 18)), 0)
+                return json.loads((dest / "manifest.json").read_text())["cigars"]
+
+            original, fallback, pending = run()
+            self.assertEqual(original["neptuneUrl"], wrong)
+            self.assertNotIn("neptuneUrl", fallback)
+            self.assertNotIn("neptuneUrl", pending)
+            pages[BASE + "/top25cigar/cigar-15-2026"] = offer(15, correct)
+            pages[BASE + "/top25cigar/cigar-20-2026"] = offer(20, correct + "?src=replacement")
+            _, updated, available = run()
+            self.assertEqual(updated["neptuneUrl"], correct + "?src=confirmed")
+            self.assertEqual(available["neptuneUrl"], correct + "?src=replacement")
+
     def test_store_specific_product(self):
         ok = "https://www.neptunecigar.com/cigars/exact-product"
         self.assertEqual(product_url(ok), ok)

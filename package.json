@@ -1,0 +1,26 @@
+{
+  "name": "primary",
+  "version": "1.0.0",
+  "description": "The Top 25 project opens in a photographic private lounge. Scroll to the glass humidor wall, drag to look around, and choose a door or keep scrolling through the five cabinets. Each cigar opens its published review, rating, specifications, full profile and original band photograph. The gallery and shelves display each published score beside its cigar. Scroll through the full review and specifications, or select a tasting note to jump to the editors’ words. Thursday’s Cigar of the Year opens in a twin-door humidor. Scrolling lifts the photographed cigar off its shelf and turns it alongside the full review. On a phone, the cigar settles above the text. A stationary layout follows the reader’s reduced-motion or data-saver preference. Once Friday’s final release is available, the gallery and cabinet tour follow rank order from 1 through 25. **Tilt in 3D** uses the transparent 2025 side photograph. Drag or use the slider to tilt it up to 16° either way. The wrapper has shallow WebGL relief and moving light. The photographed head, foot and silhouette keep their contours at every tilt.",
+  "main": "app.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mcapace/ca-top25-2026.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/mcapace/ca-top25-2026/issues"
+  },
+  "homepage": "https://github.com/mcapace/ca-top25-2026#readme",
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1"
+  }
+}
